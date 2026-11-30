@@ -19,12 +19,12 @@ describe("useDate=false", () => {
     const json = Metadata.toJSON({ lastEdited: nov29 });
     expect(json).toMatchInlineSnapshot(`
       {
-        "lastEdited": "1973-11-29T21:33:09.234Z",
+        "lastEdited": "1973-11-29T21:33:09.234567890Z",
       }
     `);
     expect(Metadata.fromJSON(json).lastEdited).toMatchInlineSnapshot(`
       {
-        "nanos": 234000000,
+        "nanos": 234567890,
         "seconds": 123456789,
       }
     `);
