@@ -11,7 +11,7 @@ describe("suffix", () => {
     //
     const json = NoUseDatePSuffixTypeNoUseDateS.toJSON(obj);
 
-    expect(json).toEqual({ createdAt: "2011-10-05T14:48:00.000Z" });
+    expect(json).toEqual({ createdAt: "2011-10-05T14:48:00Z" });
 
     expect(NoUseDatePSuffixTypeNoUseDateS.fromJSON(json)).toEqual(obj);
   });
