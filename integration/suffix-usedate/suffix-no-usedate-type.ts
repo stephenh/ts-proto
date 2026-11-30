@@ -71,7 +71,7 @@ export const NoUseDatePSuffixTypeNoUseDateS: MessageFns<NoUseDatePSuffixTypeNoUs
   toJSON(message: NoUseDatePSuffixTypeNoUseDateS): unknown {
     const obj: any = {};
     if (message.createdAt !== undefined) {
-      obj.createdAt = fromTimestamp(message.createdAt).toISOString();
+      obj.createdAt = NoUseDatePTimestampNoUseDateS.toJSON(message.createdAt);
     }
     return obj;
   },
@@ -109,12 +109,6 @@ function toTimestamp(date: Date): NoUseDatePTimestampNoUseDateS {
   const seconds = Math.trunc(date.getTime() / 1_000);
   const nanos = (date.getTime() % 1_000) * 1_000_000;
   return { seconds, nanos };
-}
-
-function fromTimestamp(t: NoUseDatePTimestampNoUseDateS): Date {
-  let millis = (t.seconds || 0) * 1_000;
-  millis += (t.nanos || 0) / 1_000_000;
-  return new globalThis.Date(millis);
 }
 
 const timestampFractionRegex = /:\d{2}\.\d+/;
