@@ -1,3 +1,10 @@
+## [2.23.10](https://github.com/stephenh/ts-proto/compare/v2.23.9...v2.23.10) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep nanosecond precision of Timestamp fields in toJSON with useDate=false ([#1326](https://github.com/stephenh/ts-proto/issues/1326)) ([d55f527](https://github.com/stephenh/ts-proto/commit/d55f527456508130a45c13c33bc98d4b2d2ebf12)), closes [#1325](https://github.com/stephenh/ts-proto/issues/1325)
+
 ## [2.23.9](https://github.com/stephenh/ts-proto/compare/v2.23.8...v2.23.9) (2026-11-24)
 
 

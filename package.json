@@ -1,6 +1,6 @@
 {
   "name": "ts-proto",
-  "version": "2.23.9",
+  "version": "2.23.10",
   "description": "",
   "main": "build/src/plugin.js",
   "repository": "github:stephenh/ts-proto",
