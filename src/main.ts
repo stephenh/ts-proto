@@ -3078,7 +3078,7 @@ function generateToJson(
         if (options.useJsonTimestamp === JsonTimestampOption.RAW) {
           return code`${from}`;
         }
-        return code`${utils.fromTimestamp}(${from}).toISOString()`;
+        return code`${getMessageMethod(ctx, field.typeName, "toJSON")}(${from})`;
       } else if (isMapType(ctx, messageDesc, field)) {
         // For map types, drill-in and then admittedly re-hard-code our per-value-type logic
         const valueType = (typeMap.get(field.typeName)![2] as DescriptorProto).field[1];
@@ -3099,7 +3099,10 @@ function generateToJson(
         ) {
           return code`${from}`;
         } else if (isTimestamp(valueType) && options.useDate === DateOption.TIMESTAMP) {
-          return code`${utils.fromTimestamp}(${from}).toISOString()`;
+          if (options.useJsonTimestamp === JsonTimestampOption.RAW) {
+            return code`${from}`;
+          }
+          return code`${getMessageMethod(ctx, valueType.typeName, "toJSON")}(${from})`;
         } else if (isLong(valueType) && options.forceLong === LongOption.LONG) {
           return code`${from}.toString()`;
         } else if (isLong(valueType) && options.forceLong === LongOption.BIGINT) {
