@@ -45,7 +45,7 @@ export const WithEmpty: MessageFns<WithEmpty> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): WithEmpty {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: WithEmpty): WithEmpty {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -54,7 +54,7 @@ export const WithEmpty: MessageFns<WithEmpty> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWithEmpty();
+      const message = base ?? createBaseWithEmpty();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -63,7 +63,7 @@ export const WithEmpty: MessageFns<WithEmpty> = {
               break;
             }
 
-            message.empty = Empty.decode(reader, reader.uint32());
+            message.empty = Empty.decode(reader, reader.uint32(), (message.empty) ?? undefined);
             continue;
           }
         }
@@ -112,7 +112,7 @@ export const WithStruct: MessageFns<WithStruct> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): WithStruct {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: WithStruct): WithStruct {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -121,7 +121,7 @@ export const WithStruct: MessageFns<WithStruct> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWithStruct();
+      const message = base ?? createBaseWithStruct();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -130,7 +130,13 @@ export const WithStruct: MessageFns<WithStruct> = {
               break;
             }
 
-            message.strut = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            message.strut = Struct.unwrap(
+              Struct.decode(
+                reader,
+                reader.uint32(),
+                (message.strut) == null ? undefined : Struct.wrap((message.strut)!),
+              ),
+            );
             continue;
           }
         }
@@ -179,7 +185,7 @@ export const WithTimestamp: MessageFns<WithTimestamp> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): WithTimestamp {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: WithTimestamp): WithTimestamp {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -188,7 +194,7 @@ export const WithTimestamp: MessageFns<WithTimestamp> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWithTimestamp();
+      const message = base ?? createBaseWithTimestamp();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -197,7 +203,13 @@ export const WithTimestamp: MessageFns<WithTimestamp> = {
               break;
             }
 
-            message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            message.timestamp = fromTimestamp(
+              Timestamp.decode(
+                reader,
+                reader.uint32(),
+                (message.timestamp) == null ? undefined : toTimestamp((message.timestamp)!),
+              ),
+            );
             continue;
           }
         }
@@ -258,7 +270,7 @@ export const WithAll: MessageFns<WithAll> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): WithAll {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: WithAll): WithAll {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -267,7 +279,7 @@ export const WithAll: MessageFns<WithAll> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWithAll();
+      const message = base ?? createBaseWithAll();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -276,7 +288,7 @@ export const WithAll: MessageFns<WithAll> = {
               break;
             }
 
-            message.empty = Empty.decode(reader, reader.uint32());
+            message.empty = Empty.decode(reader, reader.uint32(), (message.empty) ?? undefined);
             continue;
           }
           case 2: {
@@ -284,7 +296,13 @@ export const WithAll: MessageFns<WithAll> = {
               break;
             }
 
-            message.strut = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            message.strut = Struct.unwrap(
+              Struct.decode(
+                reader,
+                reader.uint32(),
+                (message.strut) == null ? undefined : Struct.wrap((message.strut)!),
+              ),
+            );
             continue;
           }
           case 3: {
@@ -292,7 +310,13 @@ export const WithAll: MessageFns<WithAll> = {
               break;
             }
 
-            message.timestamp = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            message.timestamp = fromTimestamp(
+              Timestamp.decode(
+                reader,
+                reader.uint32(),
+                (message.timestamp) == null ? undefined : toTimestamp((message.timestamp)!),
+              ),
+            );
             continue;
           }
           case 4: {
@@ -300,7 +324,7 @@ export const WithAll: MessageFns<WithAll> = {
               break;
             }
 
-            message.duration = Duration.decode(reader, reader.uint32());
+            message.duration = Duration.decode(reader, reader.uint32(), (message.duration) ?? undefined);
             continue;
           }
           case 5: {
@@ -308,7 +332,11 @@ export const WithAll: MessageFns<WithAll> = {
               break;
             }
 
-            message.veryVerySecret = VeryVerySecret.decode(reader, reader.uint32());
+            message.veryVerySecret = VeryVerySecret.decode(
+              reader,
+              reader.uint32(),
+              (message.veryVerySecret) ?? undefined,
+            );
             continue;
           }
         }
@@ -422,7 +450,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

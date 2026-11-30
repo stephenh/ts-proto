@@ -38,7 +38,7 @@ export const NumPair: MessageFns<NumPair> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): NumPair {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: NumPair): NumPair {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -47,7 +47,7 @@ export const NumPair: MessageFns<NumPair> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNumPair();
+      const message = base ?? createBaseNumPair();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -120,7 +120,7 @@ export const NumSingle: MessageFns<NumSingle> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): NumSingle {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: NumSingle): NumSingle {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -129,7 +129,7 @@ export const NumSingle: MessageFns<NumSingle> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNumSingle();
+      const message = base ?? createBaseNumSingle();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -191,7 +191,7 @@ export const Numbers: MessageFns<Numbers> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Numbers {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Numbers): Numbers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -200,7 +200,7 @@ export const Numbers: MessageFns<Numbers> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNumbers();
+      const message = base ?? createBaseNumbers();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -341,7 +341,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

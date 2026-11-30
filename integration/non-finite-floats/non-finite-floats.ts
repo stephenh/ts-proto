@@ -73,7 +73,7 @@ export const Floats: MessageFns<Floats> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Floats {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Floats): Floats {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -82,7 +82,7 @@ export const Floats: MessageFns<Floats> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFloats();
+      const message = base ?? createBaseFloats();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -136,7 +136,9 @@ export const Floats: MessageFns<Floats> = {
               break;
             }
 
-            message.dw = DoubleValue.decode(reader, reader.uint32()).value;
+            message.dw =
+              DoubleValue.decode(reader, reader.uint32(), (message.dw) == null ? undefined : { value: (message.dw)! })
+                .value;
             continue;
           }
           case 6: {
@@ -144,7 +146,9 @@ export const Floats: MessageFns<Floats> = {
               break;
             }
 
-            message.fw = FloatValue.decode(reader, reader.uint32()).value;
+            message.fw =
+              FloatValue.decode(reader, reader.uint32(), (message.fw) == null ? undefined : { value: (message.fw)! })
+                .value;
             continue;
           }
           case 7: {
@@ -163,6 +167,7 @@ export const Floats: MessageFns<Floats> = {
               break;
             }
 
+            message.os = undefined;
             message.od = reader.double();
             continue;
           }
@@ -171,6 +176,7 @@ export const Floats: MessageFns<Floats> = {
               break;
             }
 
+            message.od = undefined;
             message.os = reader.string();
             continue;
           }
@@ -319,7 +325,7 @@ export const Floats_DmEntry: MessageFns<Floats_DmEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Floats_DmEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Floats_DmEntry): Floats_DmEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -328,7 +334,7 @@ export const Floats_DmEntry: MessageFns<Floats_DmEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFloats_DmEntry();
+      const message = base ?? createBaseFloats_DmEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -404,7 +410,7 @@ export const Floats_FwmEntry: MessageFns<Floats_FwmEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Floats_FwmEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Floats_FwmEntry): Floats_FwmEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -413,7 +419,7 @@ export const Floats_FwmEntry: MessageFns<Floats_FwmEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFloats_FwmEntry();
+      const message = base ?? createBaseFloats_FwmEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -430,7 +436,12 @@ export const Floats_FwmEntry: MessageFns<Floats_FwmEntry> = {
               break;
             }
 
-            message.value = FloatValue.decode(reader, reader.uint32()).value;
+            message.value =
+              FloatValue.decode(
+                reader,
+                reader.uint32(),
+                (message.value) == null ? undefined : { value: (message.value)! },
+              ).value;
             continue;
           }
         }
@@ -503,7 +514,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

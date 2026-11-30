@@ -130,7 +130,7 @@ export const Struct: MessageFns<Struct, "google.protobuf.Struct"> & StructWrappe
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Struct {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Struct): Struct {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -139,7 +139,7 @@ export const Struct: MessageFns<Struct, "google.protobuf.Struct"> & StructWrappe
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseStruct();
+      const message = base ?? createBaseStruct();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -258,7 +258,7 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry, "google.protobuf
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Struct_FieldsEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Struct_FieldsEntry): Struct_FieldsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -267,7 +267,7 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry, "google.protobuf
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseStruct_FieldsEntry();
+      const message = base ?? createBaseStruct_FieldsEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -284,7 +284,13 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry, "google.protobuf
               break;
             }
 
-            message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
+            message.value = Value.unwrap(
+              Value.decode(
+                reader,
+                reader.uint32(),
+                (message.value) === undefined ? undefined : Value.wrap((message.value)!),
+              ),
+            );
             continue;
           }
         }
@@ -368,7 +374,7 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Value {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Value): Value {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -377,7 +383,7 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseValue();
+      const message = base ?? createBaseValue();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -386,6 +392,11 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
               break;
             }
 
+            message.numberValue = undefined;
+            message.stringValue = undefined;
+            message.boolValue = undefined;
+            message.structValue = undefined;
+            message.listValue = undefined;
             message.nullValue = reader.int32() as any;
             continue;
           }
@@ -394,6 +405,11 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
               break;
             }
 
+            message.nullValue = undefined;
+            message.stringValue = undefined;
+            message.boolValue = undefined;
+            message.structValue = undefined;
+            message.listValue = undefined;
             message.numberValue = reader.double();
             continue;
           }
@@ -402,6 +418,11 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
               break;
             }
 
+            message.nullValue = undefined;
+            message.numberValue = undefined;
+            message.boolValue = undefined;
+            message.structValue = undefined;
+            message.listValue = undefined;
             message.stringValue = reader.string();
             continue;
           }
@@ -410,6 +431,11 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
               break;
             }
 
+            message.nullValue = undefined;
+            message.numberValue = undefined;
+            message.stringValue = undefined;
+            message.structValue = undefined;
+            message.listValue = undefined;
             message.boolValue = reader.bool();
             continue;
           }
@@ -418,7 +444,18 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
               break;
             }
 
-            message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            message.nullValue = undefined;
+            message.numberValue = undefined;
+            message.stringValue = undefined;
+            message.boolValue = undefined;
+            message.listValue = undefined;
+            message.structValue = Struct.unwrap(
+              Struct.decode(
+                reader,
+                reader.uint32(),
+                (message.structValue) == null ? undefined : Struct.wrap((message.structValue)!),
+              ),
+            );
             continue;
           }
           case 6: {
@@ -426,7 +463,18 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
               break;
             }
 
-            message.listValue = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
+            message.nullValue = undefined;
+            message.numberValue = undefined;
+            message.stringValue = undefined;
+            message.boolValue = undefined;
+            message.structValue = undefined;
+            message.listValue = ListValue.unwrap(
+              ListValue.decode(
+                reader,
+                reader.uint32(),
+                (message.listValue) == null ? undefined : ListValue.wrap((message.listValue)!),
+              ),
+            );
             continue;
           }
         }
@@ -568,7 +616,7 @@ export const ListValue: MessageFns<ListValue, "google.protobuf.ListValue"> & Lis
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ListValue {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ListValue): ListValue {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -577,7 +625,7 @@ export const ListValue: MessageFns<ListValue, "google.protobuf.ListValue"> & Lis
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseListValue();
+      const message = base ?? createBaseListValue();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -669,7 +717,7 @@ function isSet(value: any): boolean {
 export interface MessageFns<T, V extends string> {
   readonly $type: V;
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

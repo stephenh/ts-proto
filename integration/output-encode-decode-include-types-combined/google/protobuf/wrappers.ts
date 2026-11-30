@@ -103,7 +103,7 @@ export const DoubleValue: MessageFns<DoubleValue> = {
     throw new Error("encode not generated for DoubleValue");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): DoubleValue {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: DoubleValue): DoubleValue {
     throw new Error("decode not generated for DoubleValue");
   },
 };
@@ -113,7 +113,7 @@ export const FloatValue: MessageFns<FloatValue> = {
     throw new Error("encode not generated for FloatValue");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): FloatValue {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: FloatValue): FloatValue {
     throw new Error("decode not generated for FloatValue");
   },
 };
@@ -123,7 +123,7 @@ export const Int64Value: MessageFns<Int64Value> = {
     throw new Error("encode not generated for Int64Value");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): Int64Value {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: Int64Value): Int64Value {
     throw new Error("decode not generated for Int64Value");
   },
 };
@@ -133,7 +133,7 @@ export const UInt64Value: MessageFns<UInt64Value> = {
     throw new Error("encode not generated for UInt64Value");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): UInt64Value {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: UInt64Value): UInt64Value {
     throw new Error("decode not generated for UInt64Value");
   },
 };
@@ -143,7 +143,7 @@ export const Int32Value: MessageFns<Int32Value> = {
     throw new Error("encode not generated for Int32Value");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): Int32Value {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: Int32Value): Int32Value {
     throw new Error("decode not generated for Int32Value");
   },
 };
@@ -153,7 +153,7 @@ export const UInt32Value: MessageFns<UInt32Value> = {
     throw new Error("encode not generated for UInt32Value");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): UInt32Value {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: UInt32Value): UInt32Value {
     throw new Error("decode not generated for UInt32Value");
   },
 };
@@ -163,7 +163,7 @@ export const BoolValue: MessageFns<BoolValue> = {
     throw new Error("encode not generated for BoolValue");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): BoolValue {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: BoolValue): BoolValue {
     throw new Error("decode not generated for BoolValue");
   },
 };
@@ -173,7 +173,7 @@ export const StringValue: MessageFns<StringValue> = {
     throw new Error("encode not generated for StringValue");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): StringValue {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: StringValue): StringValue {
     throw new Error("decode not generated for StringValue");
   },
 };
@@ -183,12 +183,12 @@ export const BytesValue: MessageFns<BytesValue> = {
     throw new Error("encode not generated for BytesValue");
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): BytesValue {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: BytesValue): BytesValue {
     throw new Error("decode not generated for BytesValue");
   },
 };
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }

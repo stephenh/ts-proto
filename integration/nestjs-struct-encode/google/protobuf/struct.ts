@@ -99,7 +99,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Struct {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Struct): Struct {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -108,7 +108,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseStruct();
+      const message = base ?? createBaseStruct();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -193,7 +193,7 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Struct_FieldsEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Struct_FieldsEntry): Struct_FieldsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -202,7 +202,7 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseStruct_FieldsEntry();
+      const message = base ?? createBaseStruct_FieldsEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -219,7 +219,13 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry> = {
               break;
             }
 
-            message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
+            message.value = Value.unwrap(
+              Value.decode(
+                reader,
+                reader.uint32(),
+                (message.value) === undefined ? undefined : Value.wrap((message.value)!),
+              ),
+            );
             continue;
           }
         }
@@ -264,7 +270,7 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Value {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Value): Value {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -273,7 +279,7 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseValue();
+      const message = base ?? createBaseValue();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -316,7 +322,15 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
 
             message.kind = {
               $case: "struct_value",
-              struct_value: Struct.unwrap(Struct.decode(reader, reader.uint32())),
+              struct_value: Struct.unwrap(
+                Struct.decode(
+                  reader,
+                  reader.uint32(),
+                  (message.kind?.$case === "struct_value" ? message.kind.struct_value : undefined) == null
+                    ? undefined
+                    : Struct.wrap((message.kind?.$case === "struct_value" ? message.kind.struct_value : undefined)!),
+                ),
+              ),
             };
             continue;
           }
@@ -327,7 +341,15 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
 
             message.kind = {
               $case: "list_value",
-              list_value: ListValue.unwrap(ListValue.decode(reader, reader.uint32())),
+              list_value: ListValue.unwrap(
+                ListValue.decode(
+                  reader,
+                  reader.uint32(),
+                  (message.kind?.$case === "list_value" ? message.kind.list_value : undefined) == null
+                    ? undefined
+                    : ListValue.wrap((message.kind?.$case === "list_value" ? message.kind.list_value : undefined)!),
+                ),
+              ),
             };
             continue;
           }
@@ -431,7 +453,7 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ListValue {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ListValue): ListValue {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -440,7 +462,7 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseListValue();
+      const message = base ?? createBaseListValue();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -497,7 +519,7 @@ wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrapDeep, toObject: S
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }
 
 export interface StructWrapperFns {

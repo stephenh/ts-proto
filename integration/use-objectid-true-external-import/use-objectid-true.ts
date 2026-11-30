@@ -47,7 +47,7 @@ export const Todo: MessageFns<Todo> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Todo {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Todo): Todo {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -56,7 +56,7 @@ export const Todo: MessageFns<Todo> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTodo();
+      const message = base ?? createBaseTodo();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -73,7 +73,13 @@ export const Todo: MessageFns<Todo> = {
               break;
             }
 
-            message.oid = fromProtoObjectId(ObjectId.decode(reader, reader.uint32()));
+            message.oid = fromProtoObjectId(
+              ObjectId.decode(
+                reader,
+                reader.uint32(),
+                (message.oid) == null ? undefined : toProtoObjectId((message.oid)!),
+              ),
+            );
             continue;
           }
           case 3: {
@@ -89,7 +95,13 @@ export const Todo: MessageFns<Todo> = {
               break;
             }
 
-            message.optionalOid = fromProtoObjectId(ObjectId.decode(reader, reader.uint32()));
+            message.optionalOid = fromProtoObjectId(
+              ObjectId.decode(
+                reader,
+                reader.uint32(),
+                (message.optionalOid) == null ? undefined : toProtoObjectId((message.optionalOid)!),
+              ),
+            );
             continue;
           }
           case 5: {
@@ -224,7 +236,7 @@ export const Todo_MapOfOidsEntry: MessageFns<Todo_MapOfOidsEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Todo_MapOfOidsEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Todo_MapOfOidsEntry): Todo_MapOfOidsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -233,7 +245,7 @@ export const Todo_MapOfOidsEntry: MessageFns<Todo_MapOfOidsEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTodo_MapOfOidsEntry();
+      const message = base ?? createBaseTodo_MapOfOidsEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -250,7 +262,13 @@ export const Todo_MapOfOidsEntry: MessageFns<Todo_MapOfOidsEntry> = {
               break;
             }
 
-            message.value = fromProtoObjectId(ObjectId.decode(reader, reader.uint32()));
+            message.value = fromProtoObjectId(
+              ObjectId.decode(
+                reader,
+                reader.uint32(),
+                (message.value) == null ? undefined : toProtoObjectId((message.value)!),
+              ),
+            );
             continue;
           }
         }
@@ -340,7 +358,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

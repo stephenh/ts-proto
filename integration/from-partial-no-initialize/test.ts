@@ -39,7 +39,7 @@ export const TPartialMessage: MessageFns<TPartialMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): TPartialMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: TPartialMessage): TPartialMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -48,7 +48,7 @@ export const TPartialMessage: MessageFns<TPartialMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTPartialMessage();
+      const message = base ?? createBaseTPartialMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -130,7 +130,7 @@ export const TPartial: MessageFns<TPartial> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): TPartial {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: TPartial): TPartial {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -139,7 +139,7 @@ export const TPartial: MessageFns<TPartial> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTPartial();
+      const message = base ?? createBaseTPartial();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -178,7 +178,7 @@ export const TPartial: MessageFns<TPartial> = {
               break;
             }
 
-            message.message = TPartialMessage.decode(reader, reader.uint32());
+            message.message = TPartialMessage.decode(reader, reader.uint32(), (message.message) ?? undefined);
             continue;
           }
           case 5: {
@@ -357,7 +357,7 @@ export const TPartial_MapEntry: MessageFns<TPartial_MapEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): TPartial_MapEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: TPartial_MapEntry): TPartial_MapEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -366,7 +366,7 @@ export const TPartial_MapEntry: MessageFns<TPartial_MapEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTPartial_MapEntry();
+      const message = base ?? createBaseTPartial_MapEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -452,7 +452,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

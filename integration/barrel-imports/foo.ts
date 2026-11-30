@@ -25,7 +25,7 @@ export const Foo: MessageFns<Foo> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Foo {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Foo): Foo {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -34,7 +34,7 @@ export const Foo: MessageFns<Foo> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFoo();
+      const message = base ?? createBaseFoo();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -51,7 +51,7 @@ export const Foo: MessageFns<Foo> = {
               break;
             }
 
-            message.bar = Bar.decode(reader, reader.uint32());
+            message.bar = Bar.decode(reader, reader.uint32(), (message.bar) ?? undefined);
             continue;
           }
         }
@@ -116,7 +116,7 @@ function isSet(value: any): boolean {
 
 interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

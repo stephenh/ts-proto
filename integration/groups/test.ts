@@ -82,7 +82,7 @@ export const GroupsOptionalTest: MessageFns<GroupsOptionalTest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsOptionalTest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GroupsOptionalTest): GroupsOptionalTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -91,7 +91,7 @@ export const GroupsOptionalTest: MessageFns<GroupsOptionalTest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsOptionalTest();
+      const message = base ?? createBaseGroupsOptionalTest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -108,7 +108,7 @@ export const GroupsOptionalTest: MessageFns<GroupsOptionalTest> = {
               break;
             }
 
-            message.group = GroupsOptionalTest_Group.decode(reader);
+            message.group = GroupsOptionalTest_Group.decode(reader, undefined, (message.group) ?? undefined);
             continue;
           }
           case 3: {
@@ -202,7 +202,7 @@ export const GroupsOptionalTest_Group: MessageFns<GroupsOptionalTest_Group> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsOptionalTest_Group {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GroupsOptionalTest_Group): GroupsOptionalTest_Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -211,7 +211,7 @@ export const GroupsOptionalTest_Group: MessageFns<GroupsOptionalTest_Group> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsOptionalTest_Group();
+      const message = base ?? createBaseGroupsOptionalTest_Group();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -316,7 +316,7 @@ export const GroupsRepeatedTest: MessageFns<GroupsRepeatedTest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsRepeatedTest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GroupsRepeatedTest): GroupsRepeatedTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -325,7 +325,7 @@ export const GroupsRepeatedTest: MessageFns<GroupsRepeatedTest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsRepeatedTest();
+      const message = base ?? createBaseGroupsRepeatedTest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -478,7 +478,7 @@ export const GroupsRepeatedTest_Group: MessageFns<GroupsRepeatedTest_Group> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsRepeatedTest_Group {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GroupsRepeatedTest_Group): GroupsRepeatedTest_Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -487,7 +487,7 @@ export const GroupsRepeatedTest_Group: MessageFns<GroupsRepeatedTest_Group> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsRepeatedTest_Group();
+      const message = base ?? createBaseGroupsRepeatedTest_Group();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -604,7 +604,7 @@ export const GroupsNestedTest: MessageFns<GroupsNestedTest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GroupsNestedTest): GroupsNestedTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -613,7 +613,7 @@ export const GroupsNestedTest: MessageFns<GroupsNestedTest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsNestedTest();
+      const message = base ?? createBaseGroupsNestedTest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -761,7 +761,7 @@ export const GroupsNestedTest_Group: MessageFns<GroupsNestedTest_Group> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest_Group {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GroupsNestedTest_Group): GroupsNestedTest_Group {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -770,7 +770,7 @@ export const GroupsNestedTest_Group: MessageFns<GroupsNestedTest_Group> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsNestedTest_Group();
+      const message = base ?? createBaseGroupsNestedTest_Group();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -860,7 +860,11 @@ export const GroupsNestedTest_Group_Nested: MessageFns<GroupsNestedTest_Group_Ne
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest_Group_Nested {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: GroupsNestedTest_Group_Nested,
+  ): GroupsNestedTest_Group_Nested {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -869,7 +873,7 @@ export const GroupsNestedTest_Group_Nested: MessageFns<GroupsNestedTest_Group_Ne
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsNestedTest_Group_Nested();
+      const message = base ?? createBaseGroupsNestedTest_Group_Nested();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -959,7 +963,11 @@ export const GroupsNestedTest_Group_Nested_Nested2: MessageFns<GroupsNestedTest_
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GroupsNestedTest_Group_Nested_Nested2 {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: GroupsNestedTest_Group_Nested_Nested2,
+  ): GroupsNestedTest_Group_Nested_Nested2 {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -968,7 +976,7 @@ export const GroupsNestedTest_Group_Nested_Nested2: MessageFns<GroupsNestedTest_
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGroupsNestedTest_Group_Nested_Nested2();
+      const message = base ?? createBaseGroupsNestedTest_Group_Nested_Nested2();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1051,7 +1059,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

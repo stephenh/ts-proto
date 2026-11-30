@@ -25,7 +25,7 @@ export const StructMessage: MessageFns<StructMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): StructMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: StructMessage): StructMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -34,7 +34,7 @@ export const StructMessage: MessageFns<StructMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseStructMessage();
+      const message = base ?? createBaseStructMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -43,7 +43,13 @@ export const StructMessage: MessageFns<StructMessage> = {
               break;
             }
 
-            message.value = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            message.value = Struct.unwrap(
+              Struct.decode(
+                reader,
+                reader.uint32(),
+                (message.value) == null ? undefined : Struct.wrap((message.value)!),
+              ),
+            );
             continue;
           }
         }
@@ -101,7 +107,7 @@ function isObject(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

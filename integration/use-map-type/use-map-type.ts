@@ -60,7 +60,7 @@ export const Entity: MessageFns<Entity> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Entity {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Entity): Entity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -69,7 +69,7 @@ export const Entity: MessageFns<Entity> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseEntity();
+      const message = base ?? createBaseEntity();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -149,7 +149,7 @@ export const Maps: MessageFns<Maps> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Maps {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Maps): Maps {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -158,7 +158,7 @@ export const Maps: MessageFns<Maps> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMaps();
+      const message = base ?? createBaseMaps();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -222,7 +222,13 @@ export const Maps: MessageFns<Maps> = {
               break;
             }
 
-            message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            message.struct = Struct.unwrap(
+              Struct.decode(
+                reader,
+                reader.uint32(),
+                (message.struct) == null ? undefined : Struct.wrap((message.struct)!),
+              ),
+            );
             continue;
           }
         }
@@ -436,7 +442,7 @@ export const Maps_StrToEntityEntry: MessageFns<Maps_StrToEntityEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Maps_StrToEntityEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Maps_StrToEntityEntry): Maps_StrToEntityEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -445,7 +451,7 @@ export const Maps_StrToEntityEntry: MessageFns<Maps_StrToEntityEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMaps_StrToEntityEntry();
+      const message = base ?? createBaseMaps_StrToEntityEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -462,7 +468,7 @@ export const Maps_StrToEntityEntry: MessageFns<Maps_StrToEntityEntry> = {
               break;
             }
 
-            message.value = Entity.decode(reader, reader.uint32());
+            message.value = Entity.decode(reader, reader.uint32(), (message.value) ?? undefined);
             continue;
           }
         }
@@ -523,7 +529,7 @@ export const Maps_Int32ToInt32Entry: MessageFns<Maps_Int32ToInt32Entry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Maps_Int32ToInt32Entry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Maps_Int32ToInt32Entry): Maps_Int32ToInt32Entry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -532,7 +538,7 @@ export const Maps_Int32ToInt32Entry: MessageFns<Maps_Int32ToInt32Entry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMaps_Int32ToInt32Entry();
+      const message = base ?? createBaseMaps_Int32ToInt32Entry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -608,7 +614,7 @@ export const Maps_StringToBytesEntry: MessageFns<Maps_StringToBytesEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Maps_StringToBytesEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Maps_StringToBytesEntry): Maps_StringToBytesEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -617,7 +623,7 @@ export const Maps_StringToBytesEntry: MessageFns<Maps_StringToBytesEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMaps_StringToBytesEntry();
+      const message = base ?? createBaseMaps_StringToBytesEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -693,7 +699,7 @@ export const Maps_Int64ToInt64Entry: MessageFns<Maps_Int64ToInt64Entry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Maps_Int64ToInt64Entry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Maps_Int64ToInt64Entry): Maps_Int64ToInt64Entry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -702,7 +708,7 @@ export const Maps_Int64ToInt64Entry: MessageFns<Maps_Int64ToInt64Entry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMaps_Int64ToInt64Entry();
+      const message = base ?? createBaseMaps_Int64ToInt64Entry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -778,7 +784,11 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Maps_MapOfTimestampsEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: Maps_MapOfTimestampsEntry,
+  ): Maps_MapOfTimestampsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -787,7 +797,7 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMaps_MapOfTimestampsEntry();
+      const message = base ?? createBaseMaps_MapOfTimestampsEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -804,7 +814,13 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
               break;
             }
 
-            message.value = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            message.value = fromTimestamp(
+              Timestamp.decode(
+                reader,
+                reader.uint32(),
+                (message.value) == null ? undefined : toTimestamp((message.value)!),
+              ),
+            );
             continue;
           }
         }
@@ -931,7 +947,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

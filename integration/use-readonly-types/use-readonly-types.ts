@@ -94,7 +94,7 @@ export const Entity: MessageFns<Entity> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Entity {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Entity): Entity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -103,7 +103,7 @@ export const Entity: MessageFns<Entity> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseEntity() as any;
+      const message = (base ?? createBaseEntity()) as any;
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -154,7 +154,7 @@ export const Entity: MessageFns<Entity> = {
               break;
             }
 
-            message.subEntity = SubEntity.decode(reader, reader.uint32());
+            message.subEntity = SubEntity.decode(reader, reader.uint32(), (message.subEntity) ?? undefined);
             continue;
           }
           case 6: {
@@ -178,7 +178,13 @@ export const Entity: MessageFns<Entity> = {
               break;
             }
 
-            message.fieldMask = FieldMask.unwrap(FieldMask.decode(reader, reader.uint32()));
+            message.fieldMask = FieldMask.unwrap(
+              FieldMask.decode(
+                reader,
+                reader.uint32(),
+                (message.fieldMask) == null ? undefined : FieldMask.wrap((message.fieldMask)!),
+              ),
+            );
             continue;
           }
           case 9: {
@@ -186,7 +192,13 @@ export const Entity: MessageFns<Entity> = {
               break;
             }
 
-            message.listValue = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
+            message.listValue = ListValue.unwrap(
+              ListValue.decode(
+                reader,
+                reader.uint32(),
+                (message.listValue) == null ? undefined : ListValue.wrap((message.listValue)!),
+              ),
+            );
             continue;
           }
           case 10: {
@@ -194,7 +206,13 @@ export const Entity: MessageFns<Entity> = {
               break;
             }
 
-            message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            message.structValue = Struct.unwrap(
+              Struct.decode(
+                reader,
+                reader.uint32(),
+                (message.structValue) == null ? undefined : Struct.wrap((message.structValue)!),
+              ),
+            );
             continue;
           }
           case 11: {
@@ -336,7 +354,7 @@ export const SubEntity: MessageFns<SubEntity> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SubEntity {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SubEntity): SubEntity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -345,7 +363,7 @@ export const SubEntity: MessageFns<SubEntity> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSubEntity() as any;
+      const message = (base ?? createBaseSubEntity()) as any;
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -418,7 +436,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

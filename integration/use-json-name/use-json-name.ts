@@ -91,7 +91,7 @@ export const JsonName: MessageFns<JsonName> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): JsonName {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: JsonName): JsonName {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -100,7 +100,7 @@ export const JsonName: MessageFns<JsonName> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseJsonName();
+      const message = base ?? createBaseJsonName();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -125,7 +125,13 @@ export const JsonName: MessageFns<JsonName> = {
               break;
             }
 
-            message.createdAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            message.createdAt = fromTimestamp(
+              Timestamp.decode(
+                reader,
+                reader.uint32(),
+                (message.createdAt) == null ? undefined : toTimestamp((message.createdAt)!),
+              ),
+            );
             continue;
           }
           case 3: {
@@ -173,6 +179,9 @@ export const JsonName: MessageFns<JsonName> = {
               break;
             }
 
+            message.b = undefined;
+            message._C = undefined;
+            message.d = undefined;
             message.A = reader.string();
             continue;
           }
@@ -181,6 +190,9 @@ export const JsonName: MessageFns<JsonName> = {
               break;
             }
 
+            message.A = undefined;
+            message._C = undefined;
+            message.d = undefined;
             message.b = reader.string();
             continue;
           }
@@ -189,6 +201,9 @@ export const JsonName: MessageFns<JsonName> = {
               break;
             }
 
+            message.A = undefined;
+            message.b = undefined;
+            message.d = undefined;
             message._C = reader.string();
             continue;
           }
@@ -197,7 +212,10 @@ export const JsonName: MessageFns<JsonName> = {
               break;
             }
 
-            message.d = NestedOneOf.decode(reader, reader.uint32());
+            message.A = undefined;
+            message.b = undefined;
+            message._C = undefined;
+            message.d = NestedOneOf.decode(reader, reader.uint32(), (message.d) ?? undefined);
             continue;
           }
           case 14: {
@@ -348,7 +366,7 @@ export const NestedOneOf: MessageFns<NestedOneOf> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): NestedOneOf {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: NestedOneOf): NestedOneOf {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -357,7 +375,7 @@ export const NestedOneOf: MessageFns<NestedOneOf> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNestedOneOf();
+      const message = base ?? createBaseNestedOneOf();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -452,7 +470,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

@@ -17,7 +17,7 @@ function createBaseEncode(): Encode {
 }
 
 export const Encode: MessageFns<Encode> = {
-  decode(input: BinaryReader | Uint8Array, length?: number): Encode {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Encode): Encode {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -26,7 +26,7 @@ export const Encode: MessageFns<Encode> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseEncode();
+      const message = base ?? createBaseEncode();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -52,5 +52,5 @@ export const Encode: MessageFns<Encode> = {
 };
 
 export interface MessageFns<T> {
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }

@@ -25,7 +25,7 @@ export const ImportedThing: MessageFns<ImportedThing> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ImportedThing {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ImportedThing): ImportedThing {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -34,7 +34,7 @@ export const ImportedThing: MessageFns<ImportedThing> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseImportedThing();
+      const message = base ?? createBaseImportedThing();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -43,7 +43,13 @@ export const ImportedThing: MessageFns<ImportedThing> = {
               break;
             }
 
-            message.createdAt = fromTimestamp(Timestamp.decode(reader, reader.uint32()));
+            message.createdAt = fromTimestamp(
+              Timestamp.decode(
+                reader,
+                reader.uint32(),
+                (message.createdAt) == null ? undefined : toTimestamp((message.createdAt)!),
+              ),
+            );
             continue;
           }
         }
@@ -129,7 +135,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

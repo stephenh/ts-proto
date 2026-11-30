@@ -59,7 +59,7 @@ export const MyMessage: MessageFns<MyMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): MyMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: MyMessage): MyMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -68,7 +68,7 @@ export const MyMessage: MessageFns<MyMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseMyMessage();
+      const message = base ?? createBaseMyMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -142,7 +142,7 @@ export const RequestType: MessageFns<RequestType> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): RequestType {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: RequestType): RequestType {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -151,7 +151,7 @@ export const RequestType: MessageFns<RequestType> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseRequestType();
+      const message = base ?? createBaseRequestType();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -193,7 +193,7 @@ export const ResponseType: MessageFns<ResponseType> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ResponseType {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ResponseType): ResponseType {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -202,7 +202,7 @@ export const ResponseType: MessageFns<ResponseType> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseResponseType();
+      const message = base ?? createBaseResponseType();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -253,5 +253,5 @@ interface Rpc {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }

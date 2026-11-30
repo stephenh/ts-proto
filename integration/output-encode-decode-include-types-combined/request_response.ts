@@ -32,7 +32,7 @@ export const Request: MessageFns<Request> = {
     return writer;
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): Request {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: Request): Request {
     throw new Error("decode not generated for Request");
   },
 };
@@ -45,7 +45,7 @@ export const Request_Nested: MessageFns<Request_Nested> = {
     return writer;
   },
 
-  decode(_: BinaryReader | Uint8Array, length?: number): Request_Nested {
+  decode(_: BinaryReader | Uint8Array, length?: number, _base?: Request_Nested): Request_Nested {
     throw new Error("decode not generated for Request_Nested");
   },
 };
@@ -59,7 +59,7 @@ export const Response: MessageFns<Response> = {
     throw new Error("encode not generated for Response");
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Response {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Response): Response {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -68,7 +68,7 @@ export const Response: MessageFns<Response> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseResponse();
+      const message = base ?? createBaseResponse();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -95,5 +95,5 @@ export const Response: MessageFns<Response> = {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }

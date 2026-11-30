@@ -95,7 +95,7 @@ export const Tile: MessageFns<Tile> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Tile {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Tile): Tile {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -104,7 +104,7 @@ export const Tile: MessageFns<Tile> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTile();
+      const message = base ?? createBaseTile();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -182,7 +182,7 @@ export const Tile_Value: MessageFns<Tile_Value> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Tile_Value {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Tile_Value): Tile_Value {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -191,7 +191,7 @@ export const Tile_Value: MessageFns<Tile_Value> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTile_Value();
+      const message = base ?? createBaseTile_Value();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -374,7 +374,7 @@ export const Tile_Feature: MessageFns<Tile_Feature> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Tile_Feature {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Tile_Feature): Tile_Feature {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -383,7 +383,7 @@ export const Tile_Feature: MessageFns<Tile_Feature> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTile_Feature();
+      const message = base ?? createBaseTile_Feature();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -517,7 +517,7 @@ export const Tile_Layer: MessageFns<Tile_Layer> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Tile_Layer {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Tile_Layer): Tile_Layer {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -526,7 +526,7 @@ export const Tile_Layer: MessageFns<Tile_Layer> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseTile_Layer();
+      const message = base ?? createBaseTile_Layer();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -677,7 +677,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

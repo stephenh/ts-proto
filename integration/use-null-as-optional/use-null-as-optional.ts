@@ -42,7 +42,7 @@ export const ProfileInfo: MessageFns<ProfileInfo> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ProfileInfo {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ProfileInfo): ProfileInfo {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -51,7 +51,7 @@ export const ProfileInfo: MessageFns<ProfileInfo> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseProfileInfo();
+      const message = base ?? createBaseProfileInfo();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -143,7 +143,7 @@ export const User: MessageFns<User> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): User {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: User): User {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -152,7 +152,7 @@ export const User: MessageFns<User> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseUser();
+      const message = base ?? createBaseUser();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -177,7 +177,7 @@ export const User: MessageFns<User> = {
               break;
             }
 
-            message.profile = ProfileInfo.decode(reader, reader.uint32());
+            message.profile = ProfileInfo.decode(reader, reader.uint32(), (message.profile) ?? undefined);
             continue;
           }
         }
@@ -240,7 +240,7 @@ export const UserById: MessageFns<UserById> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): UserById {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: UserById): UserById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -249,7 +249,7 @@ export const UserById: MessageFns<UserById> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseUserById();
+      const message = base ?? createBaseUserById();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -340,7 +340,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

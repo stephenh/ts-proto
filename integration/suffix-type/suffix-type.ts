@@ -39,7 +39,7 @@ export const GRPCPSuffixTypeGRPCS: MessageFns<GRPCPSuffixTypeGRPCS> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): GRPCPSuffixTypeGRPCS {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: GRPCPSuffixTypeGRPCS): GRPCPSuffixTypeGRPCS {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -48,7 +48,7 @@ export const GRPCPSuffixTypeGRPCS: MessageFns<GRPCPSuffixTypeGRPCS> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseGRPCPSuffixTypeGRPCS();
+      const message = base ?? createBaseGRPCPSuffixTypeGRPCS();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -57,7 +57,13 @@ export const GRPCPSuffixTypeGRPCS: MessageFns<GRPCPSuffixTypeGRPCS> = {
               break;
             }
 
-            message.createdAt = fromTimestamp(GRPCPTimestampGRPCS.decode(reader, reader.uint32()));
+            message.createdAt = fromTimestamp(
+              GRPCPTimestampGRPCS.decode(
+                reader,
+                reader.uint32(),
+                (message.createdAt) == null ? undefined : toTimestamp((message.createdAt)!),
+              ),
+            );
             continue;
           }
           case 2: {
@@ -65,7 +71,13 @@ export const GRPCPSuffixTypeGRPCS: MessageFns<GRPCPSuffixTypeGRPCS> = {
               break;
             }
 
-            message.mask = GRPCPFieldMaskGRPCS.unwrap(GRPCPFieldMaskGRPCS.decode(reader, reader.uint32()));
+            message.mask = GRPCPFieldMaskGRPCS.unwrap(
+              GRPCPFieldMaskGRPCS.decode(
+                reader,
+                reader.uint32(),
+                (message.mask) == null ? undefined : GRPCPFieldMaskGRPCS.wrap((message.mask)!),
+              ),
+            );
             continue;
           }
           case 3: {
@@ -73,7 +85,13 @@ export const GRPCPSuffixTypeGRPCS: MessageFns<GRPCPSuffixTypeGRPCS> = {
               break;
             }
 
-            message.struct = GRPCPStructGRPCS.unwrap(GRPCPStructGRPCS.decode(reader, reader.uint32()));
+            message.struct = GRPCPStructGRPCS.unwrap(
+              GRPCPStructGRPCS.decode(
+                reader,
+                reader.uint32(),
+                (message.struct) == null ? undefined : GRPCPStructGRPCS.wrap((message.struct)!),
+              ),
+            );
             continue;
           }
           case 4: {
@@ -81,7 +99,13 @@ export const GRPCPSuffixTypeGRPCS: MessageFns<GRPCPSuffixTypeGRPCS> = {
               break;
             }
 
-            message.listValue = GRPCPListValueGRPCS.unwrap(GRPCPListValueGRPCS.decode(reader, reader.uint32()));
+            message.listValue = GRPCPListValueGRPCS.unwrap(
+              GRPCPListValueGRPCS.decode(
+                reader,
+                reader.uint32(),
+                (message.listValue) == null ? undefined : GRPCPListValueGRPCS.wrap((message.listValue)!),
+              ),
+            );
             continue;
           }
         }
@@ -186,7 +210,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

@@ -148,7 +148,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PleaseChoose {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PleaseChoose): PleaseChoose {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -157,7 +157,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePleaseChoose();
+      const message = base ?? createBasePleaseChoose();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -190,7 +190,14 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
               break;
             }
 
-            message.choice = { $case: "aMessage", value: PleaseChoose_Submessage.decode(reader, reader.uint32()) };
+            message.choice = {
+              $case: "aMessage",
+              value: PleaseChoose_Submessage.decode(
+                reader,
+                reader.uint32(),
+                (message.choice?.$case === "aMessage" ? message.choice.value : undefined) ?? undefined,
+              ),
+            };
             continue;
           }
           case 6: {
@@ -262,7 +269,13 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
               break;
             }
 
-            message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
+            message.value = Value.unwrap(
+              Value.decode(
+                reader,
+                reader.uint32(),
+                (message.value) === undefined ? undefined : Value.wrap((message.value)!),
+              ),
+            );
             continue;
           }
         }
@@ -438,7 +451,7 @@ export const PleaseChoose_Submessage: MessageFns<PleaseChoose_Submessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PleaseChoose_Submessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PleaseChoose_Submessage): PleaseChoose_Submessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -447,7 +460,7 @@ export const PleaseChoose_Submessage: MessageFns<PleaseChoose_Submessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePleaseChoose_Submessage();
+      const message = base ?? createBasePleaseChoose_Submessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -508,7 +521,7 @@ export const SimpleButOptional: MessageFns<SimpleButOptional> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleButOptional {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SimpleButOptional): SimpleButOptional {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -517,7 +530,7 @@ export const SimpleButOptional: MessageFns<SimpleButOptional> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleButOptional();
+      const message = base ?? createBaseSimpleButOptional();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -629,7 +642,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

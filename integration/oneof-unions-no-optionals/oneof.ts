@@ -35,7 +35,7 @@ export const Example: MessageFns<Example> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Example {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Example): Example {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -44,7 +44,7 @@ export const Example: MessageFns<Example> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseExample();
+      const message = base ?? createBaseExample();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -53,7 +53,14 @@ export const Example: MessageFns<Example> = {
               break;
             }
 
-            message.some = { $case: "option1", option1: ClassA.decode(reader, reader.uint32()) };
+            message.some = {
+              $case: "option1",
+              option1: ClassA.decode(
+                reader,
+                reader.uint32(),
+                (message.some?.$case === "option1" ? message.some.option1 : undefined) ?? undefined,
+              ),
+            };
             continue;
           }
           case 2: {
@@ -61,7 +68,14 @@ export const Example: MessageFns<Example> = {
               break;
             }
 
-            message.some = { $case: "option2", option2: ClassB.decode(reader, reader.uint32()) };
+            message.some = {
+              $case: "option2",
+              option2: ClassB.decode(
+                reader,
+                reader.uint32(),
+                (message.some?.$case === "option2" ? message.some.option2 : undefined) ?? undefined,
+              ),
+            };
             continue;
           }
         }
@@ -128,7 +142,7 @@ export const ClassA: MessageFns<ClassA> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ClassA {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ClassA): ClassA {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -137,7 +151,7 @@ export const ClassA: MessageFns<ClassA> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseClassA();
+      const message = base ?? createBaseClassA();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -180,7 +194,7 @@ export const ClassB: MessageFns<ClassB> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ClassB {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ClassB): ClassB {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -189,7 +203,7 @@ export const ClassB: MessageFns<ClassB> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseClassB();
+      const message = base ?? createBaseClassB();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -245,7 +259,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

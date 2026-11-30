@@ -33,7 +33,7 @@ export const Point: MessageFns<Point> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Point {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Point): Point {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -42,7 +42,7 @@ export const Point: MessageFns<Point> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePoint();
+      const message = base ?? createBasePoint();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -118,7 +118,7 @@ export const Area: MessageFns<Area> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Area {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Area): Area {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -127,7 +127,7 @@ export const Area: MessageFns<Area> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseArea();
+      const message = base ?? createBaseArea();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -136,7 +136,7 @@ export const Area: MessageFns<Area> = {
               break;
             }
 
-            message.nw = Point.decode(reader, reader.uint32());
+            message.nw = Point.decode(reader, reader.uint32(), (message.nw) ?? undefined);
             continue;
           }
           case 2: {
@@ -144,7 +144,7 @@ export const Area: MessageFns<Area> = {
               break;
             }
 
-            message.se = Point.decode(reader, reader.uint32());
+            message.se = Point.decode(reader, reader.uint32(), (message.se) ?? undefined);
             continue;
           }
         }
@@ -213,7 +213,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
