@@ -1,3 +1,11 @@
+## [2.23.11](https://github.com/stephenh/ts-proto/compare/v2.23.10...v2.23.11) (2026-11-30)
+
+
+### Bug Fixes
+
+* convert BytesValue map values to and from base64 in json ([#1321](https://github.com/stephenh/ts-proto/issues/1321)) ([306600c](https://github.com/stephenh/ts-proto/commit/306600c82f6fc5796950d280c005bf1f57124dae)), closes [#1305](https://github.com/stephenh/ts-proto/issues/1305) [#1305](https://github.com/stephenh/ts-proto/issues/1305)
+* parse bool map keys correctly in fromJSON ([#1324](https://github.com/stephenh/ts-proto/issues/1324)) ([f4085a2](https://github.com/stephenh/ts-proto/commit/f4085a2028fbe161049fdfb4111ce25bbaa2c390)), closes [#1251](https://github.com/stephenh/ts-proto/issues/1251)
+
 ## [2.23.10](https://github.com/stephenh/ts-proto/compare/v2.23.9...v2.23.10) (2026-11-30)
 
 
