@@ -2671,8 +2671,15 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
             return code`${utils.isSet}(${from}) ? ${valueTypeFromJson(ctx, valueField, from)} : ${nullOrUndefined(options)}`;
           } else if (isLongValueType(valueField)) {
             return valueTypeFromJson(ctx, valueField, from);
-          } else if (isValueType(ctx, valueField)) {
+          } else if (
+            isAnyValueType(valueField) ||
+            isListValueType(valueField) ||
+            isStructType(valueField) ||
+            isFieldMaskType(valueField)
+          ) {
             return code`${from} as ${valueType}`;
+          } else if (isValueType(ctx, valueField)) {
+            return code`${utils.isSet}(${from}) ? ${valueTypeFromJson(ctx, valueField, from)} : ${nullOrUndefined(options)}`;
           } else if (isAnyValueType(valueField)) {
             return code`${from}`;
           } else {

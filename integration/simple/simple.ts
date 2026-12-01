@@ -1527,7 +1527,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
         ? (globalThis.Object.entries(object.mapOfStringValues) as [string, any][]).reduce(
           (acc: { [key: string]: string | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: value as string | undefined,
+              value: isSet(value) ? globalThis.String(value) : undefined,
               enumerable: true,
               configurable: true,
               writable: true,
