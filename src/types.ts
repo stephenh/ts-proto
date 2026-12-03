@@ -231,6 +231,16 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
   switch (field.type) {
     case FieldDescriptorProto_Type.TYPE_DOUBLE:
     case FieldDescriptorProto_Type.TYPE_FLOAT:
+      // protoc spells non-finite proto2 defaults as `inf`, `-inf` and `nan`, which are not JS identifiers
+      switch (numericDefaultVal) {
+        case "inf":
+          return "Infinity";
+        case "-inf":
+          return "-Infinity";
+        case "nan":
+          return "NaN";
+      }
+      return numericDefaultVal;
     case FieldDescriptorProto_Type.TYPE_INT32:
     case FieldDescriptorProto_Type.TYPE_UINT32:
     case FieldDescriptorProto_Type.TYPE_SINT32:
