@@ -1052,7 +1052,7 @@ function makeTimestampMethods(
   );
   const NanoDate = imp("NanoDate=nano-date");
 
-  let seconds: string | Code = "Math.trunc(date.getTime() / 1_000)";
+  let seconds: string | Code = "Math.floor(date.getTime() / 1_000)";
   let toNumberCode: string | Code = "t.seconds";
   const makeToNumberCode = (methodCall: string) =>
     `t.seconds${options.useOptionals === "all" || options.noDefaultsForOptionals ? "?" : ""}.${methodCall}`;
@@ -1077,7 +1077,7 @@ function makeTimestampMethods(
           function toTimestamp(dateStr: string): ${Timestamp} {
             const date = new ${bytes.globalThis}.Date(dateStr);
             const seconds = ${seconds};
-            const nanos = (date.getTime() % 1_000) * 1_000_000;
+            const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
             return { ${maybeTypeField} seconds, nanos };
           }
         `
@@ -1114,7 +1114,7 @@ function makeTimestampMethods(
           : code`
           function toTimestamp(date: Date): ${Timestamp} {
             const seconds = ${seconds};
-            const nanos = (date.getTime() % 1_000) * 1_000_000;
+            const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
             return { ${maybeTypeField} seconds, nanos };
           }
         `,
