@@ -175,7 +175,7 @@ export type Exact<P, I> = P extends Builtin ? P
 
 function toTimestamp(instant: Temporal.Instant): Timestamp {
   const date = { getTime: (): number => instant.epochMilliseconds } as const;
-  const seconds = BigInt(Math.trunc(date.getTime() / 1_000));
+  const seconds = BigInt(Math.floor(date.getTime() / 1_000));
   const remainder = instant.round({ smallestUnit: "seconds", roundingMode: "floor" }).until(instant);
   const nanos = (remainder.milliseconds * 1_000_000) + (remainder.microseconds * 1_000) + remainder.nanoseconds;
 

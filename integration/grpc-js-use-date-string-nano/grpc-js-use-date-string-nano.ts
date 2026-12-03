@@ -175,7 +175,7 @@ function toTimestamp(dateStr: string): Timestamp {
   const nanoDate = new NanoDate(dateStr);
 
   const date = { getTime: (): number => nanoDate.valueOf() } as const;
-  const seconds = Math.trunc(date.getTime() / 1_000);
+  const seconds = Math.floor(date.getTime() / 1_000);
 
   let nanos = nanoDate.getMilliseconds() * 1_000_000;
   nanos += nanoDate.getMicroseconds() * 1_000;
