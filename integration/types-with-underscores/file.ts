@@ -9,7 +9,7 @@ export const protobufPackage = "";
 export const protobufFileName = "file.proto";
 
 export interface Baz {
-  foo?: FooBar | undefined;
+  foo: FooBar | undefined;
 }
 
 export interface FooBar {

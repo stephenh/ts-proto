@@ -23,12 +23,12 @@ export interface Struct_FieldsEntry {
 }
 
 export interface Value {
-  nullValue?: NullValue | undefined;
-  numberValue?: number | undefined;
-  stringValue?: string | undefined;
-  boolValue?: boolean | undefined;
-  structValue?: { [key: string]: any } | undefined;
-  listValue?: Array<any> | undefined;
+  nullValue: NullValue | undefined;
+  numberValue: number | undefined;
+  stringValue: string | undefined;
+  boolValue: boolean | undefined;
+  structValue: { [key: string]: any } | undefined;
+  listValue: Array<any> | undefined;
 }
 
 export interface ListValue {

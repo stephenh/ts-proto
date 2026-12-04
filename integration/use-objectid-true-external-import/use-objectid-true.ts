@@ -14,7 +14,7 @@ export interface Todo {
   id: string;
   oid: mongodb.ObjectId | undefined;
   repeatedOid: mongodb.ObjectId[];
-  optionalOid?: mongodb.ObjectId | undefined;
+  optionalOid: mongodb.ObjectId | undefined;
   mapOfOids: { [key: string]: mongodb.ObjectId };
 }
 

@@ -15,6 +15,7 @@ describe("useMongoObjectId=true External Import", () => {
         id1,
         id2,
       },
+      optionalOid: undefined,
     }).finish();
 
     expect(Todo.decode(output)).toMatchInlineSnapshot(`
