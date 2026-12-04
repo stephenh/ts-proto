@@ -1,11 +1,31 @@
 import { Options, defaultOptions } from "../src/options";
-import { messageToTypeName, TypeMap } from "../src/types";
+import { defaultValue, messageToTypeName, TypeMap } from "../src/types";
+import { FieldDescriptorProto, FieldDescriptorProto_Type } from "ts-proto-descriptors";
 import { Code, code, imp } from "ts-poet";
 import { Utils } from "../src/main";
 
 const fakeProto = undefined as any;
 
 describe("types", () => {
+  describe("defaultValue", () => {
+    const proto2Ctx = { options: defaultOptions(), currentFile: { isProto3Syntax: false } } as any;
+    const field = (type: FieldDescriptorProto_Type, defaultValue: string) =>
+      ({ type, defaultValue }) as FieldDescriptorProto;
+
+    it.each([
+      ["inf", "Infinity"],
+      ["-inf", "-Infinity"],
+      ["nan", "NaN"],
+      ["1.5", "1.5"],
+    ])("emits a valid JS expression for the proto2 double default %s", (protoc, expected) => {
+      expect(defaultValue(proto2Ctx, field(FieldDescriptorProto_Type.TYPE_DOUBLE, protoc))).toEqual(expected);
+    });
+
+    it("emits a valid JS expression for a proto2 float default of inf", () => {
+      expect(defaultValue(proto2Ctx, field(FieldDescriptorProto_Type.TYPE_FLOAT, "inf"))).toEqual("Infinity");
+    });
+  });
+
   describe("messageToTypeName", () => {
     type TestCase = {
       descr: string;
