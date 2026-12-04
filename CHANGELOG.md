@@ -1,3 +1,11 @@
+## [2.23.12](https://github.com/stephenh/ts-proto/compare/v2.23.11...v2.23.12) (2026-12-04)
+
+
+### Bug Fixes
+
+* convert map values of wrapper types in fromJSON ([#1330](https://github.com/stephenh/ts-proto/issues/1330)) ([e14afb9](https://github.com/stephenh/ts-proto/commit/e14afb958554e9cbe7daa398d03e3b4c79d57280)), closes [#1329](https://github.com/stephenh/ts-proto/issues/1329)
+* emit valid JS for proto2 double/float defaults of inf, -inf and nan ([#1335](https://github.com/stephenh/ts-proto/issues/1335)) ([070d894](https://github.com/stephenh/ts-proto/commit/070d894235b87b03ad1b5160423e4413923ccb80))
+
 ## [2.23.11](https://github.com/stephenh/ts-proto/compare/v2.23.10...v2.23.11) (2026-11-30)
 
 
