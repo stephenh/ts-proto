@@ -18,6 +18,13 @@ describe("grpc-js-use-date-temporal", () => {
     expect(decoded.toString()).toStrictEqual(jan1.toString());
   });
 
+  it("returns a temporal instant before 1970", async () => {
+    const instant = Temporal.Instant.from("1969-12-31T23:59:59.5Z");
+    const encoded = TestService.simpleNow.requestSerialize(instant);
+    const decoded = TestService.simpleNow.responseDeserialize(encoded);
+    expect(decoded.toString()).toStrictEqual(instant.toString());
+  });
+
   it("returns wrapped temporal instant", async () => {
     const data: TimestampMessage = { timestamp: jan1 };
     const encoded = TestService.wrappedNow.requestSerialize(data);
