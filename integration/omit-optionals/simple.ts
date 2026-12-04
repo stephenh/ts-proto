@@ -14,7 +14,7 @@ export interface TestMessage {
 }
 
 function createBaseTestMessage(): TestMessage {
-  return { field1: false };
+  return { field1: false, field2: undefined };
 }
 
 export const TestMessage: MessageFns<TestMessage> = {
