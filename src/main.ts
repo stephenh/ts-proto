@@ -786,7 +786,7 @@ function makeDeepPartial(options: Options, longs: ReturnType<typeof makeLongUtil
     "Builtin",
     code`type Builtin = Date | Function | Uint8Array | string | number | boolean ${
       optionalBuiltins.length ? `| ${optionalBuiltins.join(" | ")} ` : ""
-    }| undefined;`,
+      }| undefined;`,
   );
 
   // Based on https://github.com/sindresorhus/type-fest/pull/259
@@ -906,13 +906,13 @@ function makeMessageFns(
   const MessageFns =
     commonStaticMembers.length > 0
       ? conditionalOutput(
-          "MessageFns",
-          code`
+        "MessageFns",
+        code`
             ${maybeExport} interface MessageFns<T${hasTypeMember ? ", V extends string" : ""}> {
               ${joinCode(commonStaticMembers, { on: "\n" })}
             }
           `,
-        )
+      )
       : undefined;
 
   const ExtensionFns = conditionalOutput(
@@ -966,9 +966,9 @@ function makeMessageFns(
     code`
       ${maybeExport} interface ListValueWrapperFns {
         wrap(array: ${options.useReadonlyTypes ? "Readonly" : ""}Array<any> | undefined): ${wrapTypeName(
-          options,
-          "ListValue",
-        )};
+      options,
+      "ListValue",
+    )};
         unwrap(message: ${options.useReadonlyTypes ? "any" : wrapTypeName(options, "ListValue")}): Array<any>;
         ${deepMembers(`${doc}wrapDeep(array: ${options.useReadonlyTypes ? "Readonly" : ""}Array<any> | undefined): unknown;
         unwrapDeep(message: ${options.useReadonlyTypes ? "any" : wrapTypeName(options, "ListValue")}): Array<any>;`)}
@@ -983,7 +983,7 @@ function makeMessageFns(
         wrap(paths: ${options.useReadonlyTypes ? "readonly" : ""} string[]): ${wrapTypeName(options, "FieldMask")};
         unwrap(message: ${options.useReadonlyTypes ? "any" : wrapTypeName(options, "FieldMask")}): string[] ${
           options.useOptionals === "all" ? "| undefined" : ""
-        };
+      };
       }
     `,
   );
@@ -1430,8 +1430,9 @@ function generateInterfaceDeclaration(
     maybeAddComment(options, info, chunks, fieldDesc.options?.deprecated);
     const fieldKey = safeAccessor(getFieldName(fieldDesc, options));
     const isOptional = isOptionalProperty(fieldDesc, messageDesc.options, options, currentFile.isProto3Syntax);
+    const optionalFlag = options.useOptionals !== "none" && isOptional ? "?" : "";
     const type = toTypeName(ctx, messageDesc, fieldDesc, isOptional);
-    chunks.push(code`${maybeReadonly(options)}${fieldKey}${isOptional ? "?" : ""}: ${type}, `);
+    chunks.push(code`${maybeReadonly(options)}${fieldKey}${optionalFlag}: ${type}, `);
   });
 
   if (ctx.options.unknownFields) {
@@ -1470,7 +1471,7 @@ function generateOneofProperty(
       const combinedComments = fieldComments.join("\n");
       return code`|${
         combinedComments ? " // " : ""
-      }\n ${combinedComments} { ${mbReadonly}$case: '${fieldName}', ${mbReadonly}${valueName}: ${typeName} }`;
+        }\n ${combinedComments} { ${mbReadonly}$case: '${fieldName}', ${mbReadonly}${valueName}: ${typeName} }`;
     }),
   );
 
@@ -1508,10 +1509,10 @@ function generateBaseInstanceFactory(
       }
       continue;
     }
-
+    
     if (
       !options.initializeFieldsAsUndefined &&
-      isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax)
+      isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax) && options.useOptionals !== "none"
     ) {
       continue;
     }
@@ -1726,9 +1727,9 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         )}`;
         const maybeIfKeyCheck = `${
           options.noDefaultsForOptionals
-            ? ` && ${varName}.key !== undefined ${withAndMaybeCheckIsNotNull(options, `${varName}.key`)}`
-            : ""
-        }`;
+          ? ` && ${varName}.key !== undefined ${withAndMaybeCheckIsNotNull(options, `${varName}.key`)}`
+          : ""
+          }`;
 
         chunks.push(code`
           ${tagCheck}
@@ -2073,7 +2074,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
                   if (BigInt.asIntN(64, v) !== v) {
                     throw new ${
                       utils.globalThis
-                    }.Error('a value provided in array field ${fieldName} of type ${fieldType} is too large');
+                }.Error('a value provided in array field ${fieldName} of type ${fieldType} is too large');
                   }
                   writer.${toReaderCall(field)}(${rhs("v")});
                 }
@@ -2088,7 +2089,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
                   if (BigInt.asUintN(64, v) !== v) {
                     throw new ${
                       utils.globalThis
-                    }.Error('a value provided in array field ${fieldName} of type ${fieldType} is too large');
+                }.Error('a value provided in array field ${fieldName} of type ${fieldType} is too large');
                   }
                   writer.${toReaderCall(field)}(${rhs("v")});
                 }
@@ -2102,9 +2103,9 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         if (isOptional) {
           chunks.push(code`
             if (${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(
-              options,
-              messageProperty,
-            )} && ${messageProperty}.length !== 0) {
+            options,
+            messageProperty,
+          )} && ${messageProperty}.length !== 0) {
               ${listWriteSnippet}
             }
           `);
@@ -2722,7 +2723,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
                 : ${ctx.utils.isObject}(${protoJsonProperty})
                 ? (${
                   ctx.utils.globalThis
-                }.Object.entries(${protoJsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
+              }.Object.entries(${protoJsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
                     acc.set(${i}, ${readSnippet("value")});
                     return acc;
                   }, new Map())
@@ -2732,7 +2733,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
             ${fieldKey}: ${ctx.utils.isObject}(${jsonProperty})
               ? (${
                 ctx.utils.globalThis
-              }.Object.entries(${jsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
+            }.Object.entries(${jsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
                   acc.set(${i}, ${readSnippet("value")});
                   return acc;
                 }, new Map())
@@ -2748,7 +2749,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
                  : ${ctx.utils.isObject}(${protoJsonProperty})
                  ? (${
                    ctx.utils.globalThis
-                 }.Object.entries(${protoJsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
+              }.Object.entries(${protoJsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
                      ${ctx.utils.globalThis}.Object.defineProperty(acc, ${i}, {
                        value: ${readSnippet("value")},
                        enumerable: true, configurable: true, writable: true,
@@ -2761,7 +2762,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
             ${fieldKey}: ${ctx.utils.isObject}(${jsonProperty})
               ? (${
                 ctx.utils.globalThis
-              }.Object.entries(${jsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
+            }.Object.entries(${jsonProperty}) as [string, any][]).reduce((acc: ${fieldType}, [key, value]: [string, any]) => {
                   ${ctx.utils.globalThis}.Object.defineProperty(acc, ${i}, {
                     value: ${readSnippet("value")},
                     enumerable: true, configurable: true, writable: true,
@@ -2792,7 +2793,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
             const protoJsonPropertyOptional = getPropertyAccessor("object", field.name, true);
             protoJsonComparison = code` : ${
               ctx.utils.globalThis
-            }.Array.isArray(${protoJsonPropertyOptional}) ? ${protoJsonProperty}.map((e: any) => ${readSnippet("e")})`;
+              }.Array.isArray(${protoJsonPropertyOptional}) ? ${protoJsonProperty}.map((e: any) => ${readSnippet("e")})`;
           }
           chunks.push(code`
             ${fieldKey}: ${

@@ -14,7 +14,7 @@ export interface Todo {
   id: string;
   timestamp: Date | undefined;
   repeatedTimestamp: Date[];
-  optionalTimestamp?: Date | undefined;
+  optionalTimestamp: Date | undefined;
   mapOfTimestamps: { [key: string]: Date };
 }
 

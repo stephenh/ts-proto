@@ -73,27 +73,27 @@ export interface GRPCPStruct_FieldsEntryGRPCS {
  */
 export interface GRPCPValueGRPCS {
   /** Represents a null value. */
-  nullValue?:
+  nullValue:
     | GRPCPNullValueGRPCS
     | undefined;
   /** Represents a double value. */
-  numberValue?:
+  numberValue:
     | number
     | undefined;
   /** Represents a string value. */
-  stringValue?:
+  stringValue:
     | string
     | undefined;
   /** Represents a boolean value. */
-  boolValue?:
+  boolValue:
     | boolean
     | undefined;
   /** Represents a structured value. */
-  structValue?:
+  structValue:
     | { [key: string]: any }
     | undefined;
   /** Represents a repeated `Value`. */
-  listValue?: Array<any> | undefined;
+  listValue: Array<any> | undefined;
 }
 
 /**

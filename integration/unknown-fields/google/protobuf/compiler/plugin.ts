@@ -11,16 +11,16 @@ export const protobufFileName = "google/protobuf/compiler/plugin.proto";
 
 /** The version number of protocol compiler. */
 export interface Version {
-  major?: number | undefined;
-  minor?: number | undefined;
-  patch?:
+  major: number | undefined;
+  minor: number | undefined;
+  patch:
     | number
     | undefined;
   /**
    * A suffix for alpha, beta or rc release, e.g., "alpha-1", "rc2". It should
    * be empty for mainline stable releases.
    */
-  suffix?: string | undefined;
+  suffix: string | undefined;
   _unknownFields?: { [key: number]: Uint8Array[] } | undefined;
 }
 
@@ -33,7 +33,7 @@ export interface CodeGeneratorRequest {
    */
   fileToGenerate: string[];
   /** The generator parameter passed on the command-line. */
-  parameter?:
+  parameter:
     | string
     | undefined;
   /**
@@ -54,7 +54,7 @@ export interface CodeGeneratorRequest {
    */
   protoFile: FileDescriptorProto[];
   /** The version number of protocol compiler. */
-  compilerVersion?: Version | undefined;
+  compilerVersion: Version | undefined;
   _unknownFields?: { [key: number]: Uint8Array[] } | undefined;
 }
 
@@ -70,14 +70,14 @@ export interface CodeGeneratorResponse {
    * unparseable -- should be reported by writing a message to stderr and
    * exiting with a non-zero status code.
    */
-  error?:
+  error:
     | string
     | undefined;
   /**
    * A bitmask of supported features that the code generator supports.
    * This is a bitwise "or" of values from the Feature enum.
    */
-  supportedFeatures?: number | undefined;
+  supportedFeatures: number | undefined;
   file: CodeGeneratorResponse_File[];
   _unknownFields?: { [key: number]: Uint8Array[] } | undefined;
 }
@@ -104,7 +104,7 @@ export interface CodeGeneratorResponse_File {
    * this writing protoc does not optimize for this -- it will read the entire
    * CodeGeneratorResponse before writing files to disk.
    */
-  name?:
+  name:
     | string
     | undefined;
   /**
@@ -146,11 +146,11 @@ export interface CodeGeneratorResponse_File {
    *
    * If |insertion_point| is present, |name| must also be present.
    */
-  insertionPoint?:
+  insertionPoint:
     | string
     | undefined;
   /** The file contents. */
-  content?:
+  content:
     | string
     | undefined;
   /**
@@ -158,7 +158,7 @@ export interface CodeGeneratorResponse_File {
    * point is used, this information will be appropriately offset and inserted
    * into the code generation metadata for the generated files.
    */
-  generatedCodeInfo?: GeneratedCodeInfo | undefined;
+  generatedCodeInfo: GeneratedCodeInfo | undefined;
   _unknownFields?: { [key: number]: Uint8Array[] } | undefined;
 }
 
