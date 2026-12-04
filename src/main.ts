@@ -3345,6 +3345,10 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
               options.useDate === DateOption.TEMPORAL)
           ) {
             return code`${from}`;
+          } else if (isLongValueType(valueField) && options.forceLong === LongOption.LONG) {
+            return code`Long.fromValue(${from})`;
+          } else if (isLongValueType(valueField) && options.forceLong === LongOption.BIGINT) {
+            return code`BigInt(${from})`;
           } else if (isValueType(ctx, valueField)) {
             return code`${from}`;
           } else {

@@ -26,6 +26,14 @@ describe("64-bit wrapper types with forceLong=long", () => {
     expect(message.uint64Map.a?.toString()).toEqual("9007199254740993");
   });
 
+  it("converts map values to Long in fromPartial", () => {
+    const message = Wrappers.fromPartial({ int64Map: { a: "-5" }, uint64Map: { a: 7 } });
+    expect(message.int64Map.a).toBeInstanceOf(Long);
+    expect(message.int64Map.a?.toString()).toEqual("-5");
+    expect(message.uint64Map.a).toBeInstanceOf(Long);
+    expect(message.uint64Map.a?.toString()).toEqual("7");
+  });
+
   it("round-trips through JSON.stringify and the binary format", () => {
     const json = { int64: "-123", int64Map: { a: "-5" }, uint64Map: { a: "9007199254740993" } };
     const message = Wrappers.fromJSON(JSON.parse(JSON.stringify(json)));

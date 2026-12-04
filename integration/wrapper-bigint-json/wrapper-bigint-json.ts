@@ -214,7 +214,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     message.int64Map = (globalThis.Object.entries(object.int64Map ?? {}) as [string, bigint | undefined][]).reduce(
       (acc: { [key: string]: bigint | undefined }, [key, value]: [string, bigint | undefined]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          acc[key] = BigInt(value);
         }
         return acc;
       },
@@ -223,7 +223,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     message.uint64Map = (globalThis.Object.entries(object.uint64Map ?? {}) as [string, bigint | undefined][]).reduce(
       (acc: { [key: string]: bigint | undefined }, [key, value]: [string, bigint | undefined]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          acc[key] = BigInt(value);
         }
         return acc;
       },

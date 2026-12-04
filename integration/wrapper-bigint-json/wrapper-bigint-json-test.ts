@@ -25,6 +25,13 @@ describe("64-bit wrapper types with forceLong=bigint", () => {
     expect(message).toEqual(wrappers);
   });
 
+  it("converts map values to bigint in fromPartial", () => {
+    const message = Wrappers.fromPartial({ int64Map: { a: "-5" }, uint64Map: { a: "18446744073709551615" } });
+    expect(typeof message.int64Map.a).toEqual("bigint");
+    expect(message.int64Map).toEqual(wrappers.int64Map);
+    expect(message.uint64Map).toEqual(wrappers.uint64Map);
+  });
+
   it("round-trips through JSON.stringify and the binary format", () => {
     const message = Wrappers.fromJSON(JSON.parse(JSON.stringify(Wrappers.toJSON(wrappers))));
     expect(message).toEqual(wrappers);
