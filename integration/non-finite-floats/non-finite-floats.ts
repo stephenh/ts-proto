@@ -211,7 +211,7 @@ export const Floats: MessageFns<Floats> = {
         ? (globalThis.Object.entries(object.fwm) as [string, any][]).reduce(
           (acc: { [key: string]: number | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: value as number | undefined,
+              value: isSet(value) ? globalThis.Number(value) : undefined,
               enumerable: true,
               configurable: true,
               writable: true,

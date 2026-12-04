@@ -30,9 +30,7 @@ describe("non-finite floats", () => {
   });
 
   it("round-trips them through JSON.stringify", () => {
-    // fromJSON does not convert the values of maps of wrapper types, so leave fwm out.
-    const roundTripped: Floats = { ...message, fwm: {} };
-    const json = JSON.parse(JSON.stringify(Floats.toJSON(roundTripped)));
-    expect(Floats.fromJSON(json)).toEqual(roundTripped);
+    const json = JSON.parse(JSON.stringify(Floats.toJSON(message)));
+    expect(Floats.fromJSON(json)).toEqual(message);
   });
 });
