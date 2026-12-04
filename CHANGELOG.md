@@ -1,3 +1,11 @@
+## [2.23.13](https://github.com/stephenh/ts-proto/compare/v2.23.12...v2.23.13) (2026-12-04)
+
+
+### Bug Fixes
+
+* convert 64-bit wrapper map values in fromPartial ([#1332](https://github.com/stephenh/ts-proto/issues/1332)) ([88b2777](https://github.com/stephenh/ts-proto/commit/88b27777c951706c8845dbe42f7233674fecf355)), closes [#1331](https://github.com/stephenh/ts-proto/issues/1331)
+* floor timestamp seconds for dates before 1970 ([#1334](https://github.com/stephenh/ts-proto/issues/1334)) ([fc15cee](https://github.com/stephenh/ts-proto/commit/fc15cee222cf64b2d3f72ccca590b650bef199e8)), closes [#1333](https://github.com/stephenh/ts-proto/issues/1333)
+
 ## [2.23.12](https://github.com/stephenh/ts-proto/compare/v2.23.11...v2.23.12) (2026-12-04)
 
 
