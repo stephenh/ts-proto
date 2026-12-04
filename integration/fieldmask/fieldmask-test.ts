@@ -59,4 +59,13 @@ describe("fieldmask", () => {
     const encoded = FieldMaskMessage.toJSON({ fieldMask: ["foo_bar", "baz.qux_quux"] });
     expect(encoded).toEqual({ fieldMask: "fooBar,baz.quxQuux" });
   });
+
+  it("converts map values to and from canonical JSON", () => {
+    const json = { masks: { x: "fooBar,baz.quxQuux" } };
+
+    const decoded = FieldMaskMessage.fromJSON(json);
+    expect(decoded.masks).toEqual({ x: ["foo_bar", "baz.qux_quux"] });
+
+    expect(FieldMaskMessage.toJSON(decoded)).toEqual(json);
+  });
 });
