@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package hero;
+
+service HeroService {
+    rpc FindOneVillain (VillainById) returns (Villain) {}
+    rpc FindManyVillainStreamOut (VillainById) returns (stream Villain) {}
+    rpc FindManyVillainStreamIn (stream VillainById) returns (Villain) {}
+    rpc FindManyVillain (stream VillainById) returns (stream Villain) {}
+}
+
+message VillainById {
+    int32 id = 1;
+}
+
+message Villain {
+    int32 id = 1;
+    string name = 2;
+}
