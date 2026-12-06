@@ -126,6 +126,8 @@ export class AppService implements OnModuleInit {
 
   (Requires `nestJs=true`.)
 
+- With `--ts_proto_opt=esModuleInterop=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) imports `protobufjs` by default. Native ESM needs this, because Node doesn't offer protobufjs's `wrappers` as a named export.
+
 - With `--ts_proto_opt=outputPartialMethods=true`, the client methods will accept `DeepPartial` requests and the controller methods may return `DeepPartial` responses, so fields that are left out don't have to be set to their default values by hand. NestJS's `@grpc/proto-loader` leaves any missing fields out of the encoded message, so they're received as their default values. This also outputs the `Message.fromPartial` and `Message.create` methods.
 
   ```typescript

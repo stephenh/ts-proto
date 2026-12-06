@@ -194,7 +194,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
       chunks.push(code`export const ${prefix}_PACKAGE_NAME = '${fileDesc.package}';`);
     }
     if (options.useDate === DateOption.DATE && fileDesc.messageType.find(hasTimestampField)) {
-      chunks.push(makeProtobufTimestampWrapper());
+      chunks.push(makeProtobufTimestampWrapper(options));
     }
   }
 
@@ -542,8 +542,16 @@ export function makeUtils(options: Options): Utils {
   };
 }
 
-function makeProtobufTimestampWrapper() {
-  const wrappers = imp("wrappers@protobufjs");
+/**
+ * The protobufjs `wrappers` registry. protobufjs is CommonJS, and Node's ESM loader doesn't detect its
+ * `wrappers` export, so with `esModuleInterop` we read it from the default import, which is `module.exports`.
+ */
+function protobufjsWrappers(options: Options): Code {
+  return options.esModuleInterop ? code`${imp("protobufjs=protobufjs")}.wrappers` : code`${imp("wrappers@protobufjs")}`;
+}
+
+function makeProtobufTimestampWrapper(options: Options) {
+  const wrappers = protobufjsWrappers(options);
   return code`
       ${wrappers}['.google.protobuf.Timestamp'] = {
         fromObject(value: Date) {
@@ -586,7 +594,7 @@ function usesDeepWrappersOnly(options: Options): boolean {
 }
 
 function makeProtobufStructWrapper(options: Options) {
-  const wrappers = imp("wrappers@protobufjs");
+  const wrappers = protobufjsWrappers(options);
   const Struct = impProto(options, "google/protobuf/struct", wrapTypeName(options, "Struct"));
   const suffix = hasShallowAndDeepWrappers(options) ? "Deep" : "";
   return code`
