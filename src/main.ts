@@ -87,6 +87,7 @@ import {
   isStructType,
   isStructTypeName,
   isTimestamp,
+  isUnsignedLong,
   isValueType,
   isWholeNumber,
   isWithinOneOf,
@@ -2451,7 +2452,8 @@ function valueTypeFromJson(ctx: Context, field: FieldDescriptorProto, from: stri
   const { options } = ctx;
   const valueType = valueTypeName(ctx, field.typeName)!;
   if (isLongValueType(field) && options.forceLong === LongOption.LONG) {
-    return code`${capitalize(valueType.toCodeString([]))}.fromValue(${from})`;
+    const unsigned = isUnsignedLong(field) ? ", true" : "";
+    return code`${capitalize(valueType.toCodeString([]))}.fromValue(${from}${unsigned})`;
   } else if (isLongValueType(field) && options.forceLong === LongOption.BIGINT) {
     return code`BigInt(${from})`;
   } else if (isBytesValueType(field)) {
@@ -2600,7 +2602,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
           return code`${utils.globalThis}.${cstr}(${from})`;
         } else if (isLong(field) && options.forceLong === LongOption.LONG) {
           const cstr = capitalize(basicTypeName(ctx, field, { keepValueType: true }).toCodeString([]));
-          return code`${cstr}.fromValue(${from})`;
+          return code`${cstr}.fromValue(${from}${isUnsignedLong(field) ? ", true" : ""})`;
         } else if (isLong(field) && options.forceLong === LongOption.BIGINT) {
           return code`BigInt(${from})`;
         } else {
@@ -2643,7 +2645,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
                 return code`${utils.bytesFromBase64}(${from} as string)`;
               }
             } else if (isLong(valueField) && options.forceLong === LongOption.LONG) {
-              return code`Long.fromValue(${from} as Long | string)`;
+              return code`Long.fromValue(${from} as Long | string${isUnsignedLong(valueField) ? ", true" : ""})`;
             } else if (isLong(valueField) && options.forceLong === LongOption.BIGINT) {
               return code`BigInt(${from} as string | number | bigint | boolean)`;
             } else if (isEnum(valueField)) {
@@ -3482,7 +3484,8 @@ function convertFromObjectKey(
     return code`${variableName}`;
   } else if (isLong(keyField) && shouldGenerateJSMapType(ctx, messageDesc, field)) {
     if (ctx.options.forceLong === LongOption.LONG) {
-      return code`${capitalize(keyType.toCodeString([]))}.fromValue(${variableName})`;
+      const unsigned = isUnsignedLong(keyField) ? ", true" : "";
+      return code`${capitalize(keyType.toCodeString([]))}.fromValue(${variableName}${unsigned})`;
     } else if (ctx.options.forceLong === LongOption.BIGINT) {
       return code`BigInt(${variableName})`;
     } else if (ctx.options.forceLong === LongOption.STRING) {

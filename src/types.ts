@@ -498,6 +498,14 @@ export function isLong(field: FieldDescriptorProto): boolean {
   return basicLongWireType(field.type) !== undefined;
 }
 
+export function isUnsignedLong(field: FieldDescriptorProto): boolean {
+  return (
+    field.type === FieldDescriptorProto_Type.TYPE_UINT64 ||
+    field.type === FieldDescriptorProto_Type.TYPE_FIXED64 ||
+    field.typeName === ".google.protobuf.UInt64Value"
+  );
+}
+
 export function isWholeNumber(field: FieldDescriptorProto): boolean {
   return (
     field.type === FieldDescriptorProto_Type.TYPE_INT32 ||

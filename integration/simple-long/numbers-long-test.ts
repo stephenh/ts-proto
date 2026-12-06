@@ -93,6 +93,15 @@ describe("number", () => {
     expect(s2.double).toEqual(0);
   });
 
+  it("reads unsigned 64-bit values above the int64 range in fromJSON", () => {
+    const max = "18446744073709551615";
+    const s1 = Numbers.fromJSON({ uint64: max, fixed64: max, manyUint64: [max] });
+    expect(s1.uint64).toEqual(Long.fromString(max, true));
+    expect(s1.fixed64).toEqual(Long.fromString(max, true));
+    expect(s1.manyUint64).toEqual([Long.fromString(max, true)]);
+    expect(Numbers.toJSON(s1)).toEqual({ uint64: max, fixed64: max, manyUint64: [max] });
+  });
+
   it("has fromPartial", () => {
     const s1 = Numbers.fromPartial({});
     expect(s1).toMatchInlineSnapshot(`

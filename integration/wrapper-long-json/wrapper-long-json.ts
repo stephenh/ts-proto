@@ -118,7 +118,7 @@ export const Wrappers: MessageFns<Wrappers> = {
   fromJSON(object: any): Wrappers {
     return {
       int64: isSet(object.int64) ? Long.fromValue(object.int64) : undefined,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64) : undefined,
+      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : undefined,
       int64Map: isObject(object.int64Map)
         ? (globalThis.Object.entries(object.int64Map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
@@ -150,7 +150,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.uint64Map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value),
+              value: Long.fromValue(value, true),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -163,7 +163,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.uint64_map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value),
+              value: Long.fromValue(value, true),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -380,7 +380,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
   fromJSON(object: any): Wrappers_Uint64MapEntry {
     return {
       key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object.value) ? Long.fromValue(object.value) : undefined,
+      value: isSet(object.value) ? Long.fromValue(object.value, true) : undefined,
     };
   },
 

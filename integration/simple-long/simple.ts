@@ -862,15 +862,15 @@ export const Numbers: MessageFns<Numbers> = {
       int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
       int64: isSet(object.int64) ? Long.fromValue(object.int64) : Long.ZERO,
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64) : Long.UZERO,
+      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : Long.UZERO,
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
       sint64: isSet(object.sint64) ? Long.fromValue(object.sint64) : Long.ZERO,
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64) : Long.UZERO,
+      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64, true) : Long.UZERO,
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
       sfixed64: isSet(object.sfixed64) ? Long.fromValue(object.sfixed64) : Long.ZERO,
       manyUint64: globalThis.Array.isArray(object?.manyUint64)
-        ? object.manyUint64.map((e: any) => Long.fromValue(e))
+        ? object.manyUint64.map((e: any) => Long.fromValue(e, true))
         : [],
     };
   },
