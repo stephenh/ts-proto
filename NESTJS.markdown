@@ -110,6 +110,57 @@ export class AppService implements OnModuleInit {
 }
 ```
 
+### Using ts-proto's encode/decode (recommended)
+
+With the setup above, NestJS loads the `.proto` files at runtime with `@grpc/proto-loader`, and protobufjs encodes and decodes every message. The generated types then have to match protobufjs's output, which is why `nestJs=true` defaults to `useDate=timestamp`, and why `Struct` and `Timestamp` fields need the generated `protobufjs` `wrappers` registration.
+
+NestJS can use ts-proto's own `encode`/`decode` methods instead. Also generate the `@grpc/grpc-js` service definitions:
+
+```
+--ts_proto_opt=nestJs=true,outputServices=grpc-js,useDate=true,nestJsStructEncodeWrappers=true
+```
+
+Every file with services then exports a `FOO_PACKAGE_DEFINITION` const (for example `HERO_PACKAGE_DEFINITION`). Pass it as `packageDefinition` instead of `protoPath`, on both the server and the client:
+
+```typescript
+import { HERO_PACKAGE_DEFINITION, HERO_PACKAGE_NAME } from '../hero';
+
+const app = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
+  transport: Transport.GRPC,
+  options: {
+    url: '0.0.0.0:5000',
+    package: HERO_PACKAGE_NAME,
+    packageDefinition: HERO_PACKAGE_DEFINITION,
+  },
+});
+```
+
+```typescript
+ClientsModule.register([
+  {
+    name: HERO_PACKAGE_NAME,
+    transport: Transport.GRPC,
+    options: {
+      url: 'localhost:5000',
+      package: HERO_PACKAGE_NAME,
+      packageDefinition: HERO_PACKAGE_DEFINITION,
+    },
+  },
+]);
+```
+
+Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` fields, unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJsStructEncodeWrappers=true` is needed for `Struct` fields to be encoded with ts-proto's shape.
+
+If a package is split across several files, spread each file's definition into one object.
+
+Some things to keep in mind:
+
+- The definition only contains the services, not the message descriptors, so server reflection (`@grpc/reflection`) and other tools that need proto-loader's file descriptors don't work with it. Keep using `protoPath` if you need them.
+- `outputServices=grpc-js` unwraps a wrapper type such as `google.protobuf.StringValue` that is used directly as a method's request or response, but the NestJS interfaces still type it as the wrapper message. Use a regular message there instead.
+- ts-proto's `encode` expects complete messages. With `outputPartialMethods=true` the NestJS interfaces still accept `DeepPartial` messages, but a missing field can make `encode` throw or send a wrong value (a missing `string` is sent as `"undefined"`). Pass complete messages, or wrap partial ones with `Message.fromPartial(...)`.
+
+The `protoPath` setup keeps working, and stays the default.
+
 ### Supported options
 
 - With`--ts_proto_opt=addGrpcMetadata=true`, the last argument of service methods will accept the grpc `Metadata` type, which contains additional information with the call (i.e. access tokens/etc.).
@@ -130,7 +181,7 @@ export class AppService implements OnModuleInit {
 
 - With `--ts_proto_opt=esModuleInterop=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) imports `protobufjs` by default. Native ESM needs this, because Node doesn't offer protobufjs's `wrappers` as a named export.
 
-- With `--ts_proto_opt=outputPartialMethods=true`, the client methods will accept `DeepPartial` requests and the controller methods may return `DeepPartial` responses, so fields that are left out don't have to be set to their default values by hand. NestJS's `@grpc/proto-loader` leaves any missing fields out of the encoded message, so they're received as their default values. This also outputs the `Message.fromPartial` and `Message.create` methods.
+- With `--ts_proto_opt=outputPartialMethods=true`, the client methods will accept `DeepPartial` requests and the controller methods may return `DeepPartial` responses, so fields that are left out don't have to be set to their default values by hand. With the `protoPath` setup, NestJS's `@grpc/proto-loader` leaves any missing fields out of the encoded message, so they're received as their default values. This doesn't apply to the `packageDefinition` setup (see [above](#using-ts-protos-encodedecode-recommended)). This also outputs the `Message.fromPartial` and `Message.create` methods.
 
   ```typescript
   export interface HeroServiceClient {

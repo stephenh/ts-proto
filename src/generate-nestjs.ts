@@ -12,7 +12,7 @@ import {
 import SourceInfo, { Fields } from "./sourceInfo";
 import { contextTypeVar } from "./main";
 import { assertInstanceOf, FormattedMethodDescriptor, maybeAddComment, maybePrefixPackage, singular } from "./utils";
-import { uncapitalize } from "./case";
+import { camelToSnake, uncapitalize } from "./case";
 import { Context } from "./context";
 import { ServiceOption } from "./options";
 
@@ -43,8 +43,9 @@ export function generateNestjsServiceController(
     const info = sourceInfo.lookup(Fields.service.method, index);
     maybeAddComment(options, info, chunks, serviceDesc.options?.deprecated);
 
-    // NestJS encodes the response with @grpc/proto-loader, which leaves out any missing fields,
-    // i.e. the client receives them as their default values, so it's okay to accept partial responses
+    // With `protoPath`, NestJS encodes the response with @grpc/proto-loader, which leaves out any missing fields,
+    // i.e. the client receives them as their default values, so it's okay to accept partial responses.
+    // ts-proto's own `encode`, used with `packageDefinition`, needs complete messages instead.
     let outputType = responseType(ctx, methodDesc);
     if (options.outputPartialMethods) {
       outputType = code`${ctx.utils.DeepPartial}<${outputType}>`;
@@ -138,8 +139,9 @@ export function generateNestjsServiceClient(
     if (options.context) {
       params.push(code`ctx: Context`);
     }
-    // NestJS encodes the request with @grpc/proto-loader, which leaves out any missing fields,
-    // i.e. the server receives them as their default values, so it's okay to accept partial requests
+    // With `protoPath`, NestJS encodes the request with @grpc/proto-loader, which leaves out any missing fields,
+    // i.e. the server receives them as their default values, so it's okay to accept partial requests.
+    // ts-proto's own `encode`, used with `packageDefinition`, needs complete messages instead.
     params.push(code`request: ${requestType(ctx, methodDesc, options.outputPartialMethods)}`);
     // Callers don't have to send metadata, even when it's followed by `...rest`
     if (options.addGrpcMetadata) {
@@ -224,5 +226,25 @@ export function generateNestjsGrpcServiceMethodsDecorator(
         }
       };
     }
+  `;
+}
+
+/** The prefix of the `FOO_PACKAGE_NAME` and `FOO_PACKAGE_DEFINITION` consts. */
+export function nestjsPackageConstPrefix(fileDesc: FileDescriptorProto): string {
+  return camelToSnake(fileDesc.package.replace(/\./g, "_"));
+}
+
+/**
+ * Generates a `@grpc/grpc-js` package definition with the file's `outputServices=grpc-js` service
+ * definitions, which NestJS accepts as `packageDefinition` instead of a `protoPath`.
+ */
+export function generateNestjsPackageDefinition(fileDesc: FileDescriptorProto): Code {
+  const services = fileDesc.service.map(
+    (serviceDesc) => code`'${maybePrefixPackage(fileDesc, serviceDesc.name)}': ${serviceDesc.name}Service,`,
+  );
+  return code`
+    export const ${nestjsPackageConstPrefix(fileDesc)}_PACKAGE_DEFINITION = {
+      ${joinCode(services, { on: "\n" })}
+    };
   `;
 }
