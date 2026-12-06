@@ -346,7 +346,7 @@ export const UInt64Value: MessageFns<UInt64Value> = {
   },
 
   fromJSON(object: any): UInt64Value {
-    return { value: isSet(object.value) ? Long.fromValue(object.value) : Long.UZERO };
+    return { value: isSet(object.value) ? Long.fromValue(object.value, true) : Long.UZERO };
   },
 
   toJSON(message: UInt64Value): unknown {
