@@ -504,13 +504,15 @@ export class GrpcWebImpl {
       ? new BrowserHeaders({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
       : metadata ?? this.options.metadata;
     return new Observable((observer) => {
-      grpc.unary(methodDesc, {
+      let ended = false;
+      const client = grpc.unary(methodDesc, {
         request,
         host: this.host,
         metadata: maybeCombinedMetadata ?? {},
         ...(this.options.transport !== undefined ? { transport: this.options.transport } : {}),
         debug: this.options.debug ?? false,
         onEnd: (next) => {
+          ended = true;
           if (next.status !== 0) {
             const err = new GrpcWebError(next.statusMessage, next.status, next.trailers);
             observer.error(err);
@@ -520,6 +522,13 @@ export class GrpcWebImpl {
           }
         },
       });
+
+      // Cancel the call if the subscription ends before the response arrives.
+      return () => {
+        if (!ended) {
+          client.close();
+        }
+      };
     }).pipe(take(1));
   }
 }
