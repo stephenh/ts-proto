@@ -3,7 +3,14 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import type { handleBidiStreamingCall, handleUnaryCall, Metadata, UntypedServiceImplementation } from "@grpc/grpc-js";
+import type {
+  handleBidiStreamingCall,
+  handleUnaryCall,
+  Metadata,
+  ServerDuplexStream,
+  ServerUnaryCall,
+  UntypedServiceImplementation,
+} from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
@@ -246,11 +253,23 @@ export interface HeroServiceClient {
 }
 
 export interface HeroServiceController {
-  findOneHero(request: HeroById, metadata?: Metadata): Promise<Hero> | Observable<Hero> | Hero;
+  findOneHero(
+    request: HeroById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<HeroById, Hero>,
+  ): Promise<Hero> | Observable<Hero> | Hero;
 
-  findOneVillain(request: VillainById, metadata?: Metadata): Promise<Villain> | Observable<Villain> | Villain;
+  findOneVillain(
+    request: VillainById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<VillainById, Villain>,
+  ): Promise<Villain> | Observable<Villain> | Villain;
 
-  findManyVillain(request: Observable<VillainById>, metadata?: Metadata): Observable<Villain>;
+  findManyVillain(
+    request: Observable<VillainById>,
+    metadata?: Metadata,
+    call?: ServerDuplexStream<VillainById, Villain>,
+  ): Observable<Villain>;
 }
 
 export function HeroServiceControllerMethods() {
