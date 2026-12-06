@@ -1,3 +1,10 @@
+## [2.24.1](https://github.com/stephenh/ts-proto/compare/v2.24.0...v2.24.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* convert FieldMask map values in fromJSON and toJSON ([#1337](https://github.com/stephenh/ts-proto/issues/1337)) ([921256e](https://github.com/stephenh/ts-proto/commit/921256e1d6ac0f174472e3d54f8e33470236af97)), closes [#1336](https://github.com/stephenh/ts-proto/issues/1336)
+
 # [2.24.0](https://github.com/stephenh/ts-proto/compare/v2.23.15...v2.24.0) (2026-12-06)
 
 
