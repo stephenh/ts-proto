@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+package event;
+
+service EventService {
+  rpc Echo (Event) returns (Event) {}
+}
+
+message Event {
+  string name = 1;
+  google.protobuf.Struct data = 2;
+  google.protobuf.Timestamp created_at = 3;
+}

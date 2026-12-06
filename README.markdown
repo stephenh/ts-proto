@@ -145,6 +145,8 @@ If you're using a modern TS setup with either `esModuleInterop` or running in an
 - `esModuleInterop=true` if using `esModuleInterop` in your `tsconfig.json`, and
 - `importSuffix=.js` if executing the generated ts-proto code in an ESM environment
 
+With `nestJs=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) needs `esModuleInterop=true` to run natively in ESM, because `protobufjs` is CommonJS and Node only offers its `wrappers` through a default import.
+
 # Goals
 
 In terms of the code that `ts-proto` generates, the general goals are:
@@ -348,7 +350,7 @@ The keys and values are the same as the `--ts_proto_opt` options below, and opti
 
 - With `--ts_proto_opt=esModuleInterop=true` changes output to be `esModuleInterop` compliant.
 
-  Specifically the `Long` imports will be generated as `import Long from 'long'` instead of `import * as Long from 'long'`.
+  Specifically the `Long` imports will be generated as `import Long from 'long'` instead of `import * as Long from 'long'`, and the NestJS `wrappers` registration imports `protobufjs` as `import protobufjs from 'protobufjs'` instead of `import { wrappers } from 'protobufjs'`.
 
 - With `--ts_proto_opt=env=node` or `browser` or `both`, ts-proto will make environment-specific assumptions in your output. This defaults to `both`, which makes no environment-specific assumptions.
 
