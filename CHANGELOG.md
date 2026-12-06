@@ -1,3 +1,10 @@
+## [2.23.14](https://github.com/stephenh/ts-proto/compare/v2.23.13...v2.23.14) (2026-12-06)
+
+
+### Bug Fixes
+
+* read unsigned 64-bit values as unsigned Long in fromJSON ([#1343](https://github.com/stephenh/ts-proto/issues/1343)) ([d6d0e85](https://github.com/stephenh/ts-proto/commit/d6d0e859eacf5a0f2c148ceb85066e2fecb244fd)), closes [#1342](https://github.com/stephenh/ts-proto/issues/1342)
+
 ## [2.23.13](https://github.com/stephenh/ts-proto/compare/v2.23.12...v2.23.13) (2026-12-04)
 
 
