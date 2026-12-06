@@ -1,3 +1,11 @@
+# [2.24.0](https://github.com/stephenh/ts-proto/compare/v2.23.15...v2.24.0) (2026-12-06)
+
+
+### Features
+
+* cancel grpc-web unary calls when the observable is unsubscribed ([#1339](https://github.com/stephenh/ts-proto/issues/1339)) ([d807a11](https://github.com/stephenh/ts-proto/commit/d807a1164172cc411073c3ed2e414a1c4aa96f37)), closes [#665](https://github.com/stephenh/ts-proto/issues/665) [#309](https://github.com/stephenh/ts-proto/issues/309)
+* pass the grpc-js call to NestJS controllers with addGrpcMetadata ([#1340](https://github.com/stephenh/ts-proto/issues/1340)) ([579b4a4](https://github.com/stephenh/ts-proto/commit/579b4a4306c9152cd0dfd16208f62716ec42b5d6)), closes [#322](https://github.com/stephenh/ts-proto/issues/322)
+
 ## [2.23.15](https://github.com/stephenh/ts-proto/compare/v2.23.14...v2.23.15) (2026-12-06)
 
 
