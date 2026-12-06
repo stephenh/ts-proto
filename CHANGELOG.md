@@ -1,3 +1,10 @@
+## [2.24.2](https://github.com/stephenh/ts-proto/compare/v2.24.1...v2.24.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* preserve numeric segment underscores in camelCase fields when nestJs is enabled ([#1345](https://github.com/stephenh/ts-proto/issues/1345)) ([3467e41](https://github.com/stephenh/ts-proto/commit/3467e41417c619879c3c1f90037485b2242d7d52)), closes [#1079](https://github.com/stephenh/ts-proto/issues/1079) [#1079](https://github.com/stephenh/ts-proto/issues/1079)
+
 ## [2.24.1](https://github.com/stephenh/ts-proto/compare/v2.24.0...v2.24.1) (2026-12-06)
 
 
