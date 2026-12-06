@@ -1,3 +1,10 @@
+## [2.23.15](https://github.com/stephenh/ts-proto/compare/v2.23.14...v2.23.15) (2026-12-06)
+
+
+### Bug Fixes
+
+* load NestJS protobufjs wrappers in native ESM ([#1341](https://github.com/stephenh/ts-proto/issues/1341)) ([c93ffe7](https://github.com/stephenh/ts-proto/commit/c93ffe76e0d35178deb8155913ecbb82783fd53e))
+
 ## [2.23.14](https://github.com/stephenh/ts-proto/compare/v2.23.13...v2.23.14) (2026-12-06)
 
 
