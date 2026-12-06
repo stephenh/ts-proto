@@ -2681,12 +2681,11 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
             return code`${utils.isSet}(${from}) ? ${valueTypeFromJson(ctx, valueField, from)} : ${nullOrUndefined(options)}`;
           } else if (isLongValueType(valueField)) {
             return valueTypeFromJson(ctx, valueField, from);
-          } else if (
-            isAnyValueType(valueField) ||
-            isListValueType(valueField) ||
-            isStructType(valueField) ||
-            isFieldMaskType(valueField)
-          ) {
+          } else if (isFieldMaskType(valueField)) {
+            const unwrap = getMessageMethod(ctx, valueField.typeName, "unwrap");
+            const fromJson = getMessageMethod(ctx, valueField.typeName, "fromJSON");
+            return code`${utils.isSet}(${from}) ? ${unwrap}(${fromJson}(${from})) : ${nullOrUndefined(options)}`;
+          } else if (isAnyValueType(valueField) || isListValueType(valueField) || isStructType(valueField)) {
             return code`${from} as ${valueType}`;
           } else if (isValueType(ctx, valueField)) {
             return code`${utils.isSet}(${from}) ? ${valueTypeFromJson(ctx, valueField, from)} : ${nullOrUndefined(options)}`;
@@ -3135,6 +3134,10 @@ function generateToJson(
           return code`${from}?.toString()`;
         } else if (isBytesValueType(valueType)) {
           return code`${from} !== undefined && ${from} !== null ? ${utils.base64FromBytes}(${from}) : ${nullOrUndefined(options)}`;
+        } else if (isFieldMaskType(valueType)) {
+          const toJson = getMessageMethod(ctx, valueType.typeName, "toJSON");
+          const wrap = getMessageMethod(ctx, valueType.typeName, "wrap");
+          return code`${from} !== undefined && ${from} !== null ? ${toJson}(${wrap}(${from})) : ${nullOrUndefined(options)}`;
         } else if (isScalar(valueType) || isValueType(ctx, valueType)) {
           return code`${from}`;
         } else if (isAnyValueType(valueType)) {
