@@ -40,6 +40,14 @@ describe("64-bit wrapper types with forceLong=long", () => {
     expect(message.uint64Map.a?.toString()).toEqual("7");
   });
 
+  it("reads UInt64Value values above the int64 range in fromPartial", () => {
+    const max = "18446744073709551615";
+    const message = Wrappers.fromPartial({ uint64: max, uint64Map: { a: max } });
+    expect(message.uint64).toEqual(Long.fromString(max, true));
+    expect(message.uint64Map.a).toEqual(Long.fromString(max, true));
+    expect(Wrappers.toJSON(message)).toEqual({ uint64: max, uint64Map: { a: max } });
+  });
+
   it("round-trips through JSON.stringify and the binary format", () => {
     const json = {
       int64: "-123",
