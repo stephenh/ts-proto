@@ -212,7 +212,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     const message = createBaseWrappers();
     message.int64 = (object.int64 !== undefined && object.int64 !== null) ? Long.fromValue(object.int64) : undefined;
     message.uint64 = (object.uint64 !== undefined && object.uint64 !== null)
-      ? Long.fromValue(object.uint64)
+      ? Long.fromValue(object.uint64, true)
       : undefined;
     message.int64Map = (globalThis.Object.entries(object.int64Map ?? {}) as [string, Long | undefined][]).reduce(
       (acc: { [key: string]: Long | undefined }, [key, value]: [string, Long | undefined]) => {
@@ -226,7 +226,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     message.uint64Map = (globalThis.Object.entries(object.uint64Map ?? {}) as [string, Long | undefined][]).reduce(
       (acc: { [key: string]: Long | undefined }, [key, value]: [string, Long | undefined]) => {
         if (value !== undefined) {
-          acc[key] = Long.fromValue(value);
+          acc[key] = Long.fromValue(value, true);
         }
         return acc;
       },
@@ -401,7 +401,9 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
   fromPartial<I extends Exact<DeepPartial<Wrappers_Uint64MapEntry>, I>>(object: I): Wrappers_Uint64MapEntry {
     const message = createBaseWrappers_Uint64MapEntry();
     message.key = object.key ?? "";
-    message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : undefined;
+    message.value = (object.value !== undefined && object.value !== null)
+      ? Long.fromValue(object.value, true)
+      : undefined;
     return message;
   },
 };
