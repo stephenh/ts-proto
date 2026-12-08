@@ -22,8 +22,10 @@ import {
 } from "./generate-grpc-web";
 import {
   generateNestjsGrpcServiceMethodsDecorator,
+  generateNestjsPackageDefinition,
   generateNestjsServiceClient,
   generateNestjsServiceController,
+  nestjsPackageConstPrefix,
 } from "./generate-nestjs";
 import { generateNiceGrpcService } from "./generate-nice-grpc";
 import {
@@ -191,8 +193,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   // If nestJs=true export [package]_PACKAGE_NAME and [service]_SERVICE_NAME const
   if (options.nestJs.length > 0) {
     if (options.exportCommonSymbols) {
-      const prefix = camelToSnake(fileDesc.package.replace(/\./g, "_"));
-      chunks.push(code`export const ${prefix}_PACKAGE_NAME = '${fileDesc.package}';`);
+      chunks.push(code`export const ${nestjsPackageConstPrefix(fileDesc)}_PACKAGE_NAME = '${fileDesc.package}';`);
     }
     if (options.useDate === DateOption.DATE && fileDesc.messageType.find(hasTimestampField)) {
       chunks.push(makeProtobufTimestampWrapper(options));
@@ -454,6 +455,17 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
       }
     });
   });
+
+  // NestJS can take the grpc-js service definitions as its `packageDefinition`, so ts-proto's own
+  // encode/decode methods are used on the wire instead of `@grpc/proto-loader`.
+  if (
+    options.nestJs.length > 0 &&
+    options.exportCommonSymbols &&
+    options.outputServices.includes(ServiceOption.GRPC) &&
+    fileDesc.service.length > 0
+  ) {
+    chunks.push(generateNestjsPackageDefinition(fileDesc));
+  }
 
   if (
     options.outputServices.includes(ServiceOption.DEFAULT) &&
