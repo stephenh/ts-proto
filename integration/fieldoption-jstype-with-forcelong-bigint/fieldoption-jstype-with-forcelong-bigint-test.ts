@@ -1,4 +1,4 @@
-import { FieldOption } from "./fieldoption-jstype-with-forcelong-bigint";
+import { FieldOption, OptionalFieldOption, RepeatedFieldOption } from "./fieldoption-jstype-with-forcelong-bigint";
 import { hexToUint8Array, uint8ArrayToHex } from "../utils";
 
 describe("FieldOption jstype with ForceLong bigint", () => {
@@ -106,5 +106,46 @@ describe("FieldOption jstype with ForceLong bigint", () => {
         stringField: "789",
       });
     });
+  });
+});
+
+describe("RepeatedFieldOption jstype with ForceLong bigint", () => {
+  it("should encode and decode repeated jstype fields", () => {
+    const message: RepeatedFieldOption = {
+      numberField: [456],
+      stringField: ["789"],
+    };
+
+    const buffer = RepeatedFieldOption.encode(message).finish();
+
+    expect(uint8ArrayToHex(buffer)).toEqual("0a02c80312029506");
+    expect(RepeatedFieldOption.decode(buffer)).toEqual(message);
+  });
+
+  it("should reject values that do not fit in an int64", () => {
+    const message: RepeatedFieldOption = {
+      numberField: [],
+      stringField: ["9223372036854775808"],
+    };
+
+    expect(() => RepeatedFieldOption.encode(message)).toThrow(
+      "a value provided in array field stringField of type int64 is too large",
+    );
+  });
+});
+
+describe("OptionalFieldOption jstype with ForceLong bigint", () => {
+  it("should encode and decode an optional jstype field", () => {
+    const buffer = OptionalFieldOption.encode({ stringField: "789" }).finish();
+
+    expect(uint8ArrayToHex(buffer)).toEqual("089506");
+    expect(OptionalFieldOption.decode(buffer)).toEqual({ stringField: "789" });
+  });
+
+  it("should encode an optional jstype field set to zero", () => {
+    const buffer = OptionalFieldOption.encode({ stringField: "0" }).finish();
+
+    expect(uint8ArrayToHex(buffer)).toEqual("0800");
+    expect(OptionalFieldOption.decode(buffer)).toEqual({ stringField: "0" });
   });
 });
