@@ -406,11 +406,12 @@ export function generateUnwrapShallow(ctx: Context, fullProtoTypeName: string, f
 function generateFieldMaskUnwrap(ctx: Context): Code {
   const returnType = ctx.options.useOptionals === "all" ? "string[] | undefined" : "string[]";
   const pathModifier = ctx.options.useOptionals === "all" ? "?" : "";
+  const fallback = ctx.options.useOptionals === "all" ? "" : " ?? []";
 
   return code`${methodHead(ctx, "FieldMask", "unwrap")}(message: ${
     ctx.options.useReadonlyTypes ? "any" : wrapTypeName(ctx.options, "FieldMask")
   }): ${returnType} {
-    return message${pathModifier}.paths;
+    return message${pathModifier}.paths${fallback};
   }`;
 }
 
