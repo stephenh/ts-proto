@@ -1,3 +1,11 @@
+## [2.24.3](https://github.com/stephenh/ts-proto/compare/v2.24.2...v2.24.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* build unsigned Long for unsigned 64-bit values in fromPartial ([#1348](https://github.com/stephenh/ts-proto/issues/1348)) ([e4b8957](https://github.com/stephenh/ts-proto/commit/e4b89571f5ec3a82b2205fe94a6e3c4fbf2f8b8d)), closes [#1347](https://github.com/stephenh/ts-proto/issues/1347) [#1343](https://github.com/stephenh/ts-proto/issues/1343)
+* convert jstype values to bigint when encoding repeated and optional fields ([#1350](https://github.com/stephenh/ts-proto/issues/1350)) ([5537e06](https://github.com/stephenh/ts-proto/commit/5537e0649cc7824b76dd85a303fd8ff41128a877)), closes [#1349](https://github.com/stephenh/ts-proto/issues/1349)
+
 ## [2.24.2](https://github.com/stephenh/ts-proto/compare/v2.24.1...v2.24.2) (2026-12-06)
 
 
