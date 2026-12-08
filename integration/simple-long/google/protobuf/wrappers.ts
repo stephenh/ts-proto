@@ -362,7 +362,9 @@ export const UInt64Value: MessageFns<UInt64Value> = {
   },
   fromPartial<I extends Exact<DeepPartial<UInt64Value>, I>>(object: I): UInt64Value {
     const message = createBaseUInt64Value();
-    message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : Long.UZERO;
+    message.value = (object.value !== undefined && object.value !== null)
+      ? Long.fromValue(object.value, true)
+      : Long.UZERO;
     return message;
   },
 };

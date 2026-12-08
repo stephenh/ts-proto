@@ -930,7 +930,7 @@ export const Numbers: MessageFns<Numbers> = {
     message.int64 = (object.int64 !== undefined && object.int64 !== null) ? Long.fromValue(object.int64) : Long.ZERO;
     message.uint32 = object.uint32 ?? 0;
     message.uint64 = (object.uint64 !== undefined && object.uint64 !== null)
-      ? Long.fromValue(object.uint64)
+      ? Long.fromValue(object.uint64, true)
       : Long.UZERO;
     message.sint32 = object.sint32 ?? 0;
     message.sint64 = (object.sint64 !== undefined && object.sint64 !== null)
@@ -938,13 +938,13 @@ export const Numbers: MessageFns<Numbers> = {
       : Long.ZERO;
     message.fixed32 = object.fixed32 ?? 0;
     message.fixed64 = (object.fixed64 !== undefined && object.fixed64 !== null)
-      ? Long.fromValue(object.fixed64)
+      ? Long.fromValue(object.fixed64, true)
       : Long.UZERO;
     message.sfixed32 = object.sfixed32 ?? 0;
     message.sfixed64 = (object.sfixed64 !== undefined && object.sfixed64 !== null)
       ? Long.fromValue(object.sfixed64)
       : Long.ZERO;
-    message.manyUint64 = object.manyUint64?.map((e) => Long.fromValue(e)) || [];
+    message.manyUint64 = object.manyUint64?.map((e) => Long.fromValue(e, true)) || [];
     return message;
   },
 };

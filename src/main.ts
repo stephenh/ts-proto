@@ -3311,7 +3311,7 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
         options.forceLong === LongOption.LONG &&
         !isJsTypeFieldOption(options, field)
       ) {
-        return code`Long.fromValue(${from})`;
+        return code`Long.fromValue(${from}${isUnsignedLong(field) ? ", true" : ""})`;
       } else if (
         (isLong(field) || isLongValueType(field)) &&
         options.forceLong === LongOption.BIGINT &&
@@ -3339,7 +3339,7 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
             } else if (isEnum(valueField)) {
               return code`${from} as ${valueType}`;
             } else if (isLong(valueField) && options.forceLong === LongOption.LONG) {
-              return code`Long.fromValue(${from})`;
+              return code`Long.fromValue(${from}${isUnsignedLong(valueField) ? ", true" : ""})`;
             } else if (isLong(valueField) && options.forceLong === LongOption.BIGINT) {
               return code`BigInt(${from} as string | number | bigint | boolean)`;
             } else {
@@ -3359,7 +3359,7 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
           ) {
             return code`${from}`;
           } else if (isLongValueType(valueField) && options.forceLong === LongOption.LONG) {
-            return code`Long.fromValue(${from})`;
+            return code`Long.fromValue(${from}${isUnsignedLong(valueField) ? ", true" : ""})`;
           } else if (isLongValueType(valueField) && options.forceLong === LongOption.BIGINT) {
             return code`BigInt(${from})`;
           } else if (isValueType(ctx, valueField)) {
