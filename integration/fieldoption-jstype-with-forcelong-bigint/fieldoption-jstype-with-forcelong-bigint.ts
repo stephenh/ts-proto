@@ -17,6 +17,7 @@ export interface FieldOption {
 export interface RepeatedFieldOption {
   numberField: number[];
   stringField: string[];
+  packedField: string[];
 }
 
 export interface OptionalFieldOption {
@@ -136,26 +137,28 @@ export const FieldOption: MessageFns<FieldOption> = {
 };
 
 function createBaseRepeatedFieldOption(): RepeatedFieldOption {
-  return { numberField: [], stringField: [] };
+  return { numberField: [], stringField: [], packedField: [] };
 }
 
 export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
   encode(message: RepeatedFieldOption, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.numberField.length !== 0) {
-      writer.uint32(10).fork();
-      for (const v of message.numberField) {
-        if (BigInt.asIntN(64, BigInt(v)) !== BigInt(v)) {
-          throw new globalThis.Error("a value provided in array field numberField of type int64 is too large");
-        }
-        writer.int64(BigInt(v));
+    for (const v of message.numberField) {
+      if (BigInt.asIntN(64, BigInt(v!)) !== BigInt(v!)) {
+        throw new globalThis.Error("value provided for field BigInt(v!) of type int64 too large");
       }
-      writer.join();
+      writer.uint32(8).int64(BigInt(v!));
     }
-    if (message.stringField.length !== 0) {
-      writer.uint32(18).fork();
-      for (const v of message.stringField) {
+    for (const v of message.stringField) {
+      if (BigInt.asIntN(64, BigInt(v!)) !== BigInt(v!)) {
+        throw new globalThis.Error("value provided for field BigInt(v!) of type int64 too large");
+      }
+      writer.uint32(16).int64(BigInt(v!));
+    }
+    if (message.packedField.length !== 0) {
+      writer.uint32(26).fork();
+      for (const v of message.packedField) {
         if (BigInt.asIntN(64, BigInt(v)) !== BigInt(v)) {
-          throw new globalThis.Error("a value provided in array field stringField of type int64 is too large");
+          throw new globalThis.Error("a value provided in array field packedField of type int64 is too large");
         }
         writer.int64(BigInt(v));
       }
@@ -213,6 +216,24 @@ export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
 
             break;
           }
+          case 3: {
+            if (tag === 24) {
+              message.packedField.push(reader.int64().toString());
+
+              continue;
+            }
+
+            if (tag === 26) {
+              const end2 = reader.uint32() + reader.pos;
+              while (reader.pos < end2) {
+                message.packedField.push(reader.int64().toString());
+              }
+
+              continue;
+            }
+
+            break;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -233,6 +254,9 @@ export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
       stringField: globalThis.Array.isArray(object?.stringField)
         ? object.stringField.map((e: any) => globalThis.String(e))
         : [],
+      packedField: globalThis.Array.isArray(object?.packedField)
+        ? object.packedField.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -244,6 +268,9 @@ export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
     if (message.stringField?.length) {
       obj.stringField = message.stringField.map((e) => globalThis.String(e));
     }
+    if (message.packedField?.length) {
+      obj.packedField = message.packedField.map((e) => globalThis.String(e));
+    }
     return obj;
   },
 
@@ -254,6 +281,7 @@ export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
     const message = createBaseRepeatedFieldOption();
     message.numberField = object.numberField?.map((e) => e) || [];
     message.stringField = object.stringField?.map((e) => e) || [];
+    message.packedField = object.packedField?.map((e) => e) || [];
     return message;
   },
 };

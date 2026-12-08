@@ -114,11 +114,12 @@ describe("RepeatedFieldOption jstype with ForceLong bigint", () => {
     const message: RepeatedFieldOption = {
       numberField: [456],
       stringField: ["789"],
+      packedField: ["123", "789"],
     };
 
     const buffer = RepeatedFieldOption.encode(message).finish();
 
-    expect(uint8ArrayToHex(buffer)).toEqual("0a02c80312029506");
+    expect(uint8ArrayToHex(buffer)).toEqual("08c8031095061a037b9506");
     expect(RepeatedFieldOption.decode(buffer)).toEqual(message);
   });
 
@@ -126,10 +127,13 @@ describe("RepeatedFieldOption jstype with ForceLong bigint", () => {
     const message: RepeatedFieldOption = {
       numberField: [],
       stringField: ["9223372036854775808"],
+      packedField: [],
     };
 
-    expect(() => RepeatedFieldOption.encode(message)).toThrow(
-      "a value provided in array field stringField of type int64 is too large",
+    expect(() => RepeatedFieldOption.encode(message)).toThrow("of type int64 too large");
+    const packed: RepeatedFieldOption = { ...message, stringField: [], packedField: ["9223372036854775808"] };
+    expect(() => RepeatedFieldOption.encode(packed)).toThrow(
+      "a value provided in array field packedField of type int64 is too large",
     );
   });
 });
