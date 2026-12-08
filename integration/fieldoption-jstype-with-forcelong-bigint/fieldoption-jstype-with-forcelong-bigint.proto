@@ -7,3 +7,13 @@ message FieldOption {
   int64 numberField = 2 [jstype = JS_NUMBER];
   int64 stringField = 3 [jstype = JS_STRING];
 }
+
+message RepeatedFieldOption {
+  repeated int64 numberField = 1 [jstype = JS_NUMBER];
+  repeated int64 stringField = 2 [jstype = JS_STRING];
+  repeated int64 packedField = 3 [packed = true, jstype = JS_STRING];
+}
+
+message OptionalFieldOption {
+  optional int64 stringField = 1 [jstype = JS_STRING];
+}

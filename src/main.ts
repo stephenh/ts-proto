@@ -1877,20 +1877,28 @@ function getEncodeWriteSnippet(ctx: Context, field: FieldDescriptorProto): (plac
   } else if (isLong(field) && options.forceLong === LongOption.BIGINT) {
     const tag = ((field.number << 3) | basicWireType(field.type)) >>> 0;
     const fieldType = toReaderCall(field);
+    // A jstype field holds a string or number, so it becomes a bigint before the range check
+    const toBigInt = (place: string) => (isJsTypeFieldOption(options, field) ? `BigInt(${place})` : place);
     switch (fieldType) {
       case "int64":
       case "sint64":
       case "sfixed64":
-        return (place, placeAlt) => code`if (BigInt.asIntN(64, ${place}) !== ${placeAlt ?? place}) {
-          throw new ${utils.globalThis}.Error('value provided for field ${place} of type ${fieldType} too large');
-        }
-        writer.uint32(${tag}).${toReaderCall(field)}(${place})`;
+        return (place, placeAlt) => {
+          const value = toBigInt(place);
+          return code`if (BigInt.asIntN(64, ${value}) !== ${toBigInt(placeAlt ?? place)}) {
+            throw new ${utils.globalThis}.Error('value provided for field ${value} of type ${fieldType} too large');
+          }
+          writer.uint32(${tag}).${toReaderCall(field)}(${value})`;
+        };
       case "uint64":
       case "fixed64":
-        return (place, placeAlt) => code`if (BigInt.asUintN(64, ${place}) !== ${placeAlt ?? place}) {
-          throw new ${utils.globalThis}.Error('value provided for field ${place} of type ${fieldType} too large');
-        }
-        writer.uint32(${tag}).${toReaderCall(field)}(${place})`;
+        return (place, placeAlt) => {
+          const value = toBigInt(place);
+          return code`if (BigInt.asUintN(64, ${value}) !== ${toBigInt(placeAlt ?? place)}) {
+            throw new ${utils.globalThis}.Error('value provided for field ${value} of type ${fieldType} too large');
+          }
+          writer.uint32(${tag}).${toReaderCall(field)}(${value})`;
+        };
       default:
         throw new Error(`unexpected BigInt type: ${fieldType}`);
     }
@@ -2072,6 +2080,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
         if (isLong(field) && options.forceLong === LongOption.BIGINT) {
           const fieldType = toReaderCall(field);
+          const element = isJsTypeFieldOption(options, field) ? "BigInt(v)" : "v";
           switch (fieldType) {
             case "int64":
             case "sint64":
@@ -2079,12 +2088,12 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
               listWriteSnippet = code`
                 writer.uint32(${tag}).fork();
                 for (const v of ${messageProperty}) {
-                  if (BigInt.asIntN(64, v) !== v) {
+                  if (BigInt.asIntN(64, ${element}) !== ${element}) {
                     throw new ${
                       utils.globalThis
                     }.Error('a value provided in array field ${fieldName} of type ${fieldType} is too large');
                   }
-                  writer.${toReaderCall(field)}(${rhs("v")});
+                  writer.${toReaderCall(field)}(${element});
                 }
                 writer.join();
               `;
@@ -2094,12 +2103,12 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
               listWriteSnippet = code`
                 writer.uint32(${tag}).fork();
                 for (const v of ${messageProperty}) {
-                  if (BigInt.asUintN(64, v) !== v) {
+                  if (BigInt.asUintN(64, ${element}) !== ${element}) {
                     throw new ${
                       utils.globalThis
                     }.Error('a value provided in array field ${fieldName} of type ${fieldType} is too large');
                   }
-                  writer.${toReaderCall(field)}(${rhs("v")});
+                  writer.${toReaderCall(field)}(${element});
                 }
                 writer.join();
               `;
@@ -2159,11 +2168,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         }
       `);
     } else if (isScalar(field) || isEnum(field)) {
-      const isJsType = isScalar(field) && isJsTypeFieldOption(options, field);
-      const body =
-        isJsType && options.forceLong === LongOption.BIGINT
-          ? writeSnippet(`BigInt(${messageProperty})`)
-          : writeSnippet(`${messageProperty}`);
+      const body = writeSnippet(`${messageProperty}`);
       // proto2 required fields always go on the wire, even when they match the default value
       const check =
         !currentFile.isProto3Syntax && field.label === FieldDescriptorProto_Label.LABEL_REQUIRED
