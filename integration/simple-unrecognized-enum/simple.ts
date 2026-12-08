@@ -288,7 +288,7 @@ export const Simple: MessageFns<Simple> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Simple {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Simple): Simple {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -297,7 +297,7 @@ export const Simple: MessageFns<Simple> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimple();
+      const message = base ?? createBaseSimple();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -330,7 +330,7 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
-            message.child = Child.decode(reader, reader.uint32());
+            message.child = Child.decode(reader, reader.uint32(), message.child);
             continue;
           }
           case 4: {
@@ -398,7 +398,7 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
-            message.thing = ImportedThing.decode(reader, reader.uint32());
+            message.thing = ImportedThing.decode(reader, reader.uint32(), message.thing);
             continue;
           }
         }
@@ -511,7 +511,7 @@ export const Child: MessageFns<Child> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Child {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Child): Child {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -520,7 +520,7 @@ export const Child: MessageFns<Child> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseChild();
+      const message = base ?? createBaseChild();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -599,7 +599,7 @@ export const Nested: MessageFns<Nested> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Nested {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Nested): Nested {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -608,7 +608,7 @@ export const Nested: MessageFns<Nested> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNested();
+      const message = base ?? createBaseNested();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -625,7 +625,7 @@ export const Nested: MessageFns<Nested> = {
               break;
             }
 
-            message.message = Nested_InnerMessage.decode(reader, reader.uint32());
+            message.message = Nested_InnerMessage.decode(reader, reader.uint32(), message.message);
             continue;
           }
           case 3: {
@@ -699,7 +699,7 @@ export const Nested_InnerMessage: MessageFns<Nested_InnerMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Nested_InnerMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Nested_InnerMessage): Nested_InnerMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -708,7 +708,7 @@ export const Nested_InnerMessage: MessageFns<Nested_InnerMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNested_InnerMessage();
+      const message = base ?? createBaseNested_InnerMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -725,7 +725,7 @@ export const Nested_InnerMessage: MessageFns<Nested_InnerMessage> = {
               break;
             }
 
-            message.deep = Nested_InnerMessage_DeepMessage.decode(reader, reader.uint32());
+            message.deep = Nested_InnerMessage_DeepMessage.decode(reader, reader.uint32(), message.deep);
             continue;
           }
         }
@@ -783,7 +783,11 @@ export const Nested_InnerMessage_DeepMessage: MessageFns<Nested_InnerMessage_Dee
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Nested_InnerMessage_DeepMessage {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: Nested_InnerMessage_DeepMessage,
+  ): Nested_InnerMessage_DeepMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -792,7 +796,7 @@ export const Nested_InnerMessage_DeepMessage: MessageFns<Nested_InnerMessage_Dee
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNested_InnerMessage_DeepMessage();
+      const message = base ?? createBaseNested_InnerMessage_DeepMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -855,7 +859,7 @@ export const OneOfMessage: MessageFns<OneOfMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): OneOfMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: OneOfMessage): OneOfMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -864,7 +868,7 @@ export const OneOfMessage: MessageFns<OneOfMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseOneOfMessage();
+      const message = base ?? createBaseOneOfMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -949,7 +953,7 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithWrappers {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SimpleWithWrappers): SimpleWithWrappers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -958,7 +962,7 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithWrappers();
+      const message = base ?? createBaseSimpleWithWrappers();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1070,7 +1074,7 @@ export const Entity: MessageFns<Entity> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Entity {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Entity): Entity {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1079,7 +1083,7 @@ export const Entity: MessageFns<Entity> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseEntity();
+      const message = base ?? createBaseEntity();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1143,7 +1147,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SimpleWithMap): SimpleWithMap {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1152,7 +1156,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithMap();
+      const message = base ?? createBaseSimpleWithMap();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1331,7 +1335,11 @@ export const SimpleWithMap_EntitiesByIdEntry: MessageFns<SimpleWithMap_EntitiesB
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_EntitiesByIdEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: SimpleWithMap_EntitiesByIdEntry,
+  ): SimpleWithMap_EntitiesByIdEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1340,7 +1348,7 @@ export const SimpleWithMap_EntitiesByIdEntry: MessageFns<SimpleWithMap_EntitiesB
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithMap_EntitiesByIdEntry();
+      const message = base ?? createBaseSimpleWithMap_EntitiesByIdEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1357,7 +1365,7 @@ export const SimpleWithMap_EntitiesByIdEntry: MessageFns<SimpleWithMap_EntitiesB
               break;
             }
 
-            message.value = Entity.decode(reader, reader.uint32());
+            message.value = Entity.decode(reader, reader.uint32(), message.value);
             continue;
           }
         }
@@ -1420,7 +1428,11 @@ export const SimpleWithMap_NameLookupEntry: MessageFns<SimpleWithMap_NameLookupE
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_NameLookupEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: SimpleWithMap_NameLookupEntry,
+  ): SimpleWithMap_NameLookupEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1429,7 +1441,7 @@ export const SimpleWithMap_NameLookupEntry: MessageFns<SimpleWithMap_NameLookupE
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithMap_NameLookupEntry();
+      const message = base ?? createBaseSimpleWithMap_NameLookupEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1507,7 +1519,11 @@ export const SimpleWithMap_IntLookupEntry: MessageFns<SimpleWithMap_IntLookupEnt
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_IntLookupEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: SimpleWithMap_IntLookupEntry,
+  ): SimpleWithMap_IntLookupEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1516,7 +1532,7 @@ export const SimpleWithMap_IntLookupEntry: MessageFns<SimpleWithMap_IntLookupEnt
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithMap_IntLookupEntry();
+      const message = base ?? createBaseSimpleWithMap_IntLookupEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1589,7 +1605,7 @@ export const SimpleWithSnakeCaseMap: MessageFns<SimpleWithSnakeCaseMap> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithSnakeCaseMap {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SimpleWithSnakeCaseMap): SimpleWithSnakeCaseMap {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1598,7 +1614,7 @@ export const SimpleWithSnakeCaseMap: MessageFns<SimpleWithSnakeCaseMap> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithSnakeCaseMap();
+      const message = base ?? createBaseSimpleWithSnakeCaseMap();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1704,7 +1720,11 @@ export const SimpleWithSnakeCaseMap_EntitiesByIdEntry: MessageFns<SimpleWithSnak
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithSnakeCaseMap_EntitiesByIdEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: SimpleWithSnakeCaseMap_EntitiesByIdEntry,
+  ): SimpleWithSnakeCaseMap_EntitiesByIdEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1713,7 +1733,7 @@ export const SimpleWithSnakeCaseMap_EntitiesByIdEntry: MessageFns<SimpleWithSnak
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSimpleWithSnakeCaseMap_EntitiesByIdEntry();
+      const message = base ?? createBaseSimpleWithSnakeCaseMap_EntitiesByIdEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1730,7 +1750,7 @@ export const SimpleWithSnakeCaseMap_EntitiesByIdEntry: MessageFns<SimpleWithSnak
               break;
             }
 
-            message.value = Entity.decode(reader, reader.uint32());
+            message.value = Entity.decode(reader, reader.uint32(), message.value);
             continue;
           }
         }
@@ -1792,7 +1812,7 @@ export const PingRequest: MessageFns<PingRequest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PingRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PingRequest): PingRequest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1801,7 +1821,7 @@ export const PingRequest: MessageFns<PingRequest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePingRequest();
+      const message = base ?? createBasePingRequest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1859,7 +1879,7 @@ export const PingResponse: MessageFns<PingResponse> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PingResponse {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PingResponse): PingResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1868,7 +1888,7 @@ export const PingResponse: MessageFns<PingResponse> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePingResponse();
+      const message = base ?? createBasePingResponse();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1972,7 +1992,7 @@ export const Numbers: MessageFns<Numbers> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Numbers {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Numbers): Numbers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -1981,7 +2001,7 @@ export const Numbers: MessageFns<Numbers> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseNumbers();
+      const message = base ?? createBaseNumbers();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -2258,7 +2278,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

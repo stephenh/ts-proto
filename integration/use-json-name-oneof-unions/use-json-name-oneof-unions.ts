@@ -35,7 +35,7 @@ export const CreateRoomAction: MessageFns<CreateRoomAction> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): CreateRoomAction {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: CreateRoomAction): CreateRoomAction {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -44,7 +44,7 @@ export const CreateRoomAction: MessageFns<CreateRoomAction> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseCreateRoomAction();
+      const message = base ?? createBaseCreateRoomAction();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -102,7 +102,7 @@ export const JoinRoomAction: MessageFns<JoinRoomAction> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): JoinRoomAction {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: JoinRoomAction): JoinRoomAction {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -111,7 +111,7 @@ export const JoinRoomAction: MessageFns<JoinRoomAction> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseJoinRoomAction();
+      const message = base ?? createBaseJoinRoomAction();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -183,7 +183,7 @@ export const RoomMessage: MessageFns<RoomMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): RoomMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: RoomMessage): RoomMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -192,7 +192,7 @@ export const RoomMessage: MessageFns<RoomMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseRoomMessage();
+      const message = base ?? createBaseRoomMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -201,7 +201,14 @@ export const RoomMessage: MessageFns<RoomMessage> = {
               break;
             }
 
-            message.action = { $case: "create", create: CreateRoomAction.decode(reader, reader.uint32()) };
+            message.action = {
+              $case: "create",
+              create: CreateRoomAction.decode(
+                reader,
+                reader.uint32(),
+                message.action?.$case === "create" ? message.action.create : undefined,
+              ),
+            };
             continue;
           }
           case 2: {
@@ -209,7 +216,14 @@ export const RoomMessage: MessageFns<RoomMessage> = {
               break;
             }
 
-            message.action = { $case: "join", join: JoinRoomAction.decode(reader, reader.uint32()) };
+            message.action = {
+              $case: "join",
+              join: JoinRoomAction.decode(
+                reader,
+                reader.uint32(),
+                message.action?.$case === "join" ? message.action.join : undefined,
+              ),
+            };
             continue;
           }
           case 3: {
@@ -309,7 +323,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

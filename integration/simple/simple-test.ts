@@ -1,7 +1,9 @@
-import { BinaryReader } from "@bufbuild/protobuf/wire";
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import {
   protobufPackage,
+  Child,
   Child_Type,
+  Entity,
   Nested,
   Nested_InnerEnum,
   OneOfMessage,
@@ -468,5 +470,92 @@ describe("simple", () => {
     expect(fieldNumbers).not.toContain(6);
     expect(fieldNumbers).not.toContain(8);
     expect(Array.from(encoded)).toEqual(Array.from(PbSimple.encode(PbSimple.fromObject({})).finish()));
+  });
+
+  it("merges singular embedded message fields across multiple occurrences", () => {
+    const writer = new BinaryWriter();
+    // Occurrence 1: child = { name: "first" } (field 3, wire type 2)
+    writer.uint32((3 << 3) | 2).bytes(new BinaryWriter().uint32((1 << 3) | 2).string("first").finish());
+    // Occurrence 2: child = { type: GOOD } (field 3, wire type 2)
+    writer.uint32((3 << 3) | 2).bytes(new BinaryWriter().uint32((2 << 3) | 0).int32(Child_Type.GOOD).finish());
+
+    const decoded = Simple.decode(writer.finish());
+    expect(decoded.child).toEqual({ name: "first", type: Child_Type.GOOD });
+
+    // Explicitly encoded default scalar value overwrites earlier value
+    const writer2 = new BinaryWriter();
+    writer2.uint32((3 << 3) | 2).bytes(Child.encode({ name: "first", type: Child_Type.GOOD }).finish());
+    writer2.uint32((3 << 3) | 2).bytes(new BinaryWriter().uint32((2 << 3) | 0).int32(Child_Type.UNKNOWN).finish());
+    const decoded2 = Simple.decode(writer2.finish());
+    expect(decoded2.child).toEqual({ name: "first", type: Child_Type.UNKNOWN });
+  });
+
+  it("merges nested singular embedded message fields recursively", () => {
+    const writer = new BinaryWriter();
+    // Occurrence 1: message = { name: "inner" }
+    writer.uint32((2 << 3) | 2).bytes(new BinaryWriter().uint32((1 << 3) | 2).string("inner").finish());
+    // Occurrence 2: message = { deep: { name: "deep" } }
+    writer.uint32((2 << 3) | 2).bytes(
+      new BinaryWriter()
+        .uint32((2 << 3) | 2)
+        .bytes(new BinaryWriter().uint32((1 << 3) | 2).string("deep").finish())
+        .finish(),
+    );
+    // Occurrence 3: message = { deep: {} } (empty nested message should preserve deep.name)
+    writer.uint32((2 << 3) | 2).bytes(new BinaryWriter().uint32((2 << 3) | 2).bytes(new Uint8Array(0)).finish());
+
+    const decoded = Nested.decode(writer.finish());
+    expect(decoded.message).toEqual({
+      name: "inner",
+      deep: { name: "deep" },
+    });
+  });
+
+  it("decodes repeated message elements into separate objects", () => {
+    const writer = new BinaryWriter();
+    writer.uint32((5 << 3) | 2).bytes(new BinaryWriter().uint32((1 << 3) | 2).string("first").finish());
+    writer.uint32((5 << 3) | 2).bytes(new BinaryWriter().uint32((2 << 3) | 0).int32(Child_Type.BAD).finish());
+
+    const decoded = Simple.decode(writer.finish());
+    expect(decoded.grandChildren).toEqual([
+      { name: "first", type: Child_Type.UNKNOWN },
+      { name: "", type: Child_Type.BAD },
+    ]);
+  });
+
+  it("retains last-entry-wins for map entries while merging message values within a single map entry", () => {
+    const writer = new BinaryWriter();
+    // Separate map entries with key 1: first { id: 10 }, second {} -> last-entry-wins ({ id: 0 })
+    writer.uint32((1 << 3) | 2).bytes(
+      new BinaryWriter()
+        .uint32((1 << 3) | 0)
+        .int32(1)
+        .uint32((2 << 3) | 2)
+        .bytes(Entity.encode({ id: 10 }).finish())
+        .finish(),
+    );
+    writer.uint32((1 << 3) | 2).bytes(
+      new BinaryWriter()
+        .uint32((1 << 3) | 0)
+        .int32(1)
+        .uint32((2 << 3) | 2)
+        .bytes(new Uint8Array(0))
+        .finish(),
+    );
+    // Single map entry with key 2 and two occurrences of value field: { id: 20 } then {} -> merged ({ id: 20 })
+    writer.uint32((1 << 3) | 2).bytes(
+      new BinaryWriter()
+        .uint32((1 << 3) | 0)
+        .int32(2)
+        .uint32((2 << 3) | 2)
+        .bytes(Entity.encode({ id: 20 }).finish())
+        .uint32((2 << 3) | 2)
+        .bytes(new Uint8Array(0))
+        .finish(),
+    );
+
+    const decoded = SimpleWithMap.decode(writer.finish());
+    expect(decoded.entitiesById[1]).toEqual({ id: 0 });
+    expect(decoded.entitiesById[2]).toEqual({ id: 20 });
   });
 });

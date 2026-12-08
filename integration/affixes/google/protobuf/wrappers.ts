@@ -110,7 +110,7 @@ export const PrefixDoubleValueSuffix: MessageFns<PrefixDoubleValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixDoubleValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixDoubleValueSuffix): PrefixDoubleValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -119,7 +119,7 @@ export const PrefixDoubleValueSuffix: MessageFns<PrefixDoubleValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixDoubleValueSuffix();
+      const message = base ?? createBasePrefixDoubleValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -177,7 +177,7 @@ export const PrefixFloatValueSuffix: MessageFns<PrefixFloatValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixFloatValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixFloatValueSuffix): PrefixFloatValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -186,7 +186,7 @@ export const PrefixFloatValueSuffix: MessageFns<PrefixFloatValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixFloatValueSuffix();
+      const message = base ?? createBasePrefixFloatValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -244,7 +244,7 @@ export const PrefixInt64ValueSuffix: MessageFns<PrefixInt64ValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixInt64ValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixInt64ValueSuffix): PrefixInt64ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -253,7 +253,7 @@ export const PrefixInt64ValueSuffix: MessageFns<PrefixInt64ValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixInt64ValueSuffix();
+      const message = base ?? createBasePrefixInt64ValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -311,7 +311,7 @@ export const PrefixUInt64ValueSuffix: MessageFns<PrefixUInt64ValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixUInt64ValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixUInt64ValueSuffix): PrefixUInt64ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -320,7 +320,7 @@ export const PrefixUInt64ValueSuffix: MessageFns<PrefixUInt64ValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixUInt64ValueSuffix();
+      const message = base ?? createBasePrefixUInt64ValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -378,7 +378,7 @@ export const PrefixInt32ValueSuffix: MessageFns<PrefixInt32ValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixInt32ValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixInt32ValueSuffix): PrefixInt32ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -387,7 +387,7 @@ export const PrefixInt32ValueSuffix: MessageFns<PrefixInt32ValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixInt32ValueSuffix();
+      const message = base ?? createBasePrefixInt32ValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -445,7 +445,7 @@ export const PrefixUInt32ValueSuffix: MessageFns<PrefixUInt32ValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixUInt32ValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixUInt32ValueSuffix): PrefixUInt32ValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -454,7 +454,7 @@ export const PrefixUInt32ValueSuffix: MessageFns<PrefixUInt32ValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixUInt32ValueSuffix();
+      const message = base ?? createBasePrefixUInt32ValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -512,7 +512,7 @@ export const PrefixBoolValueSuffix: MessageFns<PrefixBoolValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixBoolValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixBoolValueSuffix): PrefixBoolValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -521,7 +521,7 @@ export const PrefixBoolValueSuffix: MessageFns<PrefixBoolValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixBoolValueSuffix();
+      const message = base ?? createBasePrefixBoolValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -579,7 +579,7 @@ export const PrefixStringValueSuffix: MessageFns<PrefixStringValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixStringValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixStringValueSuffix): PrefixStringValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -588,7 +588,7 @@ export const PrefixStringValueSuffix: MessageFns<PrefixStringValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixStringValueSuffix();
+      const message = base ?? createBasePrefixStringValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -646,7 +646,7 @@ export const PrefixBytesValueSuffix: MessageFns<PrefixBytesValueSuffix> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): PrefixBytesValueSuffix {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: PrefixBytesValueSuffix): PrefixBytesValueSuffix {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -655,7 +655,7 @@ export const PrefixBytesValueSuffix: MessageFns<PrefixBytesValueSuffix> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePrefixBytesValueSuffix();
+      const message = base ?? createBasePrefixBytesValueSuffix();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -762,7 +762,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
