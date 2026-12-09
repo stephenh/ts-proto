@@ -129,7 +129,7 @@ export function timestampEncode(message: Timestamp, writer: BinaryWriter = new B
   return writer;
 }
 
-export function timestampDecode(input: BinaryReader | Uint8Array, length?: number): Timestamp {
+export function timestampDecode(input: BinaryReader | Uint8Array, length?: number, base?: Timestamp): Timestamp {
   const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
@@ -138,7 +138,7 @@ export function timestampDecode(input: BinaryReader | Uint8Array, length?: numbe
   (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
   try {
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseTimestamp();
+    const message = base ?? createBaseTimestamp();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {

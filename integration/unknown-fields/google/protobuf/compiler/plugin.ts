@@ -191,7 +191,7 @@ export const Version: MessageFns<Version> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Version {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Version): Version {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -200,7 +200,7 @@ export const Version: MessageFns<Version> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseVersion();
+      const message = base ?? createBaseVersion();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -286,7 +286,7 @@ export const CodeGeneratorRequest: MessageFns<CodeGeneratorRequest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): CodeGeneratorRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: CodeGeneratorRequest): CodeGeneratorRequest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -295,7 +295,7 @@ export const CodeGeneratorRequest: MessageFns<CodeGeneratorRequest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseCodeGeneratorRequest();
+      const message = base ?? createBaseCodeGeneratorRequest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -328,7 +328,7 @@ export const CodeGeneratorRequest: MessageFns<CodeGeneratorRequest> = {
               break;
             }
 
-            message.compilerVersion = Version.decode(reader, reader.uint32());
+            message.compilerVersion = Version.decode(reader, reader.uint32(), message.compilerVersion);
             continue;
           }
         }
@@ -378,7 +378,7 @@ export const CodeGeneratorResponse: MessageFns<CodeGeneratorResponse> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): CodeGeneratorResponse {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: CodeGeneratorResponse): CodeGeneratorResponse {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -387,7 +387,7 @@ export const CodeGeneratorResponse: MessageFns<CodeGeneratorResponse> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseCodeGeneratorResponse();
+      const message = base ?? createBaseCodeGeneratorResponse();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -465,7 +465,11 @@ export const CodeGeneratorResponse_File: MessageFns<CodeGeneratorResponse_File> 
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): CodeGeneratorResponse_File {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: CodeGeneratorResponse_File,
+  ): CodeGeneratorResponse_File {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -474,7 +478,7 @@ export const CodeGeneratorResponse_File: MessageFns<CodeGeneratorResponse_File> 
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseCodeGeneratorResponse_File();
+      const message = base ?? createBaseCodeGeneratorResponse_File();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -507,7 +511,7 @@ export const CodeGeneratorResponse_File: MessageFns<CodeGeneratorResponse_File> 
               break;
             }
 
-            message.generatedCodeInfo = GeneratedCodeInfo.decode(reader, reader.uint32());
+            message.generatedCodeInfo = GeneratedCodeInfo.decode(reader, reader.uint32(), message.generatedCodeInfo);
             continue;
           }
         }
@@ -544,5 +548,5 @@ function longToNumber(int64: { toString(): string }): number {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }

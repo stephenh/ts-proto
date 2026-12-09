@@ -867,7 +867,7 @@ function makeMessageFns(
     }
     if (options.outputEncodeMethods === true || options.outputEncodeMethods === "decode-only") {
       commonStaticMembers.push(code`
-        decode(input: ${BinaryReader} | Uint8Array, length?: number): T;
+        decode(input: ${BinaryReader} | Uint8Array, length?: number, base?: T): T;
       `);
       if (options.outputExtensions && options.unknownFields) {
         extensionStaticMembers.push(code`
@@ -1554,7 +1554,7 @@ function generateBaseInstanceFactory(
   `;
 }
 
-function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
+function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto, base?: Code) {
   const { options, utils } = ctx;
 
   let readSnippet: Code;
@@ -1625,9 +1625,9 @@ function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
     const decode = getMessageMethod(ctx, field.typeName, "decode");
 
     if (field.type == FieldDescriptorProto_Type.TYPE_GROUP) {
-      readSnippet = code`${decode}(reader)`;
+      readSnippet = base ? code`${decode}(reader, undefined, ${base})` : code`${decode}(reader)`;
     } else {
-      readSnippet = code`${decode}(reader, reader.uint32())`;
+      readSnippet = base ? code`${decode}(reader, reader.uint32(), ${base})` : code`${decode}(reader, reader.uint32())`;
     }
   } else {
     throw new Error(`Unhandled field ${field}`);
@@ -1643,6 +1643,7 @@ function generateEmptyDecode(ctx: Context, fullName: string): Code {
     ${messageMethodHead(ctx.options, fullName, "decode")}(
       _: ${BinaryReader} | Uint8Array,
       length?: number,
+      base?: ${fullName},
     ): ${fullName} {
       throw new Error('decode not generated for ${fullName}');
     }
@@ -1666,6 +1667,7 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
     ${messageMethodHead(options, fullName, "decode")}(
       input: ${BinaryReader} | Uint8Array,
       length?: number,
+      base?: ${fullName},
     ): ${fullName} {
       const reader = input instanceof ${BinaryReader} ? input : new ${BinaryReader}(input);
       const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
@@ -1677,7 +1679,8 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         const end = length === undefined ? reader.len : reader.pos + length;
   `);
 
-  chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
+  const messageInit = options.useReadonlyTypes ? code`(base ?? ${createBase}) as any` : code`base ?? ${createBase}`;
+  chunks.push(code`const message = ${messageInit};`);
 
   // start the tag loop
   chunks.push(code`
@@ -1699,15 +1702,14 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
       }
     `;
 
-    // get a generic 'reader.doSomething' bit that is specific to the basic type
-    const readSnippet = getDecodeReadSnippet(ctx, field);
-
     // and then use the snippet to handle repeated fields if necessary
     const initializerNecessary =
       !options.initializeFieldsAsUndefined &&
       isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax);
 
     if (isRepeated(field)) {
+      // get a generic 'reader.doSomething' bit that is specific to the basic type
+      const readSnippet = getDecodeReadSnippet(ctx, field);
       const maybeNonNullAssertion =
         ctx.options.useOptionals === "all" || ctx.options.useOptionals === "deprecatedOnly" ? "!" : "";
       const mapType = detectMapType(ctx, messageDesc, field);
@@ -1802,11 +1804,15 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         maybeSnakeToCamel(messageDesc.oneofDecl[field.oneofIndex].name, options),
       );
       const valueName = oneofValueName(fieldName, options);
+      const base = code`${oneofNameWithMessage}?.$case === '${fieldName}' ? ${oneofNameWithMessage}.${valueName} : undefined`;
+      const readSnippet = getDecodeReadSnippet(ctx, field, base);
       chunks.push(code`
         ${tagCheck}
         ${oneofNameWithMessage} = { $case: '${fieldName}', ${valueName}: ${readSnippet} };
       `);
     } else {
+      const base = options.useNullAsOptional ? code`${messageProperty} ?? undefined` : code`${messageProperty}`;
+      const readSnippet = getDecodeReadSnippet(ctx, field, base);
       chunks.push(code`
         ${tagCheck}
         ${messageProperty} = ${readSnippet};

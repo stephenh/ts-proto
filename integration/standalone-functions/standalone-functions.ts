@@ -50,7 +50,7 @@ export function parentEncode(message: Parent, writer: BinaryWriter = new BinaryW
   return writer;
 }
 
-export function parentDecode(input: BinaryReader | Uint8Array, length?: number): Parent {
+export function parentDecode(input: BinaryReader | Uint8Array, length?: number, base?: Parent): Parent {
   const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
@@ -59,7 +59,7 @@ export function parentDecode(input: BinaryReader | Uint8Array, length?: number):
   (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
   try {
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseParent();
+    const message = base ?? createBaseParent();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -177,7 +177,11 @@ export function parent_ChildEncode(message: Parent_Child, writer: BinaryWriter =
   return writer;
 }
 
-export function parent_ChildDecode(input: BinaryReader | Uint8Array, length?: number): Parent_Child {
+export function parent_ChildDecode(
+  input: BinaryReader | Uint8Array,
+  length?: number,
+  base?: Parent_Child,
+): Parent_Child {
   const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
@@ -186,7 +190,7 @@ export function parent_ChildDecode(input: BinaryReader | Uint8Array, length?: nu
   (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
   try {
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseParent_Child();
+    const message = base ?? createBaseParent_Child();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -248,7 +252,11 @@ export function parent_ChildrenEntryEncode(
   return writer;
 }
 
-export function parent_ChildrenEntryDecode(input: BinaryReader | Uint8Array, length?: number): Parent_ChildrenEntry {
+export function parent_ChildrenEntryDecode(
+  input: BinaryReader | Uint8Array,
+  length?: number,
+  base?: Parent_ChildrenEntry,
+): Parent_ChildrenEntry {
   const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
@@ -257,7 +265,7 @@ export function parent_ChildrenEntryDecode(input: BinaryReader | Uint8Array, len
   (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
   try {
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseParent_ChildrenEntry();
+    const message = base ?? createBaseParent_ChildrenEntry();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -274,7 +282,7 @@ export function parent_ChildrenEntryDecode(input: BinaryReader | Uint8Array, len
             break;
           }
 
-          message.value = parent_ChildDecode(reader, reader.uint32());
+          message.value = parent_ChildDecode(reader, reader.uint32(), message.value);
           continue;
         }
       }

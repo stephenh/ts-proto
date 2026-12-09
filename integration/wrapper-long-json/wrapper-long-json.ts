@@ -52,7 +52,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Wrappers {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Wrappers): Wrappers {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -61,7 +61,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWrappers();
+      const message = base ?? createBaseWrappers();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -251,7 +251,7 @@ export const Wrappers_Int64MapEntry: MessageFns<Wrappers_Int64MapEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Wrappers_Int64MapEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Wrappers_Int64MapEntry): Wrappers_Int64MapEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -260,7 +260,7 @@ export const Wrappers_Int64MapEntry: MessageFns<Wrappers_Int64MapEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWrappers_Int64MapEntry();
+      const message = base ?? createBaseWrappers_Int64MapEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -336,7 +336,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Wrappers_Uint64MapEntry {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Wrappers_Uint64MapEntry): Wrappers_Uint64MapEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -345,7 +345,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseWrappers_Uint64MapEntry();
+      const message = base ?? createBaseWrappers_Uint64MapEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -433,7 +433,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

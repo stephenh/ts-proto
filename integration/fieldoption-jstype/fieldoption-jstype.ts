@@ -56,7 +56,7 @@ export const Int64FieldOption: MessageFns<Int64FieldOption> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Int64FieldOption {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Int64FieldOption): Int64FieldOption {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -65,7 +65,7 @@ export const Int64FieldOption: MessageFns<Int64FieldOption> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseInt64FieldOption();
+      const message = base ?? createBaseInt64FieldOption();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -157,7 +157,7 @@ export const UInt64FieldOption: MessageFns<UInt64FieldOption> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): UInt64FieldOption {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: UInt64FieldOption): UInt64FieldOption {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -166,7 +166,7 @@ export const UInt64FieldOption: MessageFns<UInt64FieldOption> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseUInt64FieldOption();
+      const message = base ?? createBaseUInt64FieldOption();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -258,7 +258,7 @@ export const SInt64FieldOption: MessageFns<SInt64FieldOption> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SInt64FieldOption {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SInt64FieldOption): SInt64FieldOption {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -267,7 +267,7 @@ export const SInt64FieldOption: MessageFns<SInt64FieldOption> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSInt64FieldOption();
+      const message = base ?? createBaseSInt64FieldOption();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -359,7 +359,7 @@ export const Fixed64FieldOption: MessageFns<Fixed64FieldOption> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Fixed64FieldOption {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Fixed64FieldOption): Fixed64FieldOption {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -368,7 +368,7 @@ export const Fixed64FieldOption: MessageFns<Fixed64FieldOption> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFixed64FieldOption();
+      const message = base ?? createBaseFixed64FieldOption();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -460,7 +460,7 @@ export const SFixed64FieldOption: MessageFns<SFixed64FieldOption> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): SFixed64FieldOption {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: SFixed64FieldOption): SFixed64FieldOption {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -469,7 +469,7 @@ export const SFixed64FieldOption: MessageFns<SFixed64FieldOption> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseSFixed64FieldOption();
+      const message = base ?? createBaseSFixed64FieldOption();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -575,7 +575,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
