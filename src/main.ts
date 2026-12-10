@@ -393,6 +393,12 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
     if (fileDesc.messageType.find(hasStructTypeField)) {
       chunks.push(makeProtobufStructWrapper(options));
     }
+    if (
+      fileDesc.messageType.find(hasFieldMaskTypeField) ||
+      (fileDesc.package === "google.protobuf" && fileDesc.messageType.some((m) => m.name === "FieldMask"))
+    ) {
+      chunks.push(makeProtobufFieldMaskWrapper(options));
+    }
   }
 
   let hasServerStreamingMethods = false;
@@ -581,6 +587,10 @@ function hasStructTypeField(message: DescriptorProto): boolean {
   return hasField(message, isStructType);
 }
 
+function hasFieldMaskTypeField(message: DescriptorProto): boolean {
+  return hasField(message, isFieldMaskType);
+}
+
 /**
  * Whether NestJS is used together with ts-proto's own encode methods, which want differently shaped wrappers,
  * and the user opted into generating both (`nestJsStructEncodeWrappers=true`).
@@ -602,6 +612,16 @@ function makeProtobufStructWrapper(options: Options) {
     ${wrappers}['.google.protobuf.Struct'] = {
       fromObject: ${Struct}.wrap${suffix},
       toObject: ${Struct}.unwrap${suffix},
+    } as any;`;
+}
+
+function makeProtobufFieldMaskWrapper(options: Options) {
+  const wrappers = protobufjsWrappers(options);
+  const FieldMask = impProto(options, "google/protobuf/field_mask", wrapTypeName(options, "FieldMask"));
+  return code`
+    ${wrappers}['.google.protobuf.FieldMask'] = {
+      fromObject: ${FieldMask}.wrap,
+      toObject: ${FieldMask}.unwrap,
     } as any;`;
 }
 
