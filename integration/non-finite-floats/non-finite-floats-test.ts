@@ -13,6 +13,7 @@ describe("non-finite floats", () => {
     fw: -Infinity,
     fwm: { x: NaN },
     od: Infinity,
+    os: undefined,
   };
 
   it("writes them as strings in toJSON", () => {

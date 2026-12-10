@@ -1439,8 +1439,9 @@ function generateInterfaceDeclaration(
     maybeAddComment(options, info, chunks, fieldDesc.options?.deprecated);
     const fieldKey = safeAccessor(getFieldName(fieldDesc, options));
     const isOptional = isOptionalProperty(fieldDesc, messageDesc.options, options, currentFile.isProto3Syntax);
+    const optionalFlag = options.useOptionals !== "none" && isOptional ? "?" : "";
     const type = toTypeName(ctx, messageDesc, fieldDesc, isOptional);
-    chunks.push(code`${maybeReadonly(options)}${fieldKey}${isOptional ? "?" : ""}: ${type}, `);
+    chunks.push(code`${maybeReadonly(options)}${fieldKey}${optionalFlag}: ${type}, `);
   });
 
   if (ctx.options.unknownFields) {
@@ -1520,7 +1521,8 @@ function generateBaseInstanceFactory(
 
     if (
       !options.initializeFieldsAsUndefined &&
-      isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax)
+      isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax) &&
+      options.useOptionals !== "none"
     ) {
       continue;
     }

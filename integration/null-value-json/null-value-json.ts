@@ -11,11 +11,11 @@ export const protobufFileName = "null-value-json.proto";
 
 export interface NullValueMessage {
   nullValue: NullValue;
-  optionalNullValue?: NullValue | undefined;
+  optionalNullValue: NullValue | undefined;
   repeatedNullValue: NullValue[];
   mapNullValue: { [key: string]: NullValue };
-  oneofNullValue?: NullValue | undefined;
-  oneofString?: string | undefined;
+  oneofNullValue: NullValue | undefined;
+  oneofString: string | undefined;
 }
 
 export interface NullValueMessage_MapNullValueEntry {

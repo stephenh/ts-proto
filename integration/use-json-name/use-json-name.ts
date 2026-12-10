@@ -11,22 +11,22 @@ export const protobufFileName = "use-json-name.proto";
 
 export interface JsonName {
   other_name: string;
-  other_age?: number | undefined;
-  createdAt?: Date | undefined;
+  other_age: number | undefined;
+  createdAt: Date | undefined;
   "hyphened-name": string;
   "name with spaces": string;
   $dollar: string;
   dollar$: string;
   "hyphen-list": string[];
-  A?: string | undefined;
-  b?: string | undefined;
-  _C?: string | undefined;
-  d?: NestedOneOf | undefined;
+  A: string | undefined;
+  b: string | undefined;
+  _C: string | undefined;
+  d: NestedOneOf | undefined;
   noJsonName: string;
 }
 
 export interface NestedOneOf {
-  nestedOneOfField?: string | undefined;
+  nestedOneOfField: string | undefined;
 }
 
 function createBaseJsonName(): JsonName {

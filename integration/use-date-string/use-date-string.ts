@@ -13,7 +13,7 @@ export interface Todo {
   id: string;
   timestamp: string | undefined;
   repeatedTimestamp: string[];
-  optionalTimestamp?: string | undefined;
+  optionalTimestamp: string | undefined;
   mapOfTimestamps: { [key: string]: string };
 }
 

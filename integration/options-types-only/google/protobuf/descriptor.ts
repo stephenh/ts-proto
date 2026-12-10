@@ -19,11 +19,11 @@ export interface FileDescriptorSet {
 /** Describes a complete .proto file. */
 export interface FileDescriptorProto {
   /** file name, relative to root of source tree */
-  name?:
+  name:
     | string
     | undefined;
   /** e.g. "foo", "foo.bar", etc. */
-  package?:
+  package:
     | string
     | undefined;
   /** Names of files imported by this file. */
@@ -40,7 +40,7 @@ export interface FileDescriptorProto {
   enumType: EnumDescriptorProto[];
   service: ServiceDescriptorProto[];
   extension: FieldDescriptorProto[];
-  options?:
+  options:
     | FileOptions
     | undefined;
   /**
@@ -49,26 +49,26 @@ export interface FileDescriptorProto {
    * functionality of the descriptors -- the information is needed only by
    * development tools.
    */
-  sourceCodeInfo?:
+  sourceCodeInfo:
     | SourceCodeInfo
     | undefined;
   /**
    * The syntax of the proto file.
    * The supported values are "proto2" and "proto3".
    */
-  syntax?: string | undefined;
+  syntax: string | undefined;
 }
 
 /** Describes a message type. */
 export interface DescriptorProto {
-  name?: string | undefined;
+  name: string | undefined;
   field: FieldDescriptorProto[];
   extension: FieldDescriptorProto[];
   nestedType: DescriptorProto[];
   enumType: EnumDescriptorProto[];
   extensionRange: DescriptorProto_ExtensionRange[];
   oneofDecl: OneofDescriptorProto[];
-  options?: MessageOptions | undefined;
+  options: MessageOptions | undefined;
   reservedRange: DescriptorProto_ReservedRange[];
   /**
    * Reserved field names, which may not be used by fields in the same message.
@@ -79,12 +79,12 @@ export interface DescriptorProto {
 
 export interface DescriptorProto_ExtensionRange {
   /** Inclusive. */
-  start?:
+  start:
     | number
     | undefined;
   /** Exclusive. */
-  end?: number | undefined;
-  options?: ExtensionRangeOptions | undefined;
+  end: number | undefined;
+  options: ExtensionRangeOptions | undefined;
 }
 
 /**
@@ -94,11 +94,11 @@ export interface DescriptorProto_ExtensionRange {
  */
 export interface DescriptorProto_ReservedRange {
   /** Inclusive. */
-  start?:
+  start:
     | number
     | undefined;
   /** Exclusive. */
-  end?: number | undefined;
+  end: number | undefined;
 }
 
 export interface ExtensionRangeOptions {
@@ -108,16 +108,16 @@ export interface ExtensionRangeOptions {
 
 /** Describes a field within a message. */
 export interface FieldDescriptorProto {
-  name?: string | undefined;
-  number?: number | undefined;
-  label?:
+  name: string | undefined;
+  number: number | undefined;
+  label:
     | FieldDescriptorProto_Label
     | undefined;
   /**
    * If type_name is set, this need not be set.  If both this and type_name
    * are set, this must be one of TYPE_ENUM, TYPE_MESSAGE or TYPE_GROUP.
    */
-  type?:
+  type:
     | FieldDescriptorProto_Type
     | undefined;
   /**
@@ -127,14 +127,14 @@ export interface FieldDescriptorProto {
    * message are searched, then within the parent, on up to the root
    * namespace).
    */
-  typeName?:
+  typeName:
     | string
     | undefined;
   /**
    * For extensions, this is the name of the type being extended.  It is
    * resolved in the same manner as type_name.
    */
-  extendee?:
+  extendee:
     | string
     | undefined;
   /**
@@ -144,14 +144,14 @@ export interface FieldDescriptorProto {
    * For bytes, contains the C escaped value.  All bytes >= 128 are escaped.
    * TODO(kenton):  Base-64 encode?
    */
-  defaultValue?:
+  defaultValue:
     | string
     | undefined;
   /**
    * If set, gives the index of a oneof in the containing type's oneof_decl
    * list.  This field is a member of that oneof.
    */
-  oneofIndex?:
+  oneofIndex:
     | number
     | undefined;
   /**
@@ -160,8 +160,8 @@ export interface FieldDescriptorProto {
    * will be used. Otherwise, it's deduced from the field's name by converting
    * it to camelCase.
    */
-  jsonName?: string | undefined;
-  options?:
+  jsonName: string | undefined;
+  options:
     | FieldOptions
     | undefined;
   /**
@@ -187,7 +187,7 @@ export interface FieldDescriptorProto {
    * Proto2 optional fields do not set this flag, because they already indicate
    * optional with `LABEL_OPTIONAL`.
    */
-  proto3Optional?: boolean | undefined;
+  proto3Optional: boolean | undefined;
 }
 
 export enum FieldDescriptorProto_Type {
@@ -244,15 +244,15 @@ export enum FieldDescriptorProto_Label {
 
 /** Describes a oneof. */
 export interface OneofDescriptorProto {
-  name?: string | undefined;
-  options?: OneofOptions | undefined;
+  name: string | undefined;
+  options: OneofOptions | undefined;
 }
 
 /** Describes an enum type. */
 export interface EnumDescriptorProto {
-  name?: string | undefined;
+  name: string | undefined;
   value: EnumValueDescriptorProto[];
-  options?:
+  options:
     | EnumOptions
     | undefined;
   /**
@@ -278,47 +278,47 @@ export interface EnumDescriptorProto {
  */
 export interface EnumDescriptorProto_EnumReservedRange {
   /** Inclusive. */
-  start?:
+  start:
     | number
     | undefined;
   /** Inclusive. */
-  end?: number | undefined;
+  end: number | undefined;
 }
 
 /** Describes a value within an enum. */
 export interface EnumValueDescriptorProto {
-  name?: string | undefined;
-  number?: number | undefined;
-  options?: EnumValueOptions | undefined;
+  name: string | undefined;
+  number: number | undefined;
+  options: EnumValueOptions | undefined;
 }
 
 /** Describes a service. */
 export interface ServiceDescriptorProto {
-  name?: string | undefined;
+  name: string | undefined;
   method: MethodDescriptorProto[];
-  options?: ServiceOptions | undefined;
+  options: ServiceOptions | undefined;
 }
 
 /** Describes a method of a service. */
 export interface MethodDescriptorProto {
-  name?:
+  name:
     | string
     | undefined;
   /**
    * Input and output type names.  These are resolved in the same way as
    * FieldDescriptorProto.type_name, but must refer to a message type.
    */
-  inputType?: string | undefined;
-  outputType?: string | undefined;
-  options?:
+  inputType: string | undefined;
+  outputType: string | undefined;
+  options:
     | MethodOptions
     | undefined;
   /** Identifies if client streams multiple client messages */
-  clientStreaming?:
+  clientStreaming:
     | boolean
     | undefined;
   /** Identifies if server streams multiple server messages */
-  serverStreaming?: boolean | undefined;
+  serverStreaming: boolean | undefined;
 }
 
 export interface FileOptions {
@@ -328,7 +328,7 @@ export interface FileOptions {
    * inappropriate because proto packages do not normally start with backwards
    * domain names.
    */
-  javaPackage?:
+  javaPackage:
     | string
     | undefined;
   /**
@@ -338,7 +338,7 @@ export interface FileOptions {
    * If java_multiple_files is disabled, then all the other classes from the
    * .proto file will be nested inside the single wrapper outer class.
    */
-  javaOuterClassname?:
+  javaOuterClassname:
     | string
     | undefined;
   /**
@@ -349,7 +349,7 @@ export interface FileOptions {
    * generated to contain the file's getDescriptor() method as well as any
    * top-level extensions defined in the file.
    */
-  javaMultipleFiles?:
+  javaMultipleFiles:
     | boolean
     | undefined;
   /**
@@ -357,7 +357,7 @@ export interface FileOptions {
    *
    * @deprecated
    */
-  javaGenerateEqualsAndHash?:
+  javaGenerateEqualsAndHash:
     | boolean
     | undefined;
   /**
@@ -368,8 +368,8 @@ export interface FileOptions {
    * However, an extension field still accepts non-UTF-8 byte sequences.
    * This option has no effect on when used with the lite runtime.
    */
-  javaStringCheckUtf8?: boolean | undefined;
-  optimizeFor?:
+  javaStringCheckUtf8: boolean | undefined;
+  optimizeFor:
     | FileOptions_OptimizeMode
     | undefined;
   /**
@@ -379,7 +379,7 @@ export interface FileOptions {
    *   - Otherwise, the package statement in the .proto file, if present.
    *   - Otherwise, the basename of the .proto file, without extension.
    */
-  goPackage?:
+  goPackage:
     | string
     | undefined;
   /**
@@ -394,10 +394,10 @@ export interface FileOptions {
    * these default to false.  Old code which depends on generic services should
    * explicitly set them to true.
    */
-  ccGenericServices?: boolean | undefined;
-  javaGenericServices?: boolean | undefined;
-  pyGenericServices?: boolean | undefined;
-  phpGenericServices?:
+  ccGenericServices: boolean | undefined;
+  javaGenericServices: boolean | undefined;
+  pyGenericServices: boolean | undefined;
+  phpGenericServices:
     | boolean
     | undefined;
   /**
@@ -406,25 +406,25 @@ export interface FileOptions {
    * for everything in the file, or it will be completely ignored; in the very
    * least, this is a formalization for deprecating files.
    */
-  deprecated?:
+  deprecated:
     | boolean
     | undefined;
   /**
    * Enables the use of arenas for the proto messages in this file. This applies
    * only to generated classes for C++.
    */
-  ccEnableArenas?:
+  ccEnableArenas:
     | boolean
     | undefined;
   /**
    * Sets the objective c class prefix which is prepended to all objective c
    * generated classes from this .proto. There is no default.
    */
-  objcClassPrefix?:
+  objcClassPrefix:
     | string
     | undefined;
   /** Namespace for generated classes; defaults to the package. */
-  csharpNamespace?:
+  csharpNamespace:
     | string
     | undefined;
   /**
@@ -433,14 +433,14 @@ export interface FileOptions {
    * defined. When this options is provided, they will use this value instead
    * to prefix the types/symbols defined.
    */
-  swiftPrefix?:
+  swiftPrefix:
     | string
     | undefined;
   /**
    * Sets the php class prefix which is prepended to all php generated classes
    * from this .proto. Default is empty.
    */
-  phpClassPrefix?:
+  phpClassPrefix:
     | string
     | undefined;
   /**
@@ -448,7 +448,7 @@ export interface FileOptions {
    * is empty. When this option is empty, the package name will be used for
    * determining the namespace.
    */
-  phpNamespace?:
+  phpNamespace:
     | string
     | undefined;
   /**
@@ -456,7 +456,7 @@ export interface FileOptions {
    * Default is empty. When this option is empty, the proto file name will be
    * used for determining the namespace.
    */
-  phpMetadataNamespace?:
+  phpMetadataNamespace:
     | string
     | undefined;
   /**
@@ -464,7 +464,7 @@ export interface FileOptions {
    * is empty. When this option is not set, the package name will be used for
    * determining the ruby package.
    */
-  rubyPackage?:
+  rubyPackage:
     | string
     | undefined;
   /**
@@ -506,7 +506,7 @@ export interface MessageOptions {
    * Because this is an option, the above two restrictions are not enforced by
    * the protocol compiler.
    */
-  messageSetWireFormat?:
+  messageSetWireFormat:
     | boolean
     | undefined;
   /**
@@ -514,7 +514,7 @@ export interface MessageOptions {
    * conflict with a field of the same name.  This is meant to make migration
    * from proto1 easier; new code should avoid fields named "descriptor".
    */
-  noStandardDescriptorAccessor?:
+  noStandardDescriptorAccessor:
     | boolean
     | undefined;
   /**
@@ -523,7 +523,7 @@ export interface MessageOptions {
    * for the message, or it will be completely ignored; in the very least,
    * this is a formalization for deprecating messages.
    */
-  deprecated?:
+  deprecated:
     | boolean
     | undefined;
   /**
@@ -549,7 +549,7 @@ export interface MessageOptions {
    * instead. The option should only be implicitly set by the proto compiler
    * parser.
    */
-  mapEntry?:
+  mapEntry:
     | boolean
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
@@ -563,7 +563,7 @@ export interface FieldOptions {
    * options below.  This option is not yet implemented in the open source
    * release -- sorry, we'll try to include it in a future version!
    */
-  ctype?:
+  ctype:
     | FieldOptions_CType
     | undefined;
   /**
@@ -573,7 +573,7 @@ export interface FieldOptions {
    * a single length-delimited blob. In proto3, only explicit setting it to
    * false will avoid using packed encoding.
    */
-  packed?:
+  packed:
     | boolean
     | undefined;
   /**
@@ -589,7 +589,7 @@ export interface FieldOptions {
    * This option is an enum to permit additional types to be added, e.g.
    * goog.math.Integer.
    */
-  jstype?:
+  jstype:
     | FieldOptions_JSType
     | undefined;
   /**
@@ -621,7 +621,7 @@ export interface FieldOptions {
    * check its required fields, regardless of whether or not the message has
    * been parsed.
    */
-  lazy?:
+  lazy:
     | boolean
     | undefined;
   /**
@@ -630,11 +630,11 @@ export interface FieldOptions {
    * for accessors, or it will be completely ignored; in the very least, this
    * is a formalization for deprecating fields.
    */
-  deprecated?:
+  deprecated:
     | boolean
     | undefined;
   /** For Google-internal migration only. Do not use. */
-  weak?:
+  weak:
     | boolean
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
@@ -669,7 +669,7 @@ export interface EnumOptions {
    * Set this option to true to allow mapping different tag names to the same
    * value.
    */
-  allowAlias?:
+  allowAlias:
     | boolean
     | undefined;
   /**
@@ -678,7 +678,7 @@ export interface EnumOptions {
    * for the enum, or it will be completely ignored; in the very least, this
    * is a formalization for deprecating enums.
    */
-  deprecated?:
+  deprecated:
     | boolean
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
@@ -692,7 +692,7 @@ export interface EnumValueOptions {
    * for the enum value, or it will be completely ignored; in the very least,
    * this is a formalization for deprecating enum values.
    */
-  deprecated?:
+  deprecated:
     | boolean
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
@@ -706,7 +706,7 @@ export interface ServiceOptions {
    * for the service, or it will be completely ignored; in the very least,
    * this is a formalization for deprecating services.
    */
-  deprecated?:
+  deprecated:
     | boolean
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
@@ -720,8 +720,8 @@ export interface MethodOptions {
    * for the method, or it will be completely ignored; in the very least,
    * this is a formalization for deprecating methods.
    */
-  deprecated?: boolean | undefined;
-  idempotencyLevel?:
+  deprecated: boolean | undefined;
+  idempotencyLevel:
     | MethodOptions_IdempotencyLevel
     | undefined;
   /** The parser stores options it doesn't recognize here. See above. */
@@ -756,12 +756,12 @@ export interface UninterpretedOption {
    * The value of the uninterpreted option, in whatever type the tokenizer
    * identified it as during parsing. Exactly one of these should be set.
    */
-  identifierValue?: string | undefined;
-  positiveIntValue?: number | undefined;
-  negativeIntValue?: number | undefined;
-  doubleValue?: number | undefined;
-  stringValue?: Uint8Array | undefined;
-  aggregateValue?: string | undefined;
+  identifierValue: string | undefined;
+  positiveIntValue: number | undefined;
+  negativeIntValue: number | undefined;
+  doubleValue: number | undefined;
+  stringValue: Uint8Array | undefined;
+  aggregateValue: string | undefined;
 }
 
 /**
@@ -913,8 +913,8 @@ export interface SourceCodeInfo_Location {
    *
    *   // ignored detached comments.
    */
-  leadingComments?: string | undefined;
-  trailingComments?: string | undefined;
+  leadingComments: string | undefined;
+  trailingComments: string | undefined;
   leadingDetachedComments: string[];
 }
 
@@ -938,14 +938,14 @@ export interface GeneratedCodeInfo_Annotation {
    */
   path: number[];
   /** Identifies the filesystem path to the original source .proto. */
-  sourceFile?:
+  sourceFile:
     | string
     | undefined;
   /**
    * Identifies the starting offset in bytes in the generated code
    * that relates to the identified object.
    */
-  begin?:
+  begin:
     | number
     | undefined;
   /**
@@ -953,7 +953,7 @@ export interface GeneratedCodeInfo_Annotation {
    * relates to the identified offset. The end offset should be one past
    * the last relevant byte (so the length of the text = end - begin).
    */
-  end?: number | undefined;
+  end: number | undefined;
 }
 
 type ProtoMetaEnumOptions = { options?: { [key: string]: any }; values?: { [key: string]: { [key: string]: any } } };

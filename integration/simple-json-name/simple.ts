@@ -11,8 +11,8 @@ export const protobufFileName = "simple.proto";
 
 export interface Simple {
   name: string;
-  age?: number | undefined;
-  createdAt?: Date | undefined;
+  age: number | undefined;
+  createdAt: Date | undefined;
   hyphen: string;
   spaces: string;
   dollarStart: string;

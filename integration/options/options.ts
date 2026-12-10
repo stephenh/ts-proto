@@ -18,10 +18,10 @@ export enum MyEnum {
 }
 
 export interface MyMessage {
-  foo?: number | undefined;
-  foo2?: number | undefined;
-  bar?: string | undefined;
-  quux?: string | undefined;
+  foo: number | undefined;
+  foo2: number | undefined;
+  bar: string | undefined;
+  quux: string | undefined;
 }
 
 export enum MyMessage_MyNestedEnum {

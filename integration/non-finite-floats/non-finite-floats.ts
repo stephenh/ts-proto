@@ -17,8 +17,8 @@ export interface Floats {
   dw: number | undefined;
   fw: number | undefined;
   fwm: { [key: string]: number | undefined };
-  od?: number | undefined;
-  os?: string | undefined;
+  od: number | undefined;
+  os: string | undefined;
 }
 
 export interface Floats_DmEntry {
