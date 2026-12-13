@@ -117,10 +117,10 @@ With the setup above, NestJS loads the `.proto` files at runtime with `@grpc/pro
 NestJS can use ts-proto's own `encode`/`decode` methods instead. Also generate the `@grpc/grpc-js` service definitions:
 
 ```
---ts_proto_opt=nestJs=true,outputServices=grpc-js,useDate=true,nestJsStructEncodeWrappers=true
+--ts_proto_opt=nestJs=true,outputServices=grpc-js,useDate=true
 ```
 
-Every file with services then exports a `FOO_PACKAGE_DEFINITION` const (for example `HERO_PACKAGE_DEFINITION`). Pass it as `packageDefinition` instead of `protoPath`, on both the server and the client:
+There's no separate flag for this setup. With `nestJs=true` and `outputServices=grpc-js`, every file with services also exports a `FOO_PACKAGE_DEFINITION` const (for example `HERO_PACKAGE_DEFINITION`), and you only need to pass it as `packageDefinition` instead of `protoPath`, on both the server and the client:
 
 ```typescript
 import { HERO_PACKAGE_DEFINITION, HERO_PACKAGE_NAME } from '../hero';
@@ -149,7 +149,7 @@ ClientsModule.register([
 ]);
 ```
 
-Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` fields, unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJsStructEncodeWrappers=true` is needed for `Struct` fields to be encoded with ts-proto's shape.
+Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` fields, unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJs=true` with `outputServices=grpc-js` also turns on `nestJsStructEncodeWrappers`, which `Struct` fields need to be encoded with ts-proto's `encode`.
 
 If a package is split across several files, spread each file's definition into one object.
 
