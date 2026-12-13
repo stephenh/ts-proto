@@ -328,6 +328,8 @@ export interface HeroServiceServer extends UntypedServiceImplementation {
   findManyVillain: handleBidiStreamingCall<VillainById, Villain>;
 }
 
+export const HERO_PACKAGE_DEFINITION = { "hero.HeroService": HeroServiceService };
+
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
   decode(input: BinaryReader | Uint8Array, length?: number): T;

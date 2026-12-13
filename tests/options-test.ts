@@ -127,6 +127,19 @@ describe("options", () => {
     });
   });
 
+  it("defaults nestJsStructEncodeWrappers to true with nestJs and outputServices=grpc-js", () => {
+    expect(optionsFromParameter("nestJs=true,outputServices=grpc-js").nestJsStructEncodeWrappers).toBe(true);
+    expect(optionsFromParameter("nestJs=server,outputServices=grpc-js").nestJsStructEncodeWrappers).toBe(true);
+    expect(optionsFromParameter("nestJs=true").nestJsStructEncodeWrappers).toBe(false);
+    expect(optionsFromParameter("nestJs=true,outputServices=nice-grpc").nestJsStructEncodeWrappers).toBe(false);
+    expect(optionsFromParameter("outputServices=grpc-js").nestJsStructEncodeWrappers).toBe(false);
+  });
+
+  it("keeps an explicit nestJsStructEncodeWrappers=false with nestJs and outputServices=grpc-js", () => {
+    const options = optionsFromParameter("nestJs=true,outputServices=grpc-js,nestJsStructEncodeWrappers=false");
+    expect(options.nestJsStructEncodeWrappers).toBe(false);
+  });
+
   it("can set outputServices more than twice", () => {
     const options = optionsFromParameter(
       "outputServices=grpc-js,outputServices=generic-definitions,outputServices=default",
