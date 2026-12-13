@@ -25,7 +25,7 @@ import {
   generateNestjsPackageDefinition,
   generateNestjsServiceClient,
   generateNestjsServiceController,
-  nestjsPackageConstPrefix,
+  nestjsPackageConstName,
 } from "./generate-nestjs";
 import { generateNiceGrpcService } from "./generate-nice-grpc";
 import {
@@ -193,7 +193,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   // If nestJs=true export [package]_PACKAGE_NAME and [service]_SERVICE_NAME const
   if (options.nestJs.length > 0) {
     if (options.exportCommonSymbols) {
-      chunks.push(code`export const ${nestjsPackageConstPrefix(fileDesc)}_PACKAGE_NAME = '${fileDesc.package}';`);
+      chunks.push(code`export const ${nestjsPackageConstName(fileDesc, "PACKAGE_NAME")} = '${fileDesc.package}';`);
     }
     if (options.useDate === DateOption.DATE && fileDesc.messageType.find(hasTimestampField)) {
       chunks.push(makeProtobufTimestampWrapper(options));

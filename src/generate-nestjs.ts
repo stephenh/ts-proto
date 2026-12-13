@@ -229,9 +229,13 @@ export function generateNestjsGrpcServiceMethodsDecorator(
   `;
 }
 
-/** The prefix of the `FOO_PACKAGE_NAME` and `FOO_PACKAGE_DEFINITION` consts. */
-export function nestjsPackageConstPrefix(fileDesc: FileDescriptorProto): string {
-  return camelToSnake(fileDesc.package.replace(/\./g, "_"));
+/**
+ * The name of a `FOO_PACKAGE_NAME` or `FOO_PACKAGE_DEFINITION` const, i.e. `PACKAGE_NAME` or
+ * `PACKAGE_DEFINITION` for a file without a package.
+ */
+export function nestjsPackageConstName(fileDesc: FileDescriptorProto, suffix: string): string {
+  const prefix = camelToSnake(fileDesc.package.replace(/\./g, "_"));
+  return prefix ? `${prefix}_${suffix}` : suffix;
 }
 
 /**
@@ -243,7 +247,7 @@ export function generateNestjsPackageDefinition(fileDesc: FileDescriptorProto): 
     (serviceDesc) => code`'${maybePrefixPackage(fileDesc, serviceDesc.name)}': ${serviceDesc.name}Service,`,
   );
   return code`
-    export const ${nestjsPackageConstPrefix(fileDesc)}_PACKAGE_DEFINITION = {
+    export const ${nestjsPackageConstName(fileDesc, "PACKAGE_DEFINITION")} = {
       ${joinCode(services, { on: "\n" })}
     };
   `;

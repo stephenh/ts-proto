@@ -25,8 +25,9 @@ describe("nestJs package definition", () => {
 
   it("uses the bare service name without a package", () => {
     const source = generate(makeFile("", ["PingService"]), "nestJs=true,outputServices=grpc-js");
-    expect(source).toContain(`export const _PACKAGE_NAME = "";`);
-    expect(source).toContain(`export const _PACKAGE_DEFINITION = { "PingService": PingServiceService };`);
+    expect(source).toContain(`export const PACKAGE_NAME = "";`);
+    expect(source).toContain(`export const PACKAGE_DEFINITION = { "PingService": PingServiceService };`);
+    expect(source).not.toContain("_PACKAGE_");
   });
 
   it.each([
