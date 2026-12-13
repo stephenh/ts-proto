@@ -1,3 +1,10 @@
+# [2.25.0](https://github.com/stephenh/ts-proto/compare/v2.24.3...v2.25.0) (2026-12-13)
+
+
+### Features
+
+* generate a NestJS packageDefinition for outputServices=grpc-js ([#1346](https://github.com/stephenh/ts-proto/issues/1346)) ([bd0afb7](https://github.com/stephenh/ts-proto/commit/bd0afb78a6505dd3fa9ee1e0b46e75d46e248697)), closes [#1344](https://github.com/stephenh/ts-proto/issues/1344)
+
 ## [2.24.3](https://github.com/stephenh/ts-proto/compare/v2.24.2...v2.24.3) (2026-12-08)
 
 
