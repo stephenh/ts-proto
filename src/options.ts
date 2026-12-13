@@ -238,8 +238,9 @@ const nestJsOptions: Partial<Options> = {
 
 export function optionsFromParameter(parameter: string | undefined): Options {
   const options = defaultOptions();
+  let parsed: Partial<Options> = {};
   if (parameter) {
-    const parsed = withOptionsFile(parseParameter(parameter));
+    parsed = withOptionsFile(parseParameter(parameter));
     if (parsed.nestJs) {
       Object.assign(options, nestJsOptions);
     }
@@ -296,6 +297,15 @@ export function optionsFromParameter(parameter: string | undefined): Options {
   // If using nestJs + other services, add the encode methods back
   if (options.nestJs.length > 0 && options.outputServices.length > 0) {
     options.outputEncodeMethods = true;
+  }
+  // The grpc-js service definitions encode with ts-proto's own `encode`, which needs the shallow
+  // `Struct.wrap`/`unwrap`, so default nestJsStructEncodeWrappers=true unless the user set it
+  if (
+    options.nestJs.length > 0 &&
+    options.outputServices.includes(ServiceOption.GRPC) &&
+    parsed.nestJsStructEncodeWrappers === undefined
+  ) {
+    options.nestJsStructEncodeWrappers = true;
   }
 
   // Handle outputSchema=true
