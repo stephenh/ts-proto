@@ -9,6 +9,36 @@ import { generateFile, makeUtils } from "../src/main";
 import { getTsPoetOpts, optionsFromParameter } from "../src/options";
 import { createTypeMap } from "../src/types";
 
+describe("nestJs package definition", () => {
+  it("includes every service of the file", () => {
+    const source = generate(makeFile("foo.bar", ["PingService", "PongService"]), "nestJs=true,outputServices=grpc-js");
+    expect(source).toContain(`export const FOO_BAR_PACKAGE_NAME = "foo.bar";`);
+    expect(source).toContain(
+      [
+        "export const FOO_BAR_PACKAGE_DEFINITION = {",
+        `  "foo.bar.PingService": PingServiceService,`,
+        `  "foo.bar.PongService": PongServiceService,`,
+        "};",
+      ].join("\n"),
+    );
+  });
+
+  it("uses the bare service name without a package", () => {
+    const source = generate(makeFile("", ["PingService"]), "nestJs=true,outputServices=grpc-js");
+    expect(source).toContain(`export const _PACKAGE_NAME = "";`);
+    expect(source).toContain(`export const _PACKAGE_DEFINITION = { "PingService": PingServiceService };`);
+  });
+
+  it.each([
+    ["nestJs=true", ["PingService"]],
+    ["outputServices=grpc-js", ["PingService"]],
+    ["nestJs=true,outputServices=grpc-js,exportCommonSymbols=false", ["PingService"]],
+    ["nestJs=true,outputServices=grpc-js", []],
+  ])("is not generated with %s and services %j", (parameter, serviceNames) => {
+    expect(generate(makeFile("foo", serviceNames), parameter)).not.toContain("PACKAGE_DEFINITION");
+  });
+});
+
 function makeFile(pkg: string, serviceNames: string[]): FileDescriptorProto {
   const typeName = pkg ? `.${pkg}.Ping` : ".Ping";
   return FileDescriptorProto.fromPartial({
@@ -44,33 +74,3 @@ function generate(file: FileDescriptorProto, parameter: string): string {
   const [path, code] = generateFile(ctx, file);
   return code.toString({ ...getTsPoetOpts(options, "", "", file.name), path });
 }
-
-describe("nestJs package definition", () => {
-  it("includes every service of the file", () => {
-    const source = generate(makeFile("foo.bar", ["PingService", "PongService"]), "nestJs=true,outputServices=grpc-js");
-    expect(source).toContain(`export const FOO_BAR_PACKAGE_NAME = "foo.bar";`);
-    expect(source).toContain(
-      [
-        "export const FOO_BAR_PACKAGE_DEFINITION = {",
-        `  "foo.bar.PingService": PingServiceService,`,
-        `  "foo.bar.PongService": PongServiceService,`,
-        "};",
-      ].join("\n"),
-    );
-  });
-
-  it("uses the bare service name without a package", () => {
-    const source = generate(makeFile("", ["PingService"]), "nestJs=true,outputServices=grpc-js");
-    expect(source).toContain(`export const _PACKAGE_NAME = "";`);
-    expect(source).toContain(`export const _PACKAGE_DEFINITION = { "PingService": PingServiceService };`);
-  });
-
-  it.each([
-    ["nestJs=true", ["PingService"]],
-    ["outputServices=grpc-js", ["PingService"]],
-    ["nestJs=true,outputServices=grpc-js,exportCommonSymbols=false", ["PingService"]],
-    ["nestJs=true,outputServices=grpc-js", []],
-  ])("is not generated with %s and services %j", (parameter, serviceNames) => {
-    expect(generate(makeFile("foo", serviceNames), parameter)).not.toContain("PACKAGE_DEFINITION");
-  });
-});
