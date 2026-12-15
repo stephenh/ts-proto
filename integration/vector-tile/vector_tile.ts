@@ -58,19 +58,19 @@ export function tile_GeomTypeToJSON(object: Tile_GeomType): string {
 }
 
 export interface Tile_Value {
-  stringValue?: string | undefined;
-  floatValue?: number | undefined;
-  doubleValue?: number | undefined;
-  intValue?: number | undefined;
-  uintValue?: number | undefined;
-  sintValue?: number | undefined;
-  boolValue?: boolean | undefined;
+  stringValue: string | undefined;
+  floatValue: number | undefined;
+  doubleValue: number | undefined;
+  intValue: number | undefined;
+  uintValue: number | undefined;
+  sintValue: number | undefined;
+  boolValue: boolean | undefined;
 }
 
 export interface Tile_Feature {
-  id?: number | undefined;
+  id: number | undefined;
   tags: number[];
-  type?: Tile_GeomType | undefined;
+  type: Tile_GeomType | undefined;
   geometry: number[];
 }
 
@@ -80,7 +80,7 @@ export interface Tile_Layer {
   features: Tile_Feature[];
   keys: string[];
   values: Tile_Value[];
-  extent?: number | undefined;
+  extent: number | undefined;
 }
 
 function createBaseTile(): Tile {

@@ -92,8 +92,8 @@ export interface PleaseChoose_Submessage {
 
 /** For testing proto3's field presence feature. */
 export interface SimpleButOptional {
-  name?: string | undefined;
-  age?: number | undefined;
+  name: string | undefined;
+  age: number | undefined;
 }
 
 function createBasePleaseChoose(): PleaseChoose {

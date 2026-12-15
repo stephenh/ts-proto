@@ -9,15 +9,15 @@ export const protobufPackage = "omit";
 export const protobufFileName = "proto-2.proto";
 
 export interface Proto2TestMessage {
-  boolValue?: boolean | null;
-  intValue?: number | null;
-  stringValue?: string | null;
+  boolValue: boolean | null;
+  intValue: number | null;
+  stringValue: string | null;
   mapValue: { [key: string]: string };
 }
 
 export interface Proto2TestMessage_MapValueEntry {
-  key?: string | null;
-  value?: string | null;
+  key: string | null;
+  value: string | null;
 }
 
 function createBaseProto2TestMessage(): Proto2TestMessage {

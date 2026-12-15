@@ -56,14 +56,14 @@ export interface OptionalsTest {
   repDescription: string[];
   repData: Uint8Array[];
   repFloat: number[];
-  optId?: number | undefined;
-  optChild?: Child | undefined;
-  optState?: StateEnum | undefined;
-  optLong?: number | undefined;
-  optTruth?: boolean | undefined;
-  optDescription?: string | undefined;
-  optData?: Uint8Array | undefined;
-  optFloat?: number | undefined;
+  optId: number | undefined;
+  optChild: Child | undefined;
+  optState: StateEnum | undefined;
+  optLong: number | undefined;
+  optTruth: boolean | undefined;
+  optDescription: string | undefined;
+  optData: Uint8Array | undefined;
+  optFloat: number | undefined;
   reqId: number;
   reqChild: Child | undefined;
   reqState: StateEnum;
@@ -79,13 +79,13 @@ export interface OptionalsTest {
   reqDefvalDescription: string;
   reqDefvalData: Uint8Array;
   reqDefvalFloat: number;
-  optDefvalId?: number | undefined;
-  optDefvalState?: StateEnum | undefined;
-  optDefvalLong?: number | undefined;
-  optDefvalTruth?: boolean | undefined;
-  optDefvalDescription?: string | undefined;
-  optDefvalData?: Uint8Array | undefined;
-  optDefvalFloat?: number | undefined;
+  optDefvalId: number | undefined;
+  optDefvalState: StateEnum | undefined;
+  optDefvalLong: number | undefined;
+  optDefvalTruth: boolean | undefined;
+  optDefvalDescription: string | undefined;
+  optDefvalData: Uint8Array | undefined;
+  optDefvalFloat: number | undefined;
   translations: { [key: string]: string };
 }
 

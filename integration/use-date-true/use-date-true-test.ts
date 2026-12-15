@@ -18,6 +18,7 @@ describe("useDate=true", () => {
         jan1,
         feb1,
       },
+      optionalTimestamp: undefined,
     }).finish();
 
     expect(Todo.decode(output)).toMatchInlineSnapshot(`

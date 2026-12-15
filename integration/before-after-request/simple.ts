@@ -63,7 +63,7 @@ export interface Simple {
 
 export interface DifferentSimple {
   name: string;
-  otherOptionalSimple2?: Simple3 | undefined;
+  otherOptionalSimple2: Simple3 | undefined;
 }
 
 export interface SimpleEnums {
