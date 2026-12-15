@@ -6,7 +6,7 @@ import type { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 export interface MessageType<Message extends UnknownMessage = UnknownMessage> {
   $type: string;
   encode(message: Message, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): Message;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Message): Message;
   fromJSON(object: any): Message;
   toJSON(message: Message): unknown;
   fromPartial(object: DeepPartial<Message>): Message;

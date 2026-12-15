@@ -114,7 +114,7 @@ export const DashFlash: MessageFns<DashFlash> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashFlash {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: DashFlash): DashFlash {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -123,7 +123,7 @@ export const DashFlash: MessageFns<DashFlash> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashFlash();
+      const message = base ?? createBaseDashFlash();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -202,7 +202,7 @@ export const DashUserSettingsState: MessageFns<DashUserSettingsState> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashUserSettingsState {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: DashUserSettingsState): DashUserSettingsState {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -211,7 +211,7 @@ export const DashUserSettingsState: MessageFns<DashUserSettingsState> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashUserSettingsState();
+      const message = base ?? createBaseDashUserSettingsState();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -228,7 +228,7 @@ export const DashUserSettingsState: MessageFns<DashUserSettingsState> = {
               break;
             }
 
-            message.urls = DashUserSettingsState_URLs.decode(reader, reader.uint32());
+            message.urls = DashUserSettingsState_URLs.decode(reader, reader.uint32(), message.urls);
             continue;
           }
           case 7: {
@@ -302,7 +302,11 @@ export const DashUserSettingsState_URLs: MessageFns<DashUserSettingsState_URLs> 
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashUserSettingsState_URLs {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: DashUserSettingsState_URLs,
+  ): DashUserSettingsState_URLs {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -311,7 +315,7 @@ export const DashUserSettingsState_URLs: MessageFns<DashUserSettingsState_URLs> 
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashUserSettingsState_URLs();
+      const message = base ?? createBaseDashUserSettingsState_URLs();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -401,7 +405,7 @@ export const DashCred: MessageFns<DashCred> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashCred {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: DashCred): DashCred {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -410,7 +414,7 @@ export const DashCred: MessageFns<DashCred> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashCred();
+      const message = base ?? createBaseDashCred();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -512,7 +516,7 @@ export const DashAPICredsCreateReq: MessageFns<DashAPICredsCreateReq> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsCreateReq {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: DashAPICredsCreateReq): DashAPICredsCreateReq {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -521,7 +525,7 @@ export const DashAPICredsCreateReq: MessageFns<DashAPICredsCreateReq> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashAPICredsCreateReq();
+      const message = base ?? createBaseDashAPICredsCreateReq();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -603,7 +607,7 @@ export const DashAPICredsUpdateReq: MessageFns<DashAPICredsUpdateReq> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsUpdateReq {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: DashAPICredsUpdateReq): DashAPICredsUpdateReq {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -612,7 +616,7 @@ export const DashAPICredsUpdateReq: MessageFns<DashAPICredsUpdateReq> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashAPICredsUpdateReq();
+      const message = base ?? createBaseDashAPICredsUpdateReq();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -718,7 +722,7 @@ export const DashAPICredsDeleteReq: MessageFns<DashAPICredsDeleteReq> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsDeleteReq {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: DashAPICredsDeleteReq): DashAPICredsDeleteReq {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -727,7 +731,7 @@ export const DashAPICredsDeleteReq: MessageFns<DashAPICredsDeleteReq> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseDashAPICredsDeleteReq();
+      const message = base ?? createBaseDashAPICredsDeleteReq();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -801,7 +805,7 @@ export const Empty: MessageFns<Empty> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Empty {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Empty): Empty {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -810,7 +814,7 @@ export const Empty: MessageFns<Empty> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseEmpty();
+      const message = base ?? createBaseEmpty();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -1158,7 +1162,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

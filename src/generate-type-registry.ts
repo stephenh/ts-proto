@@ -56,7 +56,7 @@ function generateMessageType(ctx: BaseContext): Code {
     chunks.push(code`encode(message: Message, writer?: ${BinaryWriter}): ${BinaryWriter};`);
   }
   if (hasDecode) {
-    chunks.push(code`decode(input: ${BinaryReader} | Uint8Array, length?: number): Message;`);
+    chunks.push(code`decode(input: ${BinaryReader} | Uint8Array, length?: number, base?: Message): Message;`);
   }
 
   if (outputJsonMethods === true || outputJsonMethods === "from-only") {

@@ -36,7 +36,7 @@ export const StructMessage: MessageFns<StructMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): StructMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: StructMessage): StructMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -45,7 +45,7 @@ export const StructMessage: MessageFns<StructMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseStructMessage();
+      const message = base ?? createBaseStructMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -90,5 +90,5 @@ wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrapDeep, toObject: S
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
 }

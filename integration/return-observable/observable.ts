@@ -29,7 +29,7 @@ export const ProduceRequest: MessageFns<ProduceRequest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ProduceRequest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ProduceRequest): ProduceRequest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -38,7 +38,7 @@ export const ProduceRequest: MessageFns<ProduceRequest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseProduceRequest();
+      const message = base ?? createBaseProduceRequest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -96,7 +96,7 @@ export const ProduceReply: MessageFns<ProduceReply> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): ProduceReply {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: ProduceReply): ProduceReply {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -105,7 +105,7 @@ export const ProduceReply: MessageFns<ProduceReply> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseProduceReply();
+      const message = base ?? createBaseProduceReply();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -176,7 +176,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

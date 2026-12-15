@@ -182,7 +182,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): OptionalsTest {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: OptionalsTest): OptionalsTest {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -191,7 +191,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseOptionalsTest();
+      const message = base ?? createBaseOptionalsTest();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -208,7 +208,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
               break;
             }
 
-            message.child = Child.decode(reader, reader.uint32());
+            message.child = Child.decode(reader, reader.uint32(), message.child);
             continue;
           }
           case 3: {
@@ -402,7 +402,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
               break;
             }
 
-            message.optChild = Child.decode(reader, reader.uint32());
+            message.optChild = Child.decode(reader, reader.uint32(), message.optChild);
             continue;
           }
           case 23: {
@@ -715,7 +715,11 @@ export const OptionalsTest_TranslationsEntry: MessageFns<OptionalsTest_Translati
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): OptionalsTest_TranslationsEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: OptionalsTest_TranslationsEntry,
+  ): OptionalsTest_TranslationsEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -724,7 +728,7 @@ export const OptionalsTest_TranslationsEntry: MessageFns<OptionalsTest_Translati
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseOptionalsTest_TranslationsEntry();
+      const message = base ?? createBaseOptionalsTest_TranslationsEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -796,7 +800,7 @@ export const Child: MessageFns<Child> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Child {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Child): Child {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -805,7 +809,7 @@ export const Child: MessageFns<Child> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseChild();
+      const message = base ?? createBaseChild();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -900,7 +904,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

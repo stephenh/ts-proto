@@ -224,7 +224,7 @@ export function fieldMaskEncode(message: FieldMask, writer: BinaryWriter = new B
   return writer;
 }
 
-export function fieldMaskDecode(input: BinaryReader | Uint8Array, length?: number): FieldMask {
+export function fieldMaskDecode(input: BinaryReader | Uint8Array, length?: number, base?: FieldMask): FieldMask {
   const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
@@ -233,7 +233,7 @@ export function fieldMaskDecode(input: BinaryReader | Uint8Array, length?: numbe
   (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
   try {
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseFieldMask();
+    const message = base ?? createBaseFieldMask();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {

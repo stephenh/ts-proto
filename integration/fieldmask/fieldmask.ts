@@ -36,7 +36,7 @@ export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): FieldMaskMessage {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: FieldMaskMessage): FieldMaskMessage {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -45,7 +45,7 @@ export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFieldMaskMessage();
+      const message = base ?? createBaseFieldMaskMessage();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -155,7 +155,11 @@ export const FieldMaskMessage_MasksEntry: MessageFns<FieldMaskMessage_MasksEntry
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): FieldMaskMessage_MasksEntry {
+  decode(
+    input: BinaryReader | Uint8Array,
+    length?: number,
+    base?: FieldMaskMessage_MasksEntry,
+  ): FieldMaskMessage_MasksEntry {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -164,7 +168,7 @@ export const FieldMaskMessage_MasksEntry: MessageFns<FieldMaskMessage_MasksEntry
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseFieldMaskMessage_MasksEntry();
+      const message = base ?? createBaseFieldMaskMessage_MasksEntry();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -250,7 +254,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

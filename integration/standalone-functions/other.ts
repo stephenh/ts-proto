@@ -23,7 +23,7 @@ export function otherEncode(message: Other, writer: BinaryWriter = new BinaryWri
   return writer;
 }
 
-export function otherDecode(input: BinaryReader | Uint8Array, length?: number): Other {
+export function otherDecode(input: BinaryReader | Uint8Array, length?: number, base?: Other): Other {
   const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
@@ -32,7 +32,7 @@ export function otherDecode(input: BinaryReader | Uint8Array, length?: number): 
   (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
   try {
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseOther();
+    const message = base ?? createBaseOther();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {

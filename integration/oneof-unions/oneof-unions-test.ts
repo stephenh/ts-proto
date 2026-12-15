@@ -1,3 +1,4 @@
+import { BinaryWriter } from "@bufbuild/protobuf/wire";
 import { PleaseChoose } from './oneof';
 import * as pbjs from "./pbjs";
 import pbjsValue = pbjs.google.protobuf.Value;
@@ -159,5 +160,28 @@ describe('oneof=unions', () => {
     let encoded = PleaseChoose.encode(obj).finish();
     let decoded = PleaseChoose.decode(encoded);
     expect(decoded).toEqual(obj);
+  });
+
+  it('merges consecutive oneof message occurrences but discards when switching members', () => {
+    const subMsgBytes = new BinaryWriter().uint32((1 << 3) | 2).string('hello').finish();
+
+    // Consecutive occurrences of the same oneof message member merge
+    const w1 = new BinaryWriter();
+    w1.uint32((4 << 3) | 2).bytes(subMsgBytes);
+    w1.uint32((4 << 3) | 2).bytes(new Uint8Array(0));
+    expect(PleaseChoose.decode(w1.finish()).choice).toEqual({
+      $case: 'aMessage',
+      aMessage: { name: 'hello' },
+    });
+
+    // Switching to another member discards the previous message
+    const w2 = new BinaryWriter();
+    w2.uint32((4 << 3) | 2).bytes(subMsgBytes);
+    w2.uint32((2 << 3) | 1).double(42);
+    w2.uint32((4 << 3) | 2).bytes(new Uint8Array(0));
+    expect(PleaseChoose.decode(w2.finish()).choice).toEqual({
+      $case: 'aMessage',
+      aMessage: { name: '' },
+    });
   });
 });

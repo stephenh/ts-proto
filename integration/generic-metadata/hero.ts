@@ -41,7 +41,7 @@ export const HeroById: MessageFns<HeroById> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): HeroById {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: HeroById): HeroById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -50,7 +50,7 @@ export const HeroById: MessageFns<HeroById> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseHeroById();
+      const message = base ?? createBaseHeroById();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -108,7 +108,7 @@ export const VillainById: MessageFns<VillainById> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): VillainById {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: VillainById): VillainById {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -117,7 +117,7 @@ export const VillainById: MessageFns<VillainById> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseVillainById();
+      const message = base ?? createBaseVillainById();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -178,7 +178,7 @@ export const Hero: MessageFns<Hero> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Hero {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Hero): Hero {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -187,7 +187,7 @@ export const Hero: MessageFns<Hero> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseHero();
+      const message = base ?? createBaseHero();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -263,7 +263,7 @@ export const Villain: MessageFns<Villain> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Villain {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Villain): Villain {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -272,7 +272,7 @@ export const Villain: MessageFns<Villain> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseVillain();
+      const message = base ?? createBaseVillain();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -439,7 +439,7 @@ function isSet(value: any): boolean {
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;

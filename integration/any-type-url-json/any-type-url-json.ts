@@ -41,7 +41,7 @@ export const Person: MessageFns<Person, "foo.bar.Person"> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Person {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Person): Person {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -50,7 +50,7 @@ export const Person: MessageFns<Person, "foo.bar.Person"> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBasePerson();
+      const message = base ?? createBasePerson();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -142,7 +142,7 @@ export const Holder: MessageFns<Holder, "foo.bar.Holder"> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): Holder {
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: Holder): Holder {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
@@ -151,7 +151,7 @@ export const Holder: MessageFns<Holder, "foo.bar.Holder"> = {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
-      const message = createBaseHolder();
+      const message = base ?? createBaseHolder();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -160,7 +160,7 @@ export const Holder: MessageFns<Holder, "foo.bar.Holder"> = {
               break;
             }
 
-            message.item = Any.decode(reader, reader.uint32());
+            message.item = Any.decode(reader, reader.uint32(), message.item);
             continue;
           }
           case 2: {
@@ -176,7 +176,7 @@ export const Holder: MessageFns<Holder, "foo.bar.Holder"> = {
               break;
             }
 
-            message.timeout = Duration.decode(reader, reader.uint32());
+            message.timeout = Duration.decode(reader, reader.uint32(), message.timeout);
             continue;
           }
         }
@@ -252,7 +252,7 @@ function isSet(value: any): boolean {
 export interface MessageFns<T, V extends string> {
   readonly $type: V;
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
+  decode(input: BinaryReader | Uint8Array, length?: number, base?: T): T;
   fromJSON(object: any): T;
   toJSON(message: T): unknown;
   create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
