@@ -156,4 +156,20 @@ describe('oneof=unions-value', () => {
     let decoded = PleaseChoose.decode(encoded);
     expect(decoded).toEqual(obj);
   });
+
+  it('keeps a null google.protobuf.Value in a oneof in fromPartial', () => {
+    // null is a valid google.protobuf.Value (NullValue), so it still selects the oneof case.
+    const obj = PleaseChoose.fromPartial({ choice: { $case: 'aValue', value: null } });
+    expect(obj.choice).toEqual({ $case: 'aValue', value: null });
+
+    const pbjsObj = pbjs.oneof.PleaseChoose.decode(PleaseChoose.encode(obj).finish());
+    expect(pbjsObj.choice).toEqual('aValue');
+    expect(pbjsObj.aValue).toEqual(pbjsValue.fromObject({ nullValue: 0 }));
+    expect(PleaseChoose.decode(PleaseChoose.encode(obj).finish()).choice).toEqual({ $case: 'aValue', value: null });
+  });
+
+  it('leaves the oneof unset in fromPartial when the Value is undefined', () => {
+    const obj = PleaseChoose.fromPartial({ choice: { $case: 'aValue', value: undefined } });
+    expect(obj.choice).toBeUndefined();
+  });
 });

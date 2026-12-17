@@ -3478,10 +3478,13 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       if (currentSwitchTarget === undefined) {
         chunks.push(code`switch (${oneofNameWithObject}?.$case) {`);
       }
+      // null is a valid google.protobuf.Value (NullValue), so it still selects the oneof case.
+      const isPresent = isAnyValueType(field)
+        ? code`${oneofNameWithObject}?.${valueName} !== undefined`
+        : code`${oneofNameWithObject}?.${valueName} !== undefined && ${oneofNameWithObject}?.${valueName} !== null`;
       chunks.push(code`
         case '${fieldName}': {
-          if (${oneofNameWithObject}?.${valueName} !== undefined
-              && ${oneofNameWithObject}?.${valueName} !== null) {
+          if (${isPresent}) {
             ${oneofNameWithMessage} = { $case: '${fieldName}', ${valueName}: ${v} };
           }
           break;
