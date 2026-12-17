@@ -2,6 +2,7 @@ import { code, Code, conditionalOutput, def, imp, joinCode } from "ts-poet";
 import { ConditionalOutput } from "ts-poet/build/ConditionalOutput";
 import {
   DescriptorProto,
+  EnumDescriptorProto,
   FieldDescriptorProto,
   FieldDescriptorProto_Label,
   FieldDescriptorProto_Type,
@@ -2181,11 +2182,15 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
       `);
     } else if (isScalar(field) || isEnum(field)) {
       const body = writeSnippet(`${messageProperty}`);
-      // proto2 required fields always go on the wire, even when they match the default value
-      const check =
-        !currentFile.isProto3Syntax && field.label === FieldDescriptorProto_Label.LABEL_REQUIRED
-          ? code`${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)}`
-          : notDefaultCheck(ctx, field, messageDesc.options, `${messageProperty}`);
+      // Proto2 required fields and enums without a zero member must preserve their values on the wire.
+      const encodeDefault =
+        !currentFile.isProto3Syntax &&
+        (field.label === FieldDescriptorProto_Label.LABEL_REQUIRED ||
+          (isEnum(field) &&
+            !(typeMap.get(field.typeName)![2] as EnumDescriptorProto).value.some((v) => v.number === 0)));
+      const check = encodeDefault
+        ? code`${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)}`
+        : notDefaultCheck(ctx, field, messageDesc.options, `${messageProperty}`);
 
       chunks.push(code`
         if (${check}) {
