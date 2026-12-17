@@ -1554,10 +1554,10 @@ export const FieldDescriptorProto: MessageFns<FieldDescriptorProto> = {
     if (message.number !== undefined && message.number !== 0) {
       writer.uint32(24).int32(message.number);
     }
-    if (message.label !== undefined && message.label !== 1) {
+    if (message.label !== undefined) {
       writer.uint32(32).int32(message.label);
     }
-    if (message.type !== undefined && message.type !== 1) {
+    if (message.type !== undefined) {
       writer.uint32(40).int32(message.type);
     }
     if (message.typeName !== undefined && message.typeName !== "") {
@@ -2189,7 +2189,7 @@ export const FileOptions: MessageFns<FileOptions> = {
     if (message.javaStringCheckUtf8 !== undefined && message.javaStringCheckUtf8 !== false) {
       writer.uint32(216).bool(message.javaStringCheckUtf8);
     }
-    if (message.optimizeFor !== undefined && message.optimizeFor !== 1) {
+    if (message.optimizeFor !== undefined) {
       writer.uint32(72).int32(message.optimizeFor);
     }
     if (message.goPackage !== undefined && message.goPackage !== "") {
