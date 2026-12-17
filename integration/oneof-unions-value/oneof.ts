@@ -314,7 +314,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         ? { $case: "thirdOption", value: globalThis.String(object.third_option) }
         : undefined,
       signature: isSet(object.signature) ? bytesFromBase64(object.signature) : new Uint8Array(0),
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
     };
   },
 

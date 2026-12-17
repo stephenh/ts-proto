@@ -160,4 +160,15 @@ describe('oneof=unions', () => {
     let decoded = PleaseChoose.decode(encoded);
     expect(decoded).toEqual(obj);
   });
+
+  it('keeps a null google.protobuf.Value in a oneof in fromJSON', () => {
+    const obj = PleaseChoose.fromJSON({ aValue: null });
+    expect(obj.choice).toEqual({ $case: 'aValue', aValue: null });
+
+    const pbjsObj = pbjs.oneof.PleaseChoose.decode(PleaseChoose.encode(obj).finish());
+    expect(pbjsObj.choice).toEqual('aValue');
+    expect(pbjsObj.aValue).toEqual(pbjsValue.fromObject({ nullValue: 0 }));
+    expect(PleaseChoose.fromJSON(PleaseChoose.toJSON(obj))).toEqual(obj);
+  });
 });
+

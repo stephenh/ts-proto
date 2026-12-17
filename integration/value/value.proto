@@ -9,4 +9,8 @@ message ValueMessage {
   repeated google.protobuf.Value repeatedAny = 3;
   repeated google.protobuf.StringValue repeatedStrings = 4;
   google.protobuf.Struct structValue = 5;
+  oneof kind {
+    google.protobuf.Value oneofValue = 6;
+    string oneofString = 7;
+  }
 }
