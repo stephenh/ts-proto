@@ -24,9 +24,24 @@ describe("anyType=@type (the default)", () => {
 
   it("puts a well-known type with its own JSON form under value", () => {
     const json = Any.toJSON(durationAny);
-    expect(json).toEqual({ "@type": durationUrl, value: Duration.toJSON(duration) });
+    expect(json).toEqual({ "@type": durationUrl, value: "3.000000500s" });
     expect(Duration.decode(Any.fromJSON(json).value)).toEqual(duration);
     expect(Duration.decode(Any.fromJSON({ "@type": durationUrl, value: "3.000000500s" }).value)).toEqual(duration);
+  });
+
+  it.each<[number, number, string]>([
+    [0, 0, "0s"],
+    [1, 500_000_000, "1.500s"],
+    [0, -1_000, "-0.000001s"],
+    [-1, -1, "-1.000000001s"],
+  ])("writes a structured duration as canonical JSON (%i seconds, %i nanos)", (seconds, nanos, expected) => {
+    const holder = Holder.fromPartial({ timeout: { seconds, nanos } });
+    expect(Holder.toJSON(holder)).toEqual({ timeout: expected });
+  });
+
+  it("uses the nanos sign for zero seconds in legacy object input", () => {
+    const holder = Holder.fromJSON({ timeout: { seconds: "-0", nanos: 500_000_000 } });
+    expect(Holder.toJSON(holder)).toEqual({ timeout: "0.500s" });
   });
 
   it("parses canonical duration strings in Duration.fromJSON with default useDuration", () => {

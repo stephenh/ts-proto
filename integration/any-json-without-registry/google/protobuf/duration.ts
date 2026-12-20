@@ -167,15 +167,17 @@ export const Duration: MessageFns<Duration> = {
     };
   },
 
-  toJSON(message: Duration): unknown {
-    const obj: any = {};
-    if (message.seconds !== 0) {
-      obj.seconds = Math.round(message.seconds);
+  toJSON(message: Duration): string {
+    const negative = message.seconds < 0 || message.nanos < 0;
+    const sign = negative ? "-" : "";
+    const absSeconds = message.seconds < 0 ? -message.seconds : message.seconds;
+    const absNanos = message.nanos < 0 ? -message.nanos : message.nanos;
+    if (absNanos === 0) {
+      return `${sign}${absSeconds}s`;
     }
-    if (message.nanos !== 0) {
-      obj.nanos = Math.round(message.nanos);
-    }
-    return obj;
+    const padded = absNanos.toString().padStart(9, "0");
+    const len = absNanos % 1_000_000 === 0 ? 3 : absNanos % 1_000 === 0 ? 6 : 9;
+    return `${sign}${absSeconds}.${padded.slice(0, len)}s`;
   },
 
   create<I extends Exact<DeepPartial<Duration>, I>>(base?: I): Duration {
