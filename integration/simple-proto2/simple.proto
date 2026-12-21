@@ -9,3 +9,28 @@ enum EnumWithoutZero {
 message Issue56 {
   required EnumWithoutZero test = 1;
 }
+
+message OptionalEnum {
+  optional EnumWithoutZero value = 1;
+}
+
+enum ZeroFirst {
+  UNKNOWN = 0;
+  ON = 1;
+}
+
+enum ZeroInMiddle {
+  ACTIVE = 1;
+  INACTIVE = 0;
+  SUSPENDED = 2;
+}
+
+message EnumDefaults {
+  optional EnumWithoutZero declared = 1 [default = B];
+  optional ZeroFirst zero_first = 2;
+  optional ZeroInMiddle zero_in_middle = 3;
+}
+
+message RequiredEnum {
+  required ZeroFirst value = 1;
+}

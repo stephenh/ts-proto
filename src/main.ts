@@ -2,7 +2,6 @@ import { code, Code, conditionalOutput, def, imp, joinCode } from "ts-poet";
 import { ConditionalOutput } from "ts-poet/build/ConditionalOutput";
 import {
   DescriptorProto,
-  EnumDescriptorProto,
   FieldDescriptorProto,
   FieldDescriptorProto_Label,
   FieldDescriptorProto_Type,
@@ -71,6 +70,7 @@ import {
   isBytes,
   isBytesValueType,
   isEnum,
+  isEnumWithNoZeroValue,
   isFieldMaskType,
   isFieldMaskTypeName,
   isFloatingPoint,
@@ -1979,7 +1979,7 @@ function generateEmptyEncode(ctx: Context, fullName: string): Code {
 
 /** Creates a function to encode a message by loop overing the tags. */
 function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorProto): Code {
-  const { options, utils, typeMap, currentFile } = ctx;
+  const { options, utils, currentFile } = ctx;
   const chunks: Code[] = [];
 
   const BinaryWriter = imp("BinaryWriter@@bufbuild/protobuf/wire");
@@ -2185,9 +2185,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
       // Proto2 required fields and enums without a zero member must preserve their values on the wire.
       const encodeDefault =
         !currentFile.isProto3Syntax &&
-        (field.label === FieldDescriptorProto_Label.LABEL_REQUIRED ||
-          (isEnum(field) &&
-            !(typeMap.get(field.typeName)![2] as EnumDescriptorProto).value.some((v) => v.number === 0)));
+        (field.label === FieldDescriptorProto_Label.LABEL_REQUIRED || isEnumWithNoZeroValue(ctx, field));
       const check = encodeDefault
         ? code`${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)}`
         : notDefaultCheck(ctx, field, messageDesc.options, `${messageProperty}`);

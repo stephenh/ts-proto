@@ -469,4 +469,16 @@ describe("simple", () => {
     expect(fieldNumbers).not.toContain(8);
     expect(Array.from(encoded)).toEqual(Array.from(PbSimple.encode(PbSimple.fromObject({})).finish()));
   });
+
+  it.each([
+    { state: StateEnum.UNKNOWN, expected: [] },
+    { state: StateEnum.ON, expected: [32, 2] },
+  ])("omits only the zero default for proto3 state $state", (example) => {
+    // Given a proto3 message with an explicit state
+    const message = Simple.create({ state: example.state });
+    // When we encode it
+    const bytes = Simple.encode(message).finish();
+    // Then field 4 appears only for a nonzero state
+    expect(Array.from(bytes)).toEqual(example.expected);
+  });
 });

@@ -220,7 +220,7 @@ export function getFieldOptionsJsType(
 }
 
 export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
-  const { typeMap, options, utils, currentFile } = ctx;
+  const { options, utils, currentFile } = ctx;
 
   if (options.noDefaultsForOptionals) {
     return options.useNullAsOptional ? null : undefined;
@@ -248,12 +248,8 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
     case FieldDescriptorProto_Type.TYPE_SFIXED32:
       return numericDefaultVal;
     case FieldDescriptorProto_Type.TYPE_ENUM:
-      // proto3 enforces enums starting at 0, however proto2 does not, so we have
-      // to probe and see if zero is an allowed value. If it's not, pick the first one.
-      // This is probably not great, but it's only used in fromJSON and fromPartial,
-      // and I believe the semantics of those in the proto2 world are generally undefined.
-      const typeInfo = typeMap.get(field.typeName)!;
-      const enumProto = typeInfo[2] as EnumDescriptorProto;
+      // Use the declared proto2 default when enabled. Otherwise, prefer zero and fall back to the first member.
+      const enumProto = getEnumDescriptor(ctx, field);
       const defaultEnum =
         enumProto.value.find((v) => (useDefaultValue ? v.name === field.defaultValue : v.number === 0)) ||
         enumProto.value[0];
@@ -321,7 +317,7 @@ export function notDefaultCheck(
   messageOptions: MessageOptions | undefined,
   place: string,
 ): Code {
-  const { typeMap, options, currentFile } = ctx;
+  const { options, currentFile } = ctx;
 
   const isOptional = isOptionalProperty(field, messageOptions, options, currentFile.isProto3Syntax);
 
@@ -347,12 +343,8 @@ export function notDefaultCheck(
     case FieldDescriptorProto_Type.TYPE_STRING:
       return code`${maybeNotUndefinedAnd} ${place} !== ${defaultValue(ctx, field)}`;
     case FieldDescriptorProto_Type.TYPE_ENUM:
-      // proto3 enforces enums starting at 0, however proto2 does not, so we have
-      // to probe and see if zero is an allowed value. If it's not, pick the first one.
-      // This is probably not great, but it's only used in fromJSON and fromPartial,
-      // and I believe the semantics of those in the proto2 world are generally undefined.
-      const typeInfo = typeMap.get(field.typeName)!;
-      const enumProto = typeInfo[2] as EnumDescriptorProto;
+      // For string enums, defaultValue returns code instead of a number, so the comparison uses the first member.
+      const enumProto = getEnumDescriptor(ctx, field);
       const defaultEnum = enumProto.value.find((v) => v.number === defaultValue(ctx, field)) || enumProto.value[0];
       if (options.stringEnums) {
         const enumType = messageToTypeName(ctx, field.typeName);
@@ -476,6 +468,11 @@ export function isMessage(field: FieldDescriptorProto): boolean {
 
 export function isEnum(field: FieldDescriptorProto): boolean {
   return field.type === FieldDescriptorProto_Type.TYPE_ENUM;
+}
+
+/** Proto2 allows zero anywhere in the enum, so checking the first member alone would miss it. */
+export function isEnumWithNoZeroValue(ctx: Context, field: FieldDescriptorProto): boolean {
+  return isEnum(field) && getEnumDescriptor(ctx, field).value.every((member) => member.number !== 0);
 }
 
 export function isWithinOneOf(field: FieldDescriptorProto): boolean {
@@ -732,6 +729,12 @@ export function messageToTypeName(
 /** Breaks `.some_proto_namespace.Some.Message` into `['some_proto_namespace', 'Some_Message', Descriptor]. */
 function toModuleAndType(typeMap: TypeMap, protoType: string): [string, string, DescriptorProto | EnumDescriptorProto] {
   return typeMap.get(protoType) || fail(`No type found for ${protoType}`);
+}
+
+/** Resolves an enum field through the type map, which also contains message descriptors. */
+function getEnumDescriptor(ctx: Context, field: FieldDescriptorProto): EnumDescriptorProto {
+  const [, , descriptor] = toModuleAndType(ctx.typeMap, field.typeName);
+  return "value" in descriptor ? descriptor : fail(`Expected an enum for ${field.typeName}`);
 }
 
 export function getEnumMethod(ctx: Context, enumProtoType: string, methodSuffix: string): Import {

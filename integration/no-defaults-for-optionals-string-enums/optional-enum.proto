@@ -1,0 +1,10 @@
+syntax = "proto2";
+
+enum EnumWithoutZero {
+  A = 1;
+  B = 2;
+}
+
+message OptionalEnum {
+  optional EnumWithoutZero value = 1;
+}
