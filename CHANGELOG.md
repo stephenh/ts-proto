@@ -1,3 +1,10 @@
+## [2.25.2](https://github.com/stephenh/ts-proto/compare/v2.25.1...v2.25.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* serialize default Duration JSON as a string instead of an object ([#1359](https://github.com/stephenh/ts-proto/issues/1359)) ([4619a28](https://github.com/stephenh/ts-proto/commit/4619a2816ccd39450af500f18472b249d2b53a7a)), closes [#1304](https://github.com/stephenh/ts-proto/issues/1304)
+
 ## [2.25.1](https://github.com/stephenh/ts-proto/compare/v2.25.0...v2.25.1) (2026-12-21)
 
 
