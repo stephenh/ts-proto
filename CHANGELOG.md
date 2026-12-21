@@ -1,3 +1,10 @@
+## [2.25.1](https://github.com/stephenh/ts-proto/compare/v2.25.0...v2.25.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* encode proto2 enums without a zero member ([#1358](https://github.com/stephenh/ts-proto/issues/1358)) ([93ca74f](https://github.com/stephenh/ts-proto/commit/93ca74fdc12cb53b268627ab447f496e7d7f7f03)), closes [#643](https://github.com/stephenh/ts-proto/issues/643) [#657](https://github.com/stephenh/ts-proto/issues/657)
+
 # [2.25.0](https://github.com/stephenh/ts-proto/compare/v2.24.3...v2.25.0) (2026-12-13)
 
 
