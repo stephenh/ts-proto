@@ -2934,7 +2934,13 @@ function generateCanonicalToJson(
     }
   `;
   }
-  if (fullProtobufTypeName === "google.protobuf.Duration" && useDuration === DurationOption.STRING) {
+  if (
+    fullProtobufTypeName === "google.protobuf.Duration" &&
+    (options.protoJsonFormat || useDuration === DurationOption.STRING)
+  ) {
+    const normalize =
+      useDuration === DurationOption.DURATION &&
+      (forceLong === LongOption.STRING || useOptionals === "all" || options.noDefaultsForOptionals);
     let isNegSeconds: Code;
     let absSeconds: Code;
     switch (forceLong) {
@@ -2957,12 +2963,24 @@ function generateCanonicalToJson(
         absSeconds = code`message.seconds < 0 ? -message.seconds : message.seconds`;
         break;
     }
+    // For optional fields or string seconds, default missing components and strip leading zeros
+    // without converting int64 to number. With zero seconds only the nanos determine the sign.
+    const components = normalize
+      ? code`
+        const seconds = message.seconds?.toString() ?? "0";
+        const absSeconds = seconds.replace(/^[+-]?0*/, "") || "0";
+        const nanos = message.nanos ?? 0;
+        const negative = (seconds.startsWith("-") && absSeconds !== "0") || nanos < 0;
+        const sign = negative ? "-" : "";
+        const absNanos = nanos < 0 ? -nanos : nanos;`
+      : code`
+        const negative = ${isNegSeconds} || message.nanos < 0;
+        const sign = negative ? "-" : "";
+        const absSeconds = ${absSeconds};
+        const absNanos = message.nanos < 0 ? -message.nanos : message.nanos;`;
     return code`
     ${messageMethodHead(options, fullName, "toJSON")}(message: ${fullName}): string {
-      const negative = ${isNegSeconds} || message.nanos < 0;
-      const sign = negative ? "-" : "";
-      const absSeconds = ${absSeconds};
-      const absNanos = message.nanos < 0 ? -message.nanos : message.nanos;
+      ${components}
       if (absNanos === 0) return \`\${sign}\${absSeconds}s\`;
       const padded = absNanos.toString().padStart(9, "0");
       const len = absNanos % 1_000_000 === 0 ? 3 : absNanos % 1_000 === 0 ? 6 : 9;
