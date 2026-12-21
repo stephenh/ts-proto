@@ -645,7 +645,40 @@ function makeLongUtils(options: Options, bytes: ReturnType<typeof makeByteUtils>
     `,
   );
 
-  return { numberToLong, longToNumber, Long };
+  const int64FromJson = conditionalOutput(
+    "int64FromJson",
+    code`
+      function int64FromJson<T>(value: T): T | string {
+        if (typeof value !== "string") {
+          return value;
+        }
+        // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+        const match = /^(-?)(\\d+)(?:\\.(\\d+))?(?:[eE]([+-]?\\d+))?$/.exec(value);
+        if (!match || (match[3] === undefined && match[4] === undefined)) {
+          return value;
+        }
+        const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+        const digits = whole + fraction;
+        const pointAt = whole.length + ${bytes.globalThis}.Number(exponent);
+        const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+        const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+        if (/[1-9]/.test(fractionDigits)) {
+          return value;
+        }
+        const significant = integerDigits.replace(/^0+/, "");
+        if (significant === "") {
+          return "0";
+        }
+        const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+        if (significant.length + trailingZeros > 20) {
+          return value;
+        }
+        return sign + significant + "0".repeat(trailingZeros);
+      }
+    `,
+  );
+
+  return { numberToLong, longToNumber, int64FromJson, Long };
 }
 
 function makeByteUtils(options: Options) {
@@ -2478,9 +2511,11 @@ function valueTypeFromJson(ctx: Context, field: FieldDescriptorProto, from: stri
   const valueType = valueTypeName(ctx, field.typeName)!;
   if (isLongValueType(field) && options.forceLong === LongOption.LONG) {
     const unsigned = isUnsignedLong(field) ? ", true" : "";
-    return code`${capitalize(valueType.toCodeString([]))}.fromValue(${from}${unsigned})`;
+    return code`${capitalize(valueType.toCodeString([]))}.fromValue(${ctx.utils.int64FromJson}(${from})${unsigned})`;
   } else if (isLongValueType(field) && options.forceLong === LongOption.BIGINT) {
-    return code`BigInt(${from})`;
+    return code`BigInt(${ctx.utils.int64FromJson}(${from}))`;
+  } else if (isLongValueType(field) && options.forceLong === LongOption.STRING) {
+    return code`${ctx.utils.globalThis}.String(${ctx.utils.int64FromJson}(${from}))`;
   } else if (isBytesValueType(field)) {
     // BytesValue is a base64 string in JSON, like a plain `bytes` field.
     if (options.env === EnvOption.NODE) {
@@ -2624,12 +2659,17 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
           const cstr = capitalize(
             basicTypeName(ctx, { ...field, type: fieldType }, { keepValueType: true }).toCodeString([]),
           );
-          return code`${utils.globalThis}.${cstr}(${from})`;
+          if (cstr === "Number") {
+            return code`${utils.globalThis}.${cstr}(${from})`;
+          }
+          return code`${utils.globalThis}.${cstr}(${utils.int64FromJson}(${from}))`;
         } else if (isLong(field) && options.forceLong === LongOption.LONG) {
           const cstr = capitalize(basicTypeName(ctx, field, { keepValueType: true }).toCodeString([]));
-          return code`${cstr}.fromValue(${from}${isUnsignedLong(field) ? ", true" : ""})`;
+          return code`${cstr}.fromValue(${utils.int64FromJson}(${from})${isUnsignedLong(field) ? ", true" : ""})`;
         } else if (isLong(field) && options.forceLong === LongOption.BIGINT) {
-          return code`BigInt(${from})`;
+          return code`BigInt(${utils.int64FromJson}(${from}))`;
+        } else if (isLong(field) && options.forceLong === LongOption.STRING) {
+          return code`${utils.globalThis}.String(${utils.int64FromJson}(${from}))`;
         } else {
           const cstr = capitalize(basicTypeName(ctx, field, { keepValueType: true }).toCodeString([]));
           return code`${utils.globalThis}.${cstr}(${from})`;
@@ -2670,9 +2710,11 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
                 return code`${utils.bytesFromBase64}(${from} as string)`;
               }
             } else if (isLong(valueField) && options.forceLong === LongOption.LONG) {
-              return code`Long.fromValue(${from} as Long | string${isUnsignedLong(valueField) ? ", true" : ""})`;
+              return code`Long.fromValue(${utils.int64FromJson}(${from}) as Long | string${isUnsignedLong(valueField) ? ", true" : ""})`;
             } else if (isLong(valueField) && options.forceLong === LongOption.BIGINT) {
-              return code`BigInt(${from} as string | number | bigint | boolean)`;
+              return code`BigInt(${utils.int64FromJson}(${from}) as string | number | bigint | boolean)`;
+            } else if (isLong(valueField) && options.forceLong === LongOption.STRING) {
+              return code`${utils.globalThis}.String(${utils.int64FromJson}(${from}))`;
             } else if (isEnum(valueField)) {
               const fromJson = getEnumMethod(ctx, valueField.typeName, "FromJSON");
               return code`${fromJson}(${from})`;

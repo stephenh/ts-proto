@@ -21,4 +21,10 @@ describe('maps-test', () => {
 
     expect(result).toEqual(test);
   });
+
+  it('reads map values in exponent notation', () => {
+    const test = MapBigInt.fromJSON({ map: { 1: "1e3" } });
+
+    expect(test).toEqual({ map: new Map([["1", "1000"]]) });
+  });
 })

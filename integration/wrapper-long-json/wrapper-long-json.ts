@@ -117,13 +117,13 @@ export const Wrappers: MessageFns<Wrappers> = {
 
   fromJSON(object: any): Wrappers {
     return {
-      int64: isSet(object.int64) ? Long.fromValue(object.int64) : undefined,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : undefined,
+      int64: isSet(object.int64) ? Long.fromValue(int64FromJson(object.int64)) : undefined,
+      uint64: isSet(object.uint64) ? Long.fromValue(int64FromJson(object.uint64), true) : undefined,
       int64Map: isObject(object.int64Map)
         ? (globalThis.Object.entries(object.int64Map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value),
+              value: Long.fromValue(int64FromJson(value)),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -136,7 +136,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.int64_map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value),
+              value: Long.fromValue(int64FromJson(value)),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -150,7 +150,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.uint64Map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value, true),
+              value: Long.fromValue(int64FromJson(value), true),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -163,7 +163,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.uint64_map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value, true),
+              value: Long.fromValue(int64FromJson(value), true),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -295,7 +295,7 @@ export const Wrappers_Int64MapEntry: MessageFns<Wrappers_Int64MapEntry> = {
   fromJSON(object: any): Wrappers_Int64MapEntry {
     return {
       key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object.value) ? Long.fromValue(object.value) : undefined,
+      value: isSet(object.value) ? Long.fromValue(int64FromJson(object.value)) : undefined,
     };
   },
 
@@ -380,7 +380,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
   fromJSON(object: any): Wrappers_Uint64MapEntry {
     return {
       key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object.value) ? Long.fromValue(object.value, true) : undefined,
+      value: isSet(object.value) ? Long.fromValue(int64FromJson(object.value), true) : undefined,
     };
   },
 
@@ -422,6 +422,34 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
+}
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;

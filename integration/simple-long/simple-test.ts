@@ -1,5 +1,5 @@
 import Long = require("long");
-import { SimpleWithMap } from "./simple";
+import { SimpleWithMap, SimpleWithWrappers } from "./simple";
 
 describe("simple", () => {
   it("can use create with an empty value", () => {
@@ -119,5 +119,13 @@ describe("simple", () => {
         "nameLookup": {},
       }
     `);
+  });
+
+  it("reads 64-bit map values and wrappers in exponent notation in fromJSON", () => {
+    const s1 = SimpleWithMap.fromJSON({ longLookup: { "1": "2e1" } });
+    expect(Array.from(s1.longLookup.entries())).toEqual([[Long.fromInt(1), Long.fromInt(20)]]);
+
+    const s2 = SimpleWithWrappers.fromJSON({ bananas: "1e3" });
+    expect(s2.bananas).toEqual(Long.fromNumber(1000));
   });
 });

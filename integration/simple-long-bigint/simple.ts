@@ -301,22 +301,24 @@ export const Numbers: MessageFns<Numbers> = {
       double: isSet(object.double) ? globalThis.Number(object.double) : 0,
       float: isSet(object.float) ? globalThis.Number(object.float) : 0,
       int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
-      int64: isSet(object.int64) ? BigInt(object.int64) : 0n,
+      int64: isSet(object.int64) ? BigInt(int64FromJson(object.int64)) : 0n,
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? BigInt(object.uint64) : 0n,
+      uint64: isSet(object.uint64) ? BigInt(int64FromJson(object.uint64)) : 0n,
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
-      sint64: isSet(object.sint64) ? BigInt(object.sint64) : 0n,
+      sint64: isSet(object.sint64) ? BigInt(int64FromJson(object.sint64)) : 0n,
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? BigInt(object.fixed64) : 0n,
+      fixed64: isSet(object.fixed64) ? BigInt(int64FromJson(object.fixed64)) : 0n,
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
-      sfixed64: isSet(object.sfixed64) ? BigInt(object.sfixed64) : 0n,
-      guint64: isSet(object.guint64) ? BigInt(object.guint64) : undefined,
+      sfixed64: isSet(object.sfixed64) ? BigInt(int64FromJson(object.sfixed64)) : 0n,
+      guint64: isSet(object.guint64) ? BigInt(int64FromJson(object.guint64)) : undefined,
       timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined,
-      uint64s: globalThis.Array.isArray(object?.uint64s) ? object.uint64s.map((e: any) => BigInt(e)) : [],
+      uint64s: globalThis.Array.isArray(object?.uint64s)
+        ? object.uint64s.map((e: any) => BigInt(int64FromJson(e)))
+        : [],
       longLookup: isObject(object.longLookup)
         ? (globalThis.Object.entries(object.longLookup) as [string, any][]).reduce(
           (acc: Map<bigint, bigint>, [key, value]: [string, any]) => {
-            acc.set(BigInt(key), BigInt(value as string | number | bigint | boolean));
+            acc.set(BigInt(key), BigInt(int64FromJson(value) as string | number | bigint | boolean));
             return acc;
           },
           new Map(),
@@ -477,7 +479,10 @@ export const Numbers_LongLookupEntry: MessageFns<Numbers_LongLookupEntry> = {
   },
 
   fromJSON(object: any): Numbers_LongLookupEntry {
-    return { key: isSet(object.key) ? BigInt(object.key) : 0n, value: isSet(object.value) ? BigInt(object.value) : 0n };
+    return {
+      key: isSet(object.key) ? BigInt(int64FromJson(object.key)) : 0n,
+      value: isSet(object.value) ? BigInt(int64FromJson(object.value)) : 0n,
+    };
   },
 
   toJSON(message: Numbers_LongLookupEntry): unknown {
@@ -541,6 +546,34 @@ function fromJsonTimestamp(o: any): Date {
   } else {
     return fromTimestamp(Timestamp.fromJSON(o));
   }
+}
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
 }
 
 function isObject(value: any): boolean {
