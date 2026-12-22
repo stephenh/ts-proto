@@ -64,7 +64,7 @@ export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
 
             const entry2 = FieldMaskMessage_MasksEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.masks[entry2.key] = entry2.value;
+              setMapEntry(message.masks, entry2.key, entry2.value);
             }
             continue;
           }
@@ -114,7 +114,7 @@ export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
       if (entries.length > 0) {
         obj.masks = {};
         entries.forEach(([k, v]) => {
-          obj.masks[k] = v !== undefined && v !== null ? FieldMask.toJSON(FieldMask.wrap(v)) : undefined;
+          setMapEntry(obj.masks, k, v !== undefined && v !== null ? FieldMask.toJSON(FieldMask.wrap(v)) : undefined);
         });
       }
     }
@@ -130,7 +130,7 @@ export const FieldMaskMessage: MessageFns<FieldMaskMessage> = {
     message.masks = (globalThis.Object.entries(object.masks ?? {}) as [string, string[] | undefined][]).reduce(
       (acc: { [key: string]: string[] | undefined }, [key, value]: [string, string[] | undefined]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          setMapEntry(acc, key, value);
         }
         return acc;
       },
@@ -246,6 +246,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

@@ -95,7 +95,7 @@ export const Struct: StructWrapperFns = {
 
     if (object !== undefined) {
       for (const key of gt.Object.keys(object)) {
-        struct.fields[key] = Value.wrap(object[key]);
+        setMapEntry(struct.fields, key, Value.wrap(object[key]));
       }
     }
     return struct;
@@ -105,7 +105,7 @@ export const Struct: StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of gt.Object.keys(message.fields)) {
-        object[key] = Value.unwrap(message.fields[key]);
+        setMapEntry(object, key, Value.unwrap(message.fields[key]));
       }
     }
     return object;
@@ -191,6 +191,14 @@ const gt: any = (() => {
   }
   throw "Unable to locate global object";
 })();
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    gt.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
+}
 
 export interface StructWrapperFns {
   wrap(object: { [key: string]: any } | undefined): Struct;

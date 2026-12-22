@@ -1,4 +1,5 @@
 import { BinaryReader } from "@bufbuild/protobuf/wire";
+import { Struct } from "./google/protobuf/struct";
 import { StructMessage } from "./struct";
 
 import { StructMessage as PbStructMessage } from "./pbjs";
@@ -59,5 +60,21 @@ describe("struct", () => {
     const decodedValue = StructMessage.decode(new BinaryReader(encodedValue));
 
     expect(StructMessage.toJSON(decodedValue)).toEqual(data);
+  });
+
+  it("keeps __proto__ keys", () => {
+    const value = JSON.parse('{ "__proto__": { "admin": true }, "name": "john" }');
+
+    const message = StructMessage.decode(StructMessage.encode({ value }).finish());
+    expect(Object.keys(message.value!)).toEqual(["__proto__", "name"]);
+    expect(JSON.stringify(StructMessage.toJSON(message))).toEqual(JSON.stringify({ value }));
+  });
+
+  it("does not use a decoded __proto__ entry as prototype", () => {
+    const fields = JSON.parse('{ "__proto__": { "admin": true } }');
+
+    const struct = Struct.decode(Struct.encode({ fields }).finish());
+    expect(struct.fields.admin).toBeUndefined();
+    expect(Object.getPrototypeOf(struct.fields)).toBe(Object.prototype);
   });
 });

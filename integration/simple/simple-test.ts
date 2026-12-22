@@ -375,6 +375,17 @@ describe("simple", () => {
     expect(s2.child).toEqual({ name: "b", type: Child_Type.UNKNOWN });
   });
 
+  it("keeps __proto__ map keys", () => {
+    const nameLookup = JSON.parse('{ "__proto__": "a", "b": "c" }');
+    const entries = Object.entries(nameLookup);
+
+    const partial = SimpleWithMap.fromPartial({ nameLookup });
+    expect(Object.entries(partial.nameLookup)).toEqual(entries);
+    const decoded = SimpleWithMap.decode(SimpleWithMap.encode(partial).finish());
+    expect(Object.entries(decoded.nameLookup)).toEqual(entries);
+    expect(JSON.stringify(SimpleWithMap.toJSON(decoded))).toEqual(JSON.stringify({ nameLookup }));
+  });
+
   it("can fromPartial on maps with falsey values", () => {
     const s1 = SimpleWithMap.fromPartial({
       intLookup: { 1: 2, 2: 0 },

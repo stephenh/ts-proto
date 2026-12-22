@@ -42,4 +42,16 @@ describe("use-map-type", () => {
       mapOfTimestamps: new Map(),
     });
   });
+
+  it("keeps __proto__ keys when converting to plain objects", () => {
+    const m = Maps.fromPartial({
+      strToEntity: new Map([["__proto__", { id: 42 }]]),
+      struct: JSON.parse('{ "__proto__": { "foo": 1 } }'),
+    });
+
+    const decoded = Maps.decode(Maps.encode(m).finish());
+    expect(JSON.stringify(Maps.toJSON(decoded))).toEqual(
+      '{"strToEntity":{"__proto__":{"id":42}},"struct":{"__proto__":{"foo":1}}}',
+    );
+  });
 });

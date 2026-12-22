@@ -892,7 +892,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.nameLookup[entry2.key] = entry2.value;
+              setMapEntry(message.nameLookup, entry2.key, entry2.value);
             }
             continue;
           }
@@ -914,7 +914,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry4 = SimpleWithMap_MapOfTimestampsEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.mapOfTimestamps[entry4.key] = entry4.value;
+              setMapEntry(message.mapOfTimestamps, entry4.key, entry4.value);
             }
             continue;
           }
@@ -925,7 +925,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry5 = SimpleWithMap_MapOfBytesEntry.decode(reader, reader.uint32());
             if (entry5.value !== undefined) {
-              message.mapOfBytes[entry5.key] = entry5.value;
+              setMapEntry(message.mapOfBytes, entry5.key, entry5.value);
             }
             continue;
           }
@@ -3302,6 +3302,14 @@ function longToNumber(int64: { toString(): string }): number {
     throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
   }
   return num;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

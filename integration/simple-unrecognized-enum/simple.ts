@@ -1174,7 +1174,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.nameLookup[entry2.key] = entry2.value;
+              setMapEntry(message.nameLookup, entry2.key, entry2.value);
             }
             continue;
           }
@@ -1264,7 +1264,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       if (entries.length > 0) {
         obj.nameLookup = {};
         entries.forEach(([k, v]) => {
-          obj.nameLookup[k] = v;
+          setMapEntry(obj.nameLookup, k, v);
         });
       }
     }
@@ -1297,7 +1297,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     message.nameLookup = (globalThis.Object.entries(object.nameLookup ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.String(value);
+          setMapEntry(acc, key, globalThis.String(value));
         }
         return acc;
       },
@@ -2254,6 +2254,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

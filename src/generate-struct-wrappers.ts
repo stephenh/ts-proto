@@ -47,10 +47,10 @@ export function generateWrapDeep(
   // otherwise it would be accepted by ts-proto's `encode` methods, which would silently encode nothing.
   const returnType = (name: string) => (suffix ? "unknown" : wrapTypeName(ctx.options, name));
   if (isStructTypeName(fullProtoTypeName)) {
-    let setStatement = `struct.fields[key] = ${wrapTypeName(ctx.options, "Value")}.wrap${suffix}(object[key]);`;
+    let setStatement = code`${ctx.utils.setMapEntry}(struct.fields, key, ${wrapTypeName(ctx.options, "Value")}.wrap${suffix}(object[key]));`;
     let defaultFields = "struct.fields ??= {};";
     if (ctx.options.useMapType) {
-      setStatement = `struct.fields.set(key, ${wrapTypeName(ctx.options, "Value")}.wrap${suffix}(object[key]));`;
+      setStatement = code`struct.fields.set(key, ${wrapTypeName(ctx.options, "Value")}.wrap${suffix}(object[key]));`;
       defaultFields = "struct.fields ??= new Map<string, any | undefined>();";
     }
     if (ctx.options.useOptionals !== "all") defaultFields = "";
@@ -129,7 +129,7 @@ export function generateUnwrapDeep(
         const object: { [key: string]: any } = {};
         if (message.fields) {
           for (const key of message.fields.keys()) {
-            object[key] = Value.unwrap${suffix}(message.fields.get(key));
+            ${ctx.utils.setMapEntry}(object, key, Value.unwrap${suffix}(message.fields.get(key)));
           }
         }
         return object;
@@ -139,7 +139,7 @@ export function generateUnwrapDeep(
         const object: { [key: string]: any } = {};
         if (message.fields) {
           for (const key of ${ctx.utils.globalThis}.Object.keys(message.fields)) {
-            object[key] = Value.unwrap${suffix}(message.fields[key]);
+            ${ctx.utils.setMapEntry}(object, key, Value.unwrap${suffix}(message.fields[key]));
           }
         }
         return object;
@@ -200,10 +200,10 @@ export function generateUnwrapDeep(
 export function generateWrapShallow(ctx: Context, fullProtoTypeName: string, fieldNames: StructFieldNames): Code[] {
   const chunks: Code[] = [];
   if (isStructTypeName(fullProtoTypeName)) {
-    let setStatement = "struct.fields[key] = object[key];";
+    let setStatement = code`${ctx.utils.setMapEntry}(struct.fields, key, object[key]);`;
     let defaultFields = "struct.fields ??= {};";
     if (ctx.options.useMapType) {
-      setStatement = "struct.fields.set(key, object[key]);";
+      setStatement = code`struct.fields.set(key, object[key]);`;
       defaultFields = "struct.fields ??= new Map<string, any | undefined>();";
     }
     if (ctx.options.useOptionals !== "all") defaultFields = "";
@@ -317,7 +317,7 @@ export function generateUnwrapShallow(ctx: Context, fullProtoTypeName: string, f
         const object: { [key: string]: any } = {};
         if (message.fields) {
           for (const key of message.fields.keys()) {
-            object[key] = message.fields.get(key);
+            ${ctx.utils.setMapEntry}(object, key, message.fields.get(key));
           }
         }
         return object;
@@ -327,7 +327,7 @@ export function generateUnwrapShallow(ctx: Context, fullProtoTypeName: string, f
         const object: { [key: string]: any } = {};
         if (message.fields) {
           for (const key of ${ctx.utils.globalThis}.Object.keys(message.fields)) {
-            object[key] = message.fields[key];
+            ${ctx.utils.setMapEntry}(object, key, message.fields[key]);
           }
         }
         return object;

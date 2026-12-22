@@ -143,7 +143,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
               if (message.fields === undefined) {
                 message.fields = {};
               }
-              message.fields![entry1.key] = entry1.value;
+              setMapEntry(message.fields!, entry1.key, entry1.value);
             }
             continue;
           }
@@ -185,7 +185,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
       if (entries.length > 0) {
         obj.fields = {};
         entries.forEach(([k, v]) => {
-          obj.fields[k] = v;
+          setMapEntry(obj.fields, k, v);
         });
       }
     }
@@ -202,7 +202,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
       : (globalThis.Object.entries(object.fields ?? {}) as [string, any | undefined][]).reduce(
         (acc: { [key: string]: any | undefined }, [key, value]: [string, any | undefined]) => {
           if (value !== undefined) {
-            acc[key] = value;
+            setMapEntry(acc, key, value);
           }
           return acc;
         },
@@ -216,7 +216,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     struct.fields ??= {};
     if (object !== undefined) {
       for (const key of globalThis.Object.keys(object)) {
-        struct.fields[key] = object[key];
+        setMapEntry(struct.fields, key, object[key]);
       }
     }
     return struct;
@@ -226,7 +226,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of globalThis.Object.keys(message.fields)) {
-        object[key] = message.fields[key];
+        setMapEntry(object, key, message.fields[key]);
       }
     }
     return object;
@@ -642,6 +642,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

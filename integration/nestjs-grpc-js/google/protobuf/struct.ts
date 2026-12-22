@@ -120,7 +120,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
 
             const entry1 = Struct_FieldsEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
-              message.fields[entry1.key] = entry1.value;
+              setMapEntry(message.fields, entry1.key, entry1.value);
             }
             continue;
           }
@@ -141,7 +141,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
 
     if (object !== undefined) {
       for (const key of globalThis.Object.keys(object)) {
-        struct.fields[key] = object[key];
+        setMapEntry(struct.fields, key, object[key]);
       }
     }
     return struct;
@@ -151,7 +151,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of globalThis.Object.keys(message.fields)) {
-        object[key] = message.fields[key];
+        setMapEntry(object, key, message.fields[key]);
       }
     }
     return object;
@@ -162,7 +162,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
 
     if (object !== undefined) {
       for (const key of globalThis.Object.keys(object)) {
-        struct.fields[key] = Value.wrapDeep(object[key]);
+        setMapEntry(struct.fields, key, Value.wrapDeep(object[key]));
       }
     }
     return struct;
@@ -172,7 +172,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of globalThis.Object.keys(message.fields)) {
-        object[key] = Value.unwrapDeep(message.fields[key]);
+        setMapEntry(object, key, Value.unwrapDeep(message.fields[key]));
       }
     }
     return object;
@@ -486,6 +486,14 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
 };
 
 wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrapDeep, toObject: Struct.unwrapDeep } as any;
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
+}
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;

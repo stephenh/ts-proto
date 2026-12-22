@@ -637,7 +637,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
 
             const entry50 = OptionalsTest_TranslationsEntry.decode(reader, reader.uint32());
             if (entry50.value !== undefined) {
-              message.translations[entry50.key] = entry50.value;
+              setMapEntry(message.translations, entry50.key, entry50.value);
             }
             continue;
           }
@@ -983,7 +983,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
       if (entries.length > 0) {
         obj.translations = {};
         entries.forEach(([k, v]) => {
-          obj.translations[k] = v;
+          setMapEntry(obj.translations, k, v);
         });
       }
     }
@@ -1040,7 +1040,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     message.translations = (globalThis.Object.entries(object.translations ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.String(value);
+          setMapEntry(acc, key, globalThis.String(value));
         }
         return acc;
       },
@@ -1250,6 +1250,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

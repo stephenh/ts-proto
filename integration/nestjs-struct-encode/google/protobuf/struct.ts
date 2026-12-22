@@ -150,7 +150,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of message.fields.keys()) {
-        object[key] = message.fields.get(key);
+        setMapEntry(object, key, message.fields.get(key));
       }
     }
     return object;
@@ -171,7 +171,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of message.fields.keys()) {
-        object[key] = Value.unwrapDeep(message.fields.get(key));
+        setMapEntry(object, key, Value.unwrapDeep(message.fields.get(key)));
       }
     }
     return object;
@@ -494,6 +494,14 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
 };
 
 wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrapDeep, toObject: Struct.unwrapDeep } as any;
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
+}
 
 export interface MessageFns<T> {
   encode(message: T, writer?: BinaryWriter): BinaryWriter;
