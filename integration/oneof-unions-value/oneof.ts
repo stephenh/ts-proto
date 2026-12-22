@@ -314,9 +314,9 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         ? { $case: "bunchaBytes", value: bytesFromBase64(object.buncha_bytes) }
         : isSet(object.anEnum)
         ? { $case: "anEnum", value: pleaseChoose_StateEnumFromJSON(object.anEnum) }
-        : isSet(object.aValue)
+        : object.aValue !== undefined
         ? { $case: "aValue", value: object.aValue }
-        : isSet(object.a_value)
+        : object.a_value !== undefined
         ? { $case: "aValue", value: object.a_value }
         : undefined,
       age: isSet(object.age) ? globalThis.Number(object.age) : 0,

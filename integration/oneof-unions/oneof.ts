@@ -417,7 +417,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         break;
       }
       case "aValue": {
-        if (object.choice?.aValue !== undefined && object.choice?.aValue !== null) {
+        if (object.choice?.aValue !== undefined) {
           message.choice = { $case: "aValue", aValue: object.choice.aValue };
         }
         break;
