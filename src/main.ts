@@ -2722,9 +2722,10 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
       }
     };
 
-    // `null` is the JSON value of google.protobuf.NullValue, so it marks the field as set rather than absent
+    // `null` is the JSON value of google.protobuf.NullValue, and of a google.protobuf.Value holding it,
+    // so it marks the field as set rather than absent
     const isPresent = (from: string): Code =>
-      isNullValueType(field) ? code`${from} !== undefined` : code`${ctx.utils.isSet}(${from})`;
+      isNullValueType(field) || isAnyValueType(field) ? code`${from} !== undefined` : code`${ctx.utils.isSet}(${from})`;
 
     const noDefaultValue =
       !options.initializeFieldsAsUndefined &&
@@ -2861,11 +2862,9 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
       if (options.protoJsonFormat && field.name !== field.jsonName) {
         const protoJsonProperty = getPropertyAccessor("object", field.name);
         const protoJsonPropertyOptional = getPropertyAccessor("object", field.name, true);
-        protoJsonComparison = code` : ${ctx.utils.isSet}(${protoJsonPropertyOptional}) ? ${readSnippet(
-          `${protoJsonProperty}`,
-        )}`;
+        protoJsonComparison = code` : ${isPresent(protoJsonPropertyOptional)} ? ${readSnippet(`${protoJsonProperty}`)}`;
       }
-      chunks.push(code`${fieldKey}: ${ctx.utils.isSet}(${jsonPropertyOptional})
+      chunks.push(code`${fieldKey}: ${isPresent(jsonPropertyOptional)}
         ? ${readSnippet(`${jsonProperty}`)}
         ${protoJsonComparison}
         : ${nullOrUndefined(options)},

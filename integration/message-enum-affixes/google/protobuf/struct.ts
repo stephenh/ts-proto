@@ -287,7 +287,7 @@ export const MsgStruct_FieldsEntryData: MessageFns<MsgStruct_FieldsEntryData> = 
   fromJSON(object: any): MsgStruct_FieldsEntryData {
     return {
       key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
     };
   },
 

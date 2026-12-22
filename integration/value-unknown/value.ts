@@ -109,7 +109,7 @@ export const ValueMessage: MessageFns<ValueMessage> = {
 
   fromJSON(object: any): ValueMessage {
     return {
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
       anyList: globalThis.Array.isArray(object.anyList) ? [...object.anyList] : undefined,
       repeatedAny: globalThis.Array.isArray(object?.repeatedAny) ? [...object.repeatedAny] : [],
       repeatedStrings: globalThis.Array.isArray(object?.repeatedStrings)
@@ -171,10 +171,6 @@ export type Exact<P, I> = unknown extends P ? P
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
-}
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
 }
 
 export interface MessageFns<T> {

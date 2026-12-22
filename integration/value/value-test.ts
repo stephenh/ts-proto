@@ -81,4 +81,32 @@ describe("values", () => {
     expect(s1.value).toBeUndefined();
     expect(PbValueMessage.decode(ValueMessage.encode(s1).finish()).value).toBeNull();
   });
+
+  it("keeps a null value in fromJSON", () => {
+    // In the proto3 JSON mapping, null for a google.protobuf.Value field is NullValue, not an unset field.
+    const s1 = ValueMessage.fromJSON({ value: null });
+    expect(s1.value).toBeNull();
+    expect(PbValueMessage.decode(ValueMessage.encode(s1).finish()).value).toEqual({ nullValue: 0 });
+  });
+
+  it("keeps a null value in a oneof in fromJSON", () => {
+    const s1 = ValueMessage.fromJSON({ oneofValue: null });
+    expect(s1.oneofValue).toBeNull();
+    const s2 = PbValueMessage.decode(ValueMessage.encode(s1).finish());
+    expect(s2.kind).toEqual("oneofValue");
+    expect(s2.oneofValue).toEqual({ nullValue: 0 });
+  });
+
+  it("round trips a null value through toJSON and fromJSON", () => {
+    const s1 = ValueMessage.fromPartial({ value: null, oneofValue: null });
+    const s2 = ValueMessage.fromJSON(JSON.parse(JSON.stringify(ValueMessage.toJSON(s1))));
+    expect(s2).toEqual(s1);
+  });
+
+  it("leaves an absent value undefined in fromJSON", () => {
+    const s1 = ValueMessage.fromJSON({});
+    expect(s1.value).toBeUndefined();
+    expect(s1.oneofValue).toBeUndefined();
+    expect(ValueMessage.encode(s1).finish()).toEqual(new Uint8Array(0));
+  });
 });
