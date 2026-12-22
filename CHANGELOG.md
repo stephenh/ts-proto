@@ -1,3 +1,10 @@
+## [2.25.4](https://github.com/stephenh/ts-proto/compare/v2.25.3...v2.25.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep null google.protobuf.Value oneof members in fromPartial ([#1365](https://github.com/stephenh/ts-proto/issues/1365)) ([3ad8da2](https://github.com/stephenh/ts-proto/commit/3ad8da2f89d7b8958f19b65ef9d24b05856f0397)), closes [#1364](https://github.com/stephenh/ts-proto/issues/1364) [#1282](https://github.com/stephenh/ts-proto/issues/1282)
+
 ## [2.25.3](https://github.com/stephenh/ts-proto/compare/v2.25.2...v2.25.3) (2026-12-22)
 
 
