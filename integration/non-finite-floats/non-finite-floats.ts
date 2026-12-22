@@ -127,7 +127,7 @@ export const Floats: MessageFns<Floats> = {
 
             const entry4 = Floats_DmEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.dm[entry4.key] = entry4.value;
+              setMapEntry(message.dm, entry4.key, entry4.value);
             }
             continue;
           }
@@ -154,7 +154,7 @@ export const Floats: MessageFns<Floats> = {
 
             const entry7 = Floats_FwmEntry.decode(reader, reader.uint32());
             if (entry7.value !== undefined) {
-              message.fwm[entry7.key] = entry7.value;
+              setMapEntry(message.fwm, entry7.key, entry7.value);
             }
             continue;
           }
@@ -242,7 +242,7 @@ export const Floats: MessageFns<Floats> = {
       if (entries.length > 0) {
         obj.dm = {};
         entries.forEach(([k, v]) => {
-          obj.dm[k] = floatToJson(v);
+          setMapEntry(obj.dm, k, floatToJson(v));
         });
       }
     }
@@ -257,7 +257,7 @@ export const Floats: MessageFns<Floats> = {
       if (entries.length > 0) {
         obj.fwm = {};
         entries.forEach(([k, v]) => {
-          obj.fwm[k] = floatToJson(v);
+          setMapEntry(obj.fwm, k, floatToJson(v));
         });
       }
     }
@@ -281,7 +281,7 @@ export const Floats: MessageFns<Floats> = {
     message.dm = (globalThis.Object.entries(object.dm ?? {}) as [string, number][]).reduce(
       (acc: { [key: string]: number }, [key, value]: [string, number]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.Number(value);
+          setMapEntry(acc, key, globalThis.Number(value));
         }
         return acc;
       },
@@ -292,7 +292,7 @@ export const Floats: MessageFns<Floats> = {
     message.fwm = (globalThis.Object.entries(object.fwm ?? {}) as [string, number | undefined][]).reduce(
       (acc: { [key: string]: number | undefined }, [key, value]: [string, number | undefined]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          setMapEntry(acc, key, value);
         }
         return acc;
       },
@@ -499,6 +499,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

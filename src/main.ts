@@ -527,6 +527,7 @@ export type Utils = ReturnType<typeof makeDeepPartial> &
   ReturnType<typeof makeByteUtils> &
   ReturnType<typeof makeLongUtils> &
   ReturnType<typeof makeComparisonUtils> &
+  ReturnType<typeof makeMapUtils> &
   ReturnType<typeof makeNiceGrpcServerStreamingMethodResult> &
   ReturnType<typeof makeGrpcWebErrorClass> &
   ReturnType<typeof makeExtensionClass> &
@@ -547,6 +548,7 @@ export function makeUtils(options: Options): Utils {
     ...makeTimestampMethods(options, longs, bytes),
     ...longs,
     ...makeComparisonUtils(),
+    ...makeMapUtils(bytes),
     ...makeNiceGrpcServerStreamingMethodResult(options),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
@@ -1349,6 +1351,24 @@ function makeComparisonUtils() {
   return { isObject, isSet };
 }
 
+function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
+  // Assigning to `__proto__` replaces the prototype of the object instead of adding an entry.
+  const setMapEntry = conditionalOutput(
+    "setMapEntry",
+    code`
+      function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+        if (key === "__proto__") {
+          ${bytes.globalThis}.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+        } else {
+          map[key] = value;
+        }
+      }
+    `,
+  );
+
+  return { setMapEntry };
+}
+
 function makeNiceGrpcServerStreamingMethodResult(options: Options) {
   const NiceGrpcServerStreamingMethodResult = conditionalOutput(
     "ServerStreamingMethodResult",
@@ -1729,11 +1749,17 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         const varName = `entry${field.number}`;
         const generateMapType = shouldGenerateJSMapType(ctx, messageDesc, field);
 
-        let valueSetterSnippet: string;
+        let valueSetterSnippet: Code;
         if (generateMapType) {
-          valueSetterSnippet = `${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
         } else {
-          valueSetterSnippet = `${messageProperty}${maybeNonNullAssertion}[${varName}.key] = ${varName}.value`;
+          valueSetterSnippet = setMapEntry(
+            ctx,
+            mapType.keyField,
+            `${messageProperty}${maybeNonNullAssertion}`,
+            `${varName}.key`,
+            `${varName}.value`,
+          );
         }
         const initializerSnippet = initializerNecessary
           ? `
@@ -3221,25 +3247,25 @@ function generateToJson(
     if (isMapType(ctx, messageDesc, field)) {
       // Maps might need their values transformed, i.e. bytes --> base64
       const i = convertToObjectKey(ctx, messageDesc, field, "k");
+      const mapInfo = detectMapType(ctx, messageDesc, field)!;
 
       if (shouldGenerateJSMapType(ctx, messageDesc, field)) {
         chunks.push(code`
           if (${messageProperty}?.size) {
             ${setJsonProperty("{}")}
             ${messageProperty}.forEach((v, k) => {
-              ${jsonProperty}[${i}] = ${readSnippet("v")};
+              ${setMapEntry(ctx, mapInfo.keyField, jsonProperty, i, readSnippet("v"))};
             });
           }
         `);
       } else {
-        const mapInfo = detectMapType(ctx, messageDesc, field)!;
         chunks.push(code`
         if (${messageProperty}) {
             const entries = ${utils.globalThis}.Object.entries(${messageProperty}) as [string, ${mapInfo.valueType}][];
             if (entries.length > 0) {
               ${setJsonProperty("{}")}
               entries.forEach(([k, v]) => {
-                ${jsonProperty}[${i}] = ${readSnippet("v")};
+                ${setMapEntry(ctx, mapInfo.keyField, jsonProperty, i, readSnippet("v"))};
               });
             }
           }
@@ -3448,7 +3474,7 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
             }.Object.entries(${objectProperty} ?? {}) as [string, ${mapInfo.valueType}][]).reduce(
               (acc: ${fieldType}, [key, value]: [string, ${mapInfo.valueType}]) => {
                 if (value !== undefined) {
-                  acc[${i}] = ${readSnippet("value")};
+                  ${setMapEntry(ctx, mapInfo.keyField, "acc", i, readSnippet("value"))};
                 }
                 return acc;
               },
@@ -3547,6 +3573,19 @@ function convertFromObjectKey(
   } else {
     return code`${ctx.utils.globalThis}.Number(${variableName})`;
   }
+}
+
+/** Adds an entry to a map that is represented by a plain object. Only string keys can be `__proto__`. */
+function setMapEntry(
+  ctx: Context,
+  keyField: FieldDescriptorProto,
+  map: string | Code,
+  key: string | Code,
+  value: string | Code,
+): Code {
+  return keyField.type === FieldDescriptorProto_Type.TYPE_STRING
+    ? code`${ctx.utils.setMapEntry}(${map}, ${key}, ${value})`
+    : code`${map}[${key}] = ${value}`;
 }
 
 function convertToObjectKey(

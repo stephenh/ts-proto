@@ -333,7 +333,7 @@ export const Maps: MessageFns<Maps> = {
     if (message.strToEntity?.size) {
       obj.strToEntity = {};
       message.strToEntity.forEach((v, k) => {
-        obj.strToEntity[k] = Entity.toJSON(v);
+        setMapEntry(obj.strToEntity, k, Entity.toJSON(v));
       });
     }
     if (message.int32ToInt32?.size) {
@@ -345,7 +345,7 @@ export const Maps: MessageFns<Maps> = {
     if (message.stringToBytes?.size) {
       obj.stringToBytes = {};
       message.stringToBytes.forEach((v, k) => {
-        obj.stringToBytes[k] = base64FromBytes(v);
+        setMapEntry(obj.stringToBytes, k, base64FromBytes(v));
       });
     }
     if (message.int64ToInt64?.size) {
@@ -357,7 +357,7 @@ export const Maps: MessageFns<Maps> = {
     if (message.mapOfTimestamps?.size) {
       obj.mapOfTimestamps = {};
       message.mapOfTimestamps.forEach((v, k) => {
-        obj.mapOfTimestamps[k] = v.toISOString();
+        setMapEntry(obj.mapOfTimestamps, k, v.toISOString());
       });
     }
     if (message.struct !== undefined) {
@@ -927,6 +927,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

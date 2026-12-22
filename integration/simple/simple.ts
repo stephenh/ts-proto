@@ -1369,7 +1369,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.nameLookup[entry2.key] = entry2.value;
+              setMapEntry(message.nameLookup, entry2.key, entry2.value);
             }
             continue;
           }
@@ -1391,7 +1391,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry4 = SimpleWithMap_MapOfTimestampsEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.mapOfTimestamps[entry4.key] = entry4.value;
+              setMapEntry(message.mapOfTimestamps, entry4.key, entry4.value);
             }
             continue;
           }
@@ -1402,7 +1402,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry5 = SimpleWithMap_MapOfBytesEntry.decode(reader, reader.uint32());
             if (entry5.value !== undefined) {
-              message.mapOfBytes[entry5.key] = entry5.value;
+              setMapEntry(message.mapOfBytes, entry5.key, entry5.value);
             }
             continue;
           }
@@ -1413,7 +1413,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry6 = SimpleWithMap_MapOfStringValuesEntry.decode(reader, reader.uint32());
             if (entry6.value !== undefined) {
-              message.mapOfStringValues[entry6.key] = entry6.value;
+              setMapEntry(message.mapOfStringValues, entry6.key, entry6.value);
             }
             continue;
           }
@@ -1579,7 +1579,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       if (entries.length > 0) {
         obj.nameLookup = {};
         entries.forEach(([k, v]) => {
-          obj.nameLookup[k] = v;
+          setMapEntry(obj.nameLookup, k, v);
         });
       }
     }
@@ -1597,7 +1597,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       if (entries.length > 0) {
         obj.mapOfTimestamps = {};
         entries.forEach(([k, v]) => {
-          obj.mapOfTimestamps[k] = v.toISOString();
+          setMapEntry(obj.mapOfTimestamps, k, v.toISOString());
         });
       }
     }
@@ -1606,7 +1606,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       if (entries.length > 0) {
         obj.mapOfBytes = {};
         entries.forEach(([k, v]) => {
-          obj.mapOfBytes[k] = base64FromBytes(v);
+          setMapEntry(obj.mapOfBytes, k, base64FromBytes(v));
         });
       }
     }
@@ -1615,7 +1615,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       if (entries.length > 0) {
         obj.mapOfStringValues = {};
         entries.forEach(([k, v]) => {
-          obj.mapOfStringValues[k] = v;
+          setMapEntry(obj.mapOfStringValues, k, v);
         });
       }
     }
@@ -1654,7 +1654,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     message.nameLookup = (globalThis.Object.entries(object.nameLookup ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.String(value);
+          setMapEntry(acc, key, globalThis.String(value));
         }
         return acc;
       },
@@ -1672,7 +1672,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     message.mapOfTimestamps = (globalThis.Object.entries(object.mapOfTimestamps ?? {}) as [string, Date][]).reduce(
       (acc: { [key: string]: Date }, [key, value]: [string, Date]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          setMapEntry(acc, key, value);
         }
         return acc;
       },
@@ -1681,7 +1681,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     message.mapOfBytes = (globalThis.Object.entries(object.mapOfBytes ?? {}) as [string, Uint8Array][]).reduce(
       (acc: { [key: string]: Uint8Array }, [key, value]: [string, Uint8Array]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          setMapEntry(acc, key, value);
         }
         return acc;
       },
@@ -1691,7 +1691,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       (globalThis.Object.entries(object.mapOfStringValues ?? {}) as [string, string | undefined][]).reduce(
         (acc: { [key: string]: string | undefined }, [key, value]: [string, string | undefined]) => {
           if (value !== undefined) {
-            acc[key] = value;
+            setMapEntry(acc, key, value);
           }
           return acc;
         },
@@ -3555,6 +3555,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

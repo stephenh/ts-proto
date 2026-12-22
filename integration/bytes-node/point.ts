@@ -142,7 +142,7 @@ export const PointMap: MessageFns<PointMap> = {
 
             const entry1 = PointMap_PointsEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
-              message.points[entry1.key] = entry1.value;
+              setMapEntry(message.points, entry1.key, entry1.value);
             }
             continue;
           }
@@ -184,7 +184,7 @@ export const PointMap: MessageFns<PointMap> = {
       if (entries.length > 0) {
         obj.points = {};
         entries.forEach(([k, v]) => {
-          obj.points[k] = v !== undefined && v !== null ? base64FromBytes(v) : undefined;
+          setMapEntry(obj.points, k, v !== undefined && v !== null ? base64FromBytes(v) : undefined);
         });
       }
     }
@@ -199,7 +199,7 @@ export const PointMap: MessageFns<PointMap> = {
     message.points = (globalThis.Object.entries(object.points ?? {}) as [string, Buffer | undefined][]).reduce(
       (acc: { [key: string]: Buffer | undefined }, [key, value]: [string, Buffer | undefined]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          setMapEntry(acc, key, value);
         }
         return acc;
       },
@@ -323,6 +323,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

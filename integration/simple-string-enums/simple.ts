@@ -165,7 +165,7 @@ export const Simple: MessageFns<Simple> = {
 
             const entry7 = Simple_StateMapEntry.decode(reader, reader.uint32());
             if (entry7.value !== undefined) {
-              message.stateMap[entry7.key] = entry7.value;
+              setMapEntry(message.stateMap, entry7.key, entry7.value);
             }
             continue;
           }
@@ -223,7 +223,7 @@ export const Simple: MessageFns<Simple> = {
       if (entries.length > 0) {
         obj.stateMap = {};
         entries.forEach(([k, v]) => {
-          obj.stateMap[k] = stateEnumToJSON(v);
+          setMapEntry(obj.stateMap, k, stateEnumToJSON(v));
         });
       }
     }
@@ -242,7 +242,7 @@ export const Simple: MessageFns<Simple> = {
     message.stateMap = (globalThis.Object.entries(object.stateMap ?? {}) as [string, StateEnum][]).reduce(
       (acc: { [key: string]: StateEnum }, [key, value]: [string, StateEnum]) => {
         if (value !== undefined) {
-          acc[key] = value as StateEnum;
+          setMapEntry(acc, key, value as StateEnum);
         }
         return acc;
       },
@@ -358,6 +358,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

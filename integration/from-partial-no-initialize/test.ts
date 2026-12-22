@@ -169,7 +169,7 @@ export const TPartial: MessageFns<TPartial> = {
               if (message.map === undefined) {
                 message.map = {};
               }
-              message.map![entry3.key] = entry3.value;
+              setMapEntry(message.map!, entry3.key, entry3.value);
             }
             continue;
           }
@@ -295,7 +295,7 @@ export const TPartial: MessageFns<TPartial> = {
       if (entries.length > 0) {
         obj.map = {};
         entries.forEach(([k, v]) => {
-          obj.map[k] = v;
+          setMapEntry(obj.map, k, v);
         });
       }
     }
@@ -326,7 +326,7 @@ export const TPartial: MessageFns<TPartial> = {
       : (globalThis.Object.entries(object.map ?? {}) as [string, string][]).reduce(
         (acc: { [key: string]: string }, [key, value]: [string, string]) => {
           if (value !== undefined) {
-            acc[key] = globalThis.String(value);
+            setMapEntry(acc, key, globalThis.String(value));
           }
           return acc;
         },
@@ -448,6 +448,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

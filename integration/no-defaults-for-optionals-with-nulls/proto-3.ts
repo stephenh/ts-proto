@@ -131,7 +131,7 @@ export const Proto3TestMessage: MessageFns<Proto3TestMessage> = {
             if (
               entry7.value !== undefined && entry7.value !== null && entry7.key !== undefined && entry7.key !== null
             ) {
-              message.mapValue[entry7.key] = entry7.value;
+              setMapEntry(message.mapValue, entry7.key, entry7.value);
             }
             continue;
           }
@@ -197,7 +197,7 @@ export const Proto3TestMessage: MessageFns<Proto3TestMessage> = {
       if (entries.length > 0) {
         obj.mapValue = {};
         entries.forEach(([k, v]) => {
-          obj.mapValue[k] = v;
+          setMapEntry(obj.mapValue, k, v);
         });
       }
     }
@@ -218,7 +218,7 @@ export const Proto3TestMessage: MessageFns<Proto3TestMessage> = {
     message.mapValue = (globalThis.Object.entries(object.mapValue ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.String(value);
+          setMapEntry(acc, key, globalThis.String(value));
         }
         return acc;
       },
@@ -336,6 +336,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {
