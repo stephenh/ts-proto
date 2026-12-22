@@ -1,3 +1,10 @@
+## [2.25.5](https://github.com/stephenh/ts-proto/compare/v2.25.4...v2.25.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep `__proto__` map keys ([#1366](https://github.com/stephenh/ts-proto/issues/1366)) ([775bfaa](https://github.com/stephenh/ts-proto/commit/775bfaa90db32ee781e926817b954ead476c87ff)), closes [/github.com/stephenh/ts-proto/issues/1251#issuecomment-7284265631](https://github.com//github.com/stephenh/ts-proto/issues/1251/issues/issuecomment-7284265631) [#1267](https://github.com/stephenh/ts-proto/issues/1267)
+
 ## [2.25.4](https://github.com/stephenh/ts-proto/compare/v2.25.3...v2.25.4) (2026-12-22)
 
 
