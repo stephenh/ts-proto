@@ -21,7 +21,7 @@ export interface RepeatedFieldOption {
 }
 
 export interface OptionalFieldOption {
-  stringField?: string | undefined;
+  stringField: string | undefined;
 }
 
 function createBaseFieldOption(): FieldOption {
