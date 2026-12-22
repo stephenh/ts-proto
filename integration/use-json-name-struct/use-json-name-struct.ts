@@ -84,7 +84,7 @@ export const Holder: MessageFns<Holder> = {
 
   fromJSON(object: any): Holder {
     return {
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
       struct: isObject(object.struct) ? object.struct : undefined,
       list: globalThis.Array.isArray(object.list) ? [...object.list] : undefined,
     };
@@ -133,10 +133,6 @@ export type Exact<P, I> = P extends Builtin ? P
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
-}
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
 }
 
 export interface MessageFns<T> {

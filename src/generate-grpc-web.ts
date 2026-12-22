@@ -284,12 +284,14 @@ function createObservableUnaryMethod(ctx: Context): Code {
   const { options } = ctx;
   const { useAbortSignal } = options;
 
+  // Erroring the observer unsubscribes it, so the teardown below cancels the call.
   const maybeAbortSignal = useAbortSignal
     ? `
-      if (abortSignal) abortSignal.addEventListener("abort", () => {
-        observer.error(abortSignal.reason);
-        client.close();
-      });`
+      if (abortSignal) {
+        const abort = () => observer.error(abortSignal.reason);
+        abortSignal.addEventListener("abort", abort);
+        observer.add(() => abortSignal.removeEventListener("abort", abort));
+      }`
     : "";
   return code`
     unary<T extends UnaryMethodDefinitionish>(
@@ -303,13 +305,15 @@ function createObservableUnaryMethod(ctx: Context): Code {
         ? new ${BrowserHeaders}({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
         : metadata ?? this.options.metadata;
       return new Observable(observer => {
-        ${useAbortSignal ? `const client =` : ""} ${grpc}.unary(methodDesc, {
+        let ended = false;
+        const client = ${grpc}.unary(methodDesc, {
           request,
           host: this.host,
           metadata: maybeCombinedMetadata ?? {},
           ...(this.options.transport !== undefined ? {transport: this.options.transport} : {}),
           debug: this.options.debug ?? false,
           onEnd: (next) => {
+            ended = true;
             if (next.status !== 0) {
               const err = new ${ctx.utils.GrpcWebError}(next.statusMessage, next.status, next.trailers);
               observer.error(err);
@@ -319,12 +323,16 @@ function createObservableUnaryMethod(ctx: Context): Code {
             }
           },
         });
+        ${maybeAbortSignal}
 
-
-      ${maybeAbortSignal}
-
+        // Cancel the call if the subscription ends before the response arrives.
+        return () => {
+          if (!ended) {
+            client.close();
+          }
+        };
       }).pipe(${take}(1));
-    } 
+    }
   `;
 }
 

@@ -2,7 +2,7 @@
 // source: hero.proto
 
 /* eslint-disable */
-import type { Metadata } from "@grpc/grpc-js";
+import type { Metadata, ServerDuplexStream, ServerUnaryCall } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
@@ -39,11 +39,19 @@ export interface HeroServiceClient {
 }
 
 export interface HeroServiceController {
-  findOneHero(request: HeroById, metadata?: Metadata): Observable<Hero>;
+  findOneHero(request: HeroById, metadata?: Metadata, call?: ServerUnaryCall<HeroById, Hero>): Observable<Hero>;
 
-  findOneVillain(request: VillainById, metadata?: Metadata): Observable<Villain>;
+  findOneVillain(
+    request: VillainById,
+    metadata?: Metadata,
+    call?: ServerUnaryCall<VillainById, Villain>,
+  ): Observable<Villain>;
 
-  findManyVillain(request: Observable<VillainById>, metadata?: Metadata): Observable<Villain>;
+  findManyVillain(
+    request: Observable<VillainById>,
+    metadata?: Metadata,
+    call?: ServerDuplexStream<VillainById, Villain>,
+  ): Observable<Villain>;
 }
 
 export function HeroServiceControllerMethods() {

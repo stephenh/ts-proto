@@ -175,7 +175,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     if (message.fields?.size) {
       obj.fields = {};
       message.fields.forEach((v, k) => {
-        obj.fields[k] = v;
+        setMapEntry(obj.fields, k, v);
       });
     }
     return obj;
@@ -213,7 +213,7 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
     const object: { [key: string]: any } = {};
     if (message.fields) {
       for (const key of message.fields.keys()) {
-        object[key] = message.fields.get(key);
+        setMapEntry(object, key, message.fields.get(key));
       }
     }
     return object;
@@ -279,7 +279,7 @@ export const Struct_FieldsEntry: MessageFns<Struct_FieldsEntry> = {
   fromJSON(object: any): Struct_FieldsEntry {
     return {
       key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
     };
   },
 
@@ -628,6 +628,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

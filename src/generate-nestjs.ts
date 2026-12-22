@@ -1,12 +1,25 @@
-import { FileDescriptorProto, ServiceDescriptorProto } from "ts-proto-descriptors";
-import { Code, code, imp, joinCode } from "ts-poet";
-import { detectBatchMethod, isEmptyType, observableType, requestType, responseObservable, responseType } from "./types";
+import { FileDescriptorProto, MethodDescriptorProto, ServiceDescriptorProto } from "ts-proto-descriptors";
+import { Code, code, imp, Import, joinCode } from "ts-poet";
+import {
+  detectBatchMethod,
+  isEmptyType,
+  observableType,
+  rawRequestType,
+  requestType,
+  responseObservable,
+  responseType,
+} from "./types";
 import SourceInfo, { Fields } from "./sourceInfo";
 import { contextTypeVar } from "./main";
 import { assertInstanceOf, FormattedMethodDescriptor, maybeAddComment, maybePrefixPackage, singular } from "./utils";
-import { uncapitalize } from "./case";
+import { camelToSnake, uncapitalize } from "./case";
 import { Context } from "./context";
 import { ServiceOption } from "./options";
+
+const ServerUnaryCall = imp("t:ServerUnaryCall@@grpc/grpc-js");
+const ServerReadableStream = imp("t:ServerReadableStream@@grpc/grpc-js");
+const ServerWritableStream = imp("t:ServerWritableStream@@grpc/grpc-js");
+const ServerDuplexStream = imp("t:ServerDuplexStream@@grpc/grpc-js");
 
 export function generateNestjsServiceController(
   ctx: Context,
@@ -30,25 +43,32 @@ export function generateNestjsServiceController(
     const info = sourceInfo.lookup(Fields.service.method, index);
     maybeAddComment(options, info, chunks, serviceDesc.options?.deprecated);
 
+    // With `protoPath`, NestJS encodes the response with @grpc/proto-loader, which leaves out any missing fields,
+    // i.e. the client receives them as their default values, so it's okay to accept partial responses.
+    // ts-proto's own `encode`, used with `packageDefinition`, needs complete messages instead.
+    let outputType = responseType(ctx, methodDesc);
+    if (options.outputPartialMethods) {
+      outputType = code`${ctx.utils.DeepPartial}<${outputType}>`;
+    }
+
     const params: Code[] = [];
     if (options.context) {
       params.push(code`ctx: Context`);
     }
     params.push(code`request: ${requestType(ctx, methodDesc)}`);
-    // Use metadata as last argument for interface only configuration
+    // NestJS calls controller methods with the request, the metadata and the grpc-js call
     if (options.addGrpcMetadata) {
       const q = options.addNestjsRestParameter ? "" : "?";
       params.push(code`metadata${q}: ${Metadata}`);
+      // With addNestjsRestParameter we leave the call's position to `...rest`, as custom
+      // parameter decorators may put something else there
+      if (!options.addNestjsRestParameter) {
+        const inputType = rawRequestType(ctx, methodDesc, { keepValueType: true });
+        params.push(code`call?: ${serverCallType(methodDesc)}<${inputType}, ${outputType}>`);
+      }
     }
     if (options.addNestjsRestParameter) {
       params.push(code`...rest: any`);
-    }
-
-    // NestJS encodes the response with @grpc/proto-loader, which leaves out any missing fields,
-    // i.e. the client receives them as their default values, so it's okay to accept partial responses
-    let outputType = responseType(ctx, methodDesc);
-    if (options.outputPartialMethods) {
-      outputType = code`${ctx.utils.DeepPartial}<${outputType}>`;
     }
 
     // Return observable for interface only configuration, passing returnObservable=true and methodDesc.serverStreaming=true
@@ -88,6 +108,14 @@ export function generateNestjsServiceController(
   return joinCode(chunks, { on: "\n\n" });
 }
 
+/** The type of the grpc-js call that NestJS passes to a controller method, which depends on how the method streams. */
+function serverCallType(methodDesc: MethodDescriptorProto): Import {
+  if (methodDesc.clientStreaming) {
+    return methodDesc.serverStreaming ? ServerDuplexStream : ServerReadableStream;
+  }
+  return methodDesc.serverStreaming ? ServerWritableStream : ServerUnaryCall;
+}
+
 export function generateNestjsServiceClient(
   ctx: Context,
   fileDesc: FileDescriptorProto,
@@ -111,13 +139,13 @@ export function generateNestjsServiceClient(
     if (options.context) {
       params.push(code`ctx: Context`);
     }
-    // NestJS encodes the request with @grpc/proto-loader, which leaves out any missing fields,
-    // i.e. the server receives them as their default values, so it's okay to accept partial requests
+    // With `protoPath`, NestJS encodes the request with @grpc/proto-loader, which leaves out any missing fields,
+    // i.e. the server receives them as their default values, so it's okay to accept partial requests.
+    // ts-proto's own `encode`, used with `packageDefinition`, needs complete messages instead.
     params.push(code`request: ${requestType(ctx, methodDesc, options.outputPartialMethods)}`);
-    // Use metadata as last argument for interface only configuration
+    // Callers don't have to send metadata, even when it's followed by `...rest`
     if (options.addGrpcMetadata) {
-      const q = options.addNestjsRestParameter ? "" : "?";
-      params.push(code`metadata${q}: ${Metadata}`);
+      params.push(code`metadata?: ${Metadata}`);
     }
     if (options.addNestjsRestParameter) {
       params.push(code`...rest: any`);
@@ -198,5 +226,29 @@ export function generateNestjsGrpcServiceMethodsDecorator(
         }
       };
     }
+  `;
+}
+
+/**
+ * The name of a `FOO_PACKAGE_NAME` or `FOO_PACKAGE_DEFINITION` const, i.e. `PACKAGE_NAME` or
+ * `PACKAGE_DEFINITION` for a file without a package.
+ */
+export function nestjsPackageConstName(fileDesc: FileDescriptorProto, suffix: string): string {
+  const prefix = camelToSnake(fileDesc.package.replace(/\./g, "_"));
+  return prefix ? `${prefix}_${suffix}` : suffix;
+}
+
+/**
+ * Generates a `@grpc/grpc-js` package definition with the file's `outputServices=grpc-js` service
+ * definitions, which NestJS accepts as `packageDefinition` instead of a `protoPath`.
+ */
+export function generateNestjsPackageDefinition(fileDesc: FileDescriptorProto): Code {
+  const services = fileDesc.service.map(
+    (serviceDesc) => code`'${maybePrefixPackage(fileDesc, serviceDesc.name)}': ${serviceDesc.name}Service,`,
+  );
+  return code`
+    export const ${nestjsPackageConstName(fileDesc, "PACKAGE_DEFINITION")} = {
+      ${joinCode(services, { on: "\n" })}
+    };
   `;
 }

@@ -5,26 +5,6 @@
 
 > `ts-proto` transforms your `.proto` files into strongly-typed, idiomatic TypeScript files!
 
-## ts-proto 2.x Release Notes
-
-The 2.x release of ts-proto migrated the low-level Protobuf serializing that its `encode` and `decode` method use from the venerable `protobufjs` package to `@bufbuild/protobuf`.
-
-If you only used the `encode` and `decode` methods, this should largely be a non-breaking change.
-
-However, if you used any code that used the old `protobufjs` `Writer` or `Reader` classes, you'll need to update your code to use the new `@bufbuild/protobuf` classes:
-
-```
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-```
-
-If migrating to `@bufbuild/protobuf` is a blocker for you, you can pin your `ts-proto` version to `1.x`.
-
-**Disclaimer & apology:** I had intended to release ts-proto 2.x as an alpha release, but didn't get the semantic-release config correct, and so ts-proto 2.x was published as a major release without a proper alpha/beta cycle.
-
-If you could file reports (or better PRs!) for any issues you come across while the release is still fresh, that would be greatly appreciated.
-
-Any tips or tricks for others on the migration would also be appreciated! 
-
 ## Table of contents
 
 - [ts-proto](#ts-proto)
@@ -56,6 +36,7 @@ Any tips or tricks for others on the migration would also be appreciated!
   - [Timestamp](#timestamp)
 - [Number Types](#number-types)
 - [Current Status of Optional Values](#current-status-of-optional-values)
+- [Migrating from 1.x](#migrating-from-1x)
 
 # Overview
 
@@ -144,6 +125,8 @@ If you're using a modern TS setup with either `esModuleInterop` or running in an
 
 - `esModuleInterop=true` if using `esModuleInterop` in your `tsconfig.json`, and
 - `importSuffix=.js` if executing the generated ts-proto code in an ESM environment
+
+With `nestJs=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) needs `esModuleInterop=true` to run natively in ESM, because `protobufjs` is CommonJS and Node only offers its `wrappers` through a default import.
 
 # Goals
 
@@ -348,7 +331,7 @@ The keys and values are the same as the `--ts_proto_opt` options below, and opti
 
 - With `--ts_proto_opt=esModuleInterop=true` changes output to be `esModuleInterop` compliant.
 
-  Specifically the `Long` imports will be generated as `import Long from 'long'` instead of `import * as Long from 'long'`.
+  Specifically the `Long` imports will be generated as `import Long from 'long'` instead of `import * as Long from 'long'`, and the NestJS `wrappers` registration imports `protobufjs` as `import protobufjs from 'protobufjs'` instead of `import { wrappers } from 'protobufjs'`.
 
 - With `--ts_proto_opt=env=node` or `browser` or `both`, ts-proto will make environment-specific assumptions in your output. This defaults to `both`, which makes no environment-specific assumptions.
 
@@ -480,9 +463,13 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
   You'll need to add the `@improbable-eng/grpc-web` and a transport to your project's `package.json`; see the `integration/grpc-web` directory for a working example. Also see [#504](https://github.com/stephenh/ts-proto/issues/504) for integrating with [grpc-web-devtools](https://github.com/SafetyCulture/grpc-web-devtools).
 
+  With `returnObservable=true`, unsubscribing from the `Observable` of a call before it finishes cancels the underlying grpc-web request, e.g. when a `switchMap` moves on to a newer request.
+
 - With `--ts_proto_opt=returnObservable=true`, the return type of service methods will be `Observable<T>` instead of `Promise<T>`.
 
 - With`--ts_proto_opt=addGrpcMetadata=true`, the last argument of service methods will accept the grpc `Metadata` type, which contains additional information with the call (i.e. access tokens/etc.).
+
+  NestJS controller methods then also take the `@grpc/grpc-js` call that NestJS passes after the metadata, i.e. `findOneHero(request: HeroById, metadata?: Metadata, call?: ServerUnaryCall<HeroById, Hero>)`, typed as `ServerUnaryCall`, `ServerWritableStream`, `ServerReadableStream` or `ServerDuplexStream` depending on which side of the method streams. This is useful to e.g. send response metadata with `call.sendMetadata(...)`. With `addNestjsRestParameter=true`, the `...rest` parameter takes the place of `call`.
 
   (Requires `nestJs=true`.)
 
@@ -504,7 +491,7 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
   Note that `addGrpcMetadata`, `addNestjsRestParameter`, `returnObservable` and `useNestjsFqnServiceName` will still be false.
 
-- With `--ts_proto_opt=nestJsStructEncodeWrappers=true`, `google.protobuf.Struct`/`Value`/`ListValue` can also be encoded with ts-proto's own `encode` methods when `nestJs=true` is combined with other `outputServices` (e.g. `grpc-js`). The `wrap`/`unwrap` methods then produce the shape ts-proto's `encode`/`decode` expect (honoring `oneof=unions`), and the NestJS/protobufjs flavored ones are generated as `wrapDeep`/`unwrapDeep` instead, which is what the protobufjs `wrappers` registration uses. `wrapDeep` is typed as returning `unknown` because its result has protobufjs' shape rather than the message's, so it isn't meant to be passed to `encode`. This changes the output of `wrap`/`unwrap`, so it's opt-in.
+- With `--ts_proto_opt=nestJsStructEncodeWrappers=true`, `google.protobuf.Struct`/`Value`/`ListValue` can also be encoded with ts-proto's own `encode` methods when `nestJs=true` is combined with other `outputServices` (e.g. `grpc-js`). The `wrap`/`unwrap` methods then produce the shape ts-proto's `encode`/`decode` expect (honoring `oneof=unions`), and the NestJS/protobufjs flavored ones are generated as `wrapDeep`/`unwrapDeep` instead, which is what the protobufjs `wrappers` registration uses. `wrapDeep` is typed as returning `unknown` because its result has protobufjs' shape rather than the message's, so it isn't meant to be passed to `encode`. This changes the output of `wrap`/`unwrap`, so it's opt-in, except with `outputServices=grpc-js`, where it defaults to `true` because the grpc-js service definitions encode with ts-proto's own `encode` (set `nestJsStructEncodeWrappers=false` to opt out).
 
   (Requires `nestJs=true`.)
 
@@ -1183,3 +1170,17 @@ Where (\*) indicates they might throw an error at runtime.
 - Optional primitives: use wrapper types, i.e. `StringValue name = 1`.
 - Required messages: not available
 - Optional messages: use as-is, i.e. `SubMessage message = 1`.
+
+# Migrating from 1.x
+
+ts-proto 2.x moved the low-level Protobuf serialization used by the generated `encode` and `decode` methods from the `protobufjs` package to `@bufbuild/protobuf`.
+
+If you only call the generated `encode` and `decode` methods, upgrading should largely be a non-breaking change.
+
+If your code uses the old `protobufjs` `Writer` or `Reader` classes directly, update it to use the `@bufbuild/protobuf` equivalents:
+
+```ts
+import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+```
+
+If migrating to `@bufbuild/protobuf` is a blocker for you, you can pin your `ts-proto` version to `1.x`.

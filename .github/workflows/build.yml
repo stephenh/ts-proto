@@ -48,6 +48,10 @@ jobs:
           yarn jest
         env:
           CI: true
+      - name: test nestjs wrappers under native ESM
+        run: |
+          yarn tsc -p integration/nestjs-esmodule-interop
+          node integration/nestjs-esmodule-interop/build/esm-check.js
 
   release:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}

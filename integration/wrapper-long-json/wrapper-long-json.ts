@@ -88,7 +88,7 @@ export const Wrappers: MessageFns<Wrappers> = {
 
             const entry3 = Wrappers_Int64MapEntry.decode(reader, reader.uint32());
             if (entry3.value !== undefined) {
-              message.int64Map[entry3.key] = entry3.value;
+              setMapEntry(message.int64Map, entry3.key, entry3.value);
             }
             continue;
           }
@@ -99,7 +99,7 @@ export const Wrappers: MessageFns<Wrappers> = {
 
             const entry4 = Wrappers_Uint64MapEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.uint64Map[entry4.key] = entry4.value;
+              setMapEntry(message.uint64Map, entry4.key, entry4.value);
             }
             continue;
           }
@@ -118,7 +118,7 @@ export const Wrappers: MessageFns<Wrappers> = {
   fromJSON(object: any): Wrappers {
     return {
       int64: isSet(object.int64) ? Long.fromValue(object.int64) : undefined,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64) : undefined,
+      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : undefined,
       int64Map: isObject(object.int64Map)
         ? (globalThis.Object.entries(object.int64Map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
@@ -150,7 +150,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.uint64Map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value),
+              value: Long.fromValue(value, true),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -163,7 +163,7 @@ export const Wrappers: MessageFns<Wrappers> = {
         ? (globalThis.Object.entries(object.uint64_map) as [string, any][]).reduce(
           (acc: { [key: string]: Long | undefined }, [key, value]: [string, any]) => {
             globalThis.Object.defineProperty(acc, key, {
-              value: Long.fromValue(value),
+              value: Long.fromValue(value, true),
               enumerable: true,
               configurable: true,
               writable: true,
@@ -189,7 +189,7 @@ export const Wrappers: MessageFns<Wrappers> = {
       if (entries.length > 0) {
         obj.int64Map = {};
         entries.forEach(([k, v]) => {
-          obj.int64Map[k] = v?.toString();
+          setMapEntry(obj.int64Map, k, v?.toString());
         });
       }
     }
@@ -198,7 +198,7 @@ export const Wrappers: MessageFns<Wrappers> = {
       if (entries.length > 0) {
         obj.uint64Map = {};
         entries.forEach(([k, v]) => {
-          obj.uint64Map[k] = v?.toString();
+          setMapEntry(obj.uint64Map, k, v?.toString());
         });
       }
     }
@@ -212,12 +212,12 @@ export const Wrappers: MessageFns<Wrappers> = {
     const message = createBaseWrappers();
     message.int64 = (object.int64 !== undefined && object.int64 !== null) ? Long.fromValue(object.int64) : undefined;
     message.uint64 = (object.uint64 !== undefined && object.uint64 !== null)
-      ? Long.fromValue(object.uint64)
+      ? Long.fromValue(object.uint64, true)
       : undefined;
     message.int64Map = (globalThis.Object.entries(object.int64Map ?? {}) as [string, Long | undefined][]).reduce(
       (acc: { [key: string]: Long | undefined }, [key, value]: [string, Long | undefined]) => {
         if (value !== undefined) {
-          acc[key] = Long.fromValue(value);
+          setMapEntry(acc, key, Long.fromValue(value));
         }
         return acc;
       },
@@ -226,7 +226,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     message.uint64Map = (globalThis.Object.entries(object.uint64Map ?? {}) as [string, Long | undefined][]).reduce(
       (acc: { [key: string]: Long | undefined }, [key, value]: [string, Long | undefined]) => {
         if (value !== undefined) {
-          acc[key] = Long.fromValue(value);
+          setMapEntry(acc, key, Long.fromValue(value, true));
         }
         return acc;
       },
@@ -380,7 +380,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
   fromJSON(object: any): Wrappers_Uint64MapEntry {
     return {
       key: isSet(object.key) ? globalThis.String(object.key) : "",
-      value: isSet(object.value) ? Long.fromValue(object.value) : undefined,
+      value: isSet(object.value) ? Long.fromValue(object.value, true) : undefined,
     };
   },
 
@@ -401,7 +401,9 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
   fromPartial<I extends Exact<DeepPartial<Wrappers_Uint64MapEntry>, I>>(object: I): Wrappers_Uint64MapEntry {
     const message = createBaseWrappers_Uint64MapEntry();
     message.key = object.key ?? "";
-    message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : undefined;
+    message.value = (object.value !== undefined && object.value !== null)
+      ? Long.fromValue(object.value, true)
+      : undefined;
     return message;
   },
 };
@@ -427,6 +429,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

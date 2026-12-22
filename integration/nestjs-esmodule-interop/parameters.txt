@@ -1,0 +1,1 @@
+nestJs=true,esModuleInterop=true,importSuffix=.js,useDate=true,comments=false

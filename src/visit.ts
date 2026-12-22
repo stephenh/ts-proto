@@ -39,7 +39,7 @@ export function visit(
     // I.e. Foo_Bar.Zaz_Inner
     const protoFullName = protoPrefix + enumDesc.name;
     // I.e. FooBar_ZazInner
-    const tsFullName = tsPrefix + maybeSnakeToCamel(enumDesc.name, options);
+    const tsFullName = tsPrefix + maybeSnakeToCamel(enumDesc.name, { snakeToCamel: options.snakeToCamel });
     const tsFullNameWithAffixes = messageName(wrapTypeName(options, tsFullName, "enum"));
     const nestedSourceInfo = sourceInfo.open(childEnumType, index);
     enumFn(tsFullNameWithAffixes, enumDesc, nestedSourceInfo, protoFullName);
@@ -52,7 +52,7 @@ export function visit(
     // I.e. Foo_Bar.Zaz_Inner
     const protoFullName = protoPrefix + message.name;
     // I.e. FooBar_ZazInner
-    const tsFullName = tsPrefix + maybeSnakeToCamel(message.name, options);
+    const tsFullName = tsPrefix + maybeSnakeToCamel(message.name, { snakeToCamel: options.snakeToCamel });
     const tsFullNameWithAffixes = messageName(wrapTypeName(options, tsFullName));
     const nestedSourceInfo = sourceInfo.open(childType, index);
     messageFn(tsFullNameWithAffixes, message, nestedSourceInfo, protoFullName);

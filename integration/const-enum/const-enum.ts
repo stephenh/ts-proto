@@ -122,7 +122,7 @@ export const DividerData: MessageFns<DividerData> = {
 
             const entry2 = DividerData_TypeMapEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.typeMap[entry2.key] = entry2.value;
+              setMapEntry(message.typeMap, entry2.key, entry2.value);
             }
             continue;
           }
@@ -168,7 +168,7 @@ export const DividerData: MessageFns<DividerData> = {
       if (entries.length > 0) {
         obj.typeMap = {};
         entries.forEach(([k, v]) => {
-          obj.typeMap[k] = dividerData_DividerTypeToJSON(v);
+          setMapEntry(obj.typeMap, k, dividerData_DividerTypeToJSON(v));
         });
       }
     }
@@ -184,7 +184,7 @@ export const DividerData: MessageFns<DividerData> = {
     message.typeMap = (globalThis.Object.entries(object.typeMap ?? {}) as [string, DividerData_DividerType][]).reduce(
       (acc: { [key: string]: DividerData_DividerType }, [key, value]: [string, DividerData_DividerType]) => {
         if (value !== undefined) {
-          acc[key] = value as DividerData_DividerType;
+          setMapEntry(acc, key, value as DividerData_DividerType);
         }
         return acc;
       },
@@ -300,6 +300,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

@@ -88,7 +88,7 @@ export const Object: MessageFns<Object> = {
 
             const entry2 = Object_MetadataEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.metadata[entry2.key] = entry2.value;
+              setMapEntry(message.metadata, entry2.key, entry2.value);
             }
             continue;
           }
@@ -134,7 +134,7 @@ export const Object: MessageFns<Object> = {
       if (entries.length > 0) {
         obj.metadata = {};
         entries.forEach(([k, v]) => {
-          obj.metadata[k] = v;
+          setMapEntry(obj.metadata, k, v);
         });
       }
     }
@@ -150,7 +150,7 @@ export const Object: MessageFns<Object> = {
     message.metadata = (gt.Object.entries(object.metadata ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = gt.String(value);
+          setMapEntry(acc, key, gt.String(value));
         }
         return acc;
       },
@@ -725,6 +725,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    gt.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

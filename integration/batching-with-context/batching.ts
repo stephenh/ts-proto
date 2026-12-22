@@ -286,7 +286,7 @@ export const BatchMapQueryResponse: MessageFns<BatchMapQueryResponse> = {
 
             const entry1 = BatchMapQueryResponse_EntitiesEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
-              message.entities[entry1.key] = entry1.value;
+              setMapEntry(message.entities, entry1.key, entry1.value);
             }
             continue;
           }
@@ -328,7 +328,7 @@ export const BatchMapQueryResponse: MessageFns<BatchMapQueryResponse> = {
       if (entries.length > 0) {
         obj.entities = {};
         entries.forEach(([k, v]) => {
-          obj.entities[k] = Entity.toJSON(v);
+          setMapEntry(obj.entities, k, Entity.toJSON(v));
         });
       }
     }
@@ -343,7 +343,7 @@ export const BatchMapQueryResponse: MessageFns<BatchMapQueryResponse> = {
     message.entities = (globalThis.Object.entries(object.entities ?? {}) as [string, Entity][]).reduce(
       (acc: { [key: string]: Entity }, [key, value]: [string, Entity]) => {
         if (value !== undefined) {
-          acc[key] = Entity.fromPartial(value);
+          setMapEntry(acc, key, Entity.fromPartial(value));
         }
         return acc;
       },
@@ -896,6 +896,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 function fail(message?: string): never {

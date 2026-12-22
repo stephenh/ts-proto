@@ -149,7 +149,7 @@ export const MsgAwesomeMessageData: MessageFns<MsgAwesomeMessageData> = {
     return {
       inner: isSet(object.inner) ? MsgAwesomeMessage_InnerData.fromJSON(object.inner) : undefined,
       kind: isSet(object.kind) ? eAwesomeEnumKindFromJSON(object.kind) : 0,
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
       timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined,
       guint64: isSet(object.guint64) ? globalThis.Number(object.guint64) : undefined,
     };

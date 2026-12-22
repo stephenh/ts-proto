@@ -26,6 +26,12 @@ describe("64-bit wrapper types with forceLong=long", () => {
     expect(message.uint64Map.a?.toString()).toEqual("9007199254740993");
   });
 
+  it("reads UInt64Value values above the int64 range in fromJSON", () => {
+    const message = Wrappers.fromJSON({ uint64: "18446744073709551615", uint64Map: { a: "18446744073709551615" } });
+    expect(message.uint64).toEqual(Long.fromString("18446744073709551615", true));
+    expect(message.uint64Map.a).toEqual(Long.fromString("18446744073709551615", true));
+  });
+
   it("converts map values to Long in fromPartial", () => {
     const message = Wrappers.fromPartial({ int64Map: { a: "-5" }, uint64Map: { a: 7 } });
     expect(message.int64Map.a).toBeInstanceOf(Long);
@@ -34,8 +40,21 @@ describe("64-bit wrapper types with forceLong=long", () => {
     expect(message.uint64Map.a?.toString()).toEqual("7");
   });
 
+  it("reads UInt64Value values above the int64 range in fromPartial", () => {
+    const max = "18446744073709551615";
+    const message = Wrappers.fromPartial({ uint64: max, uint64Map: { a: max } });
+    expect(message.uint64).toEqual(Long.fromString(max, true));
+    expect(message.uint64Map.a).toEqual(Long.fromString(max, true));
+    expect(Wrappers.toJSON(message)).toEqual({ uint64: max, uint64Map: { a: max } });
+  });
+
   it("round-trips through JSON.stringify and the binary format", () => {
-    const json = { int64: "-123", int64Map: { a: "-5" }, uint64Map: { a: "9007199254740993" } };
+    const json = {
+      int64: "-123",
+      uint64: "18446744073709551615",
+      int64Map: { a: "-5" },
+      uint64Map: { a: "18446744073709551615" },
+    };
     const message = Wrappers.fromJSON(JSON.parse(JSON.stringify(json)));
     expect(Wrappers.toJSON(message)).toEqual(json);
     expect(Wrappers.toJSON(Wrappers.decode(Wrappers.encode(message).finish()))).toEqual(json);

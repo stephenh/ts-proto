@@ -236,7 +236,7 @@ export function getFieldJsonName(
 
 export function getFieldName(
   field: Pick<FieldDescriptorProto, "name" | "jsonName">,
-  options: Pick<Options, "snakeToCamel" | "useJsonName">,
+  options: Pick<Options, "snakeToCamel" | "useJsonName"> & Partial<Pick<Options, "nestJs">>,
 ): string {
   if (options.useJsonName) {
     return field.jsonName;

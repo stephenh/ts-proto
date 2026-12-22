@@ -99,7 +99,7 @@ export const Todo: MessageFns<Todo> = {
 
             const entry5 = Todo_MapOfOidsEntry.decode(reader, reader.uint32());
             if (entry5.value !== undefined) {
-              message.mapOfOids[entry5.key] = entry5.value;
+              setMapEntry(message.mapOfOids, entry5.key, entry5.value);
             }
             continue;
           }
@@ -178,7 +178,7 @@ export const Todo: MessageFns<Todo> = {
       if (entries.length > 0) {
         obj.mapOfOids = {};
         entries.forEach(([k, v]) => {
-          obj.mapOfOids[k] = v.toString();
+          setMapEntry(obj.mapOfOids, k, v.toString());
         });
       }
     }
@@ -199,7 +199,7 @@ export const Todo: MessageFns<Todo> = {
     message.mapOfOids = (globalThis.Object.entries(object.mapOfOids ?? {}) as [string, mongodb.ObjectId][]).reduce(
       (acc: { [key: string]: mongodb.ObjectId }, [key, value]: [string, mongodb.ObjectId]) => {
         if (value !== undefined) {
-          acc[key] = value as mongodb.ObjectId;
+          setMapEntry(acc, key, value as mongodb.ObjectId);
         }
         return acc;
       },
@@ -336,6 +336,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

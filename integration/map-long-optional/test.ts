@@ -96,7 +96,7 @@ export const MapBigInt: MessageFns<MapBigInt> = {
       map: isObject(object.map)
         ? (globalThis.Object.entries(object.map) as [string, any][]).reduce(
           (acc: Map<Long, Long>, [key, value]: [string, any]) => {
-            acc.set(Long.fromValue(key), Long.fromValue(value as Long | string));
+            acc.set(Long.fromValue(key, true), Long.fromValue(value as Long | string));
             return acc;
           },
           new Map(),
@@ -212,7 +212,7 @@ export const MapBigInt_MapEntry: MessageFns<MapBigInt_MapEntry> = {
 
   fromJSON(object: any): MapBigInt_MapEntry {
     return {
-      key: isSet(object.key) ? Long.fromValue(object.key) : Long.UZERO,
+      key: isSet(object.key) ? Long.fromValue(object.key, true) : Long.UZERO,
       value: isSet(object.value) ? Long.fromValue(object.value) : Long.ZERO,
     };
   },
@@ -233,7 +233,7 @@ export const MapBigInt_MapEntry: MessageFns<MapBigInt_MapEntry> = {
   },
   fromPartial<I extends Exact<DeepPartial<MapBigInt_MapEntry>, I>>(object: I): MapBigInt_MapEntry {
     const message = createBaseMapBigInt_MapEntry();
-    message.key = (object.key !== undefined && object.key !== null) ? Long.fromValue(object.key) : Long.UZERO;
+    message.key = (object.key !== undefined && object.key !== null) ? Long.fromValue(object.key, true) : Long.UZERO;
     message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : Long.ZERO;
     return message;
   },

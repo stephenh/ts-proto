@@ -1,8 +1,28 @@
 import { CodeGeneratorRequest } from "./google/protobuf/compiler/plugin";
+import {
+  FieldDescriptorProto,
+  FieldDescriptorProto_Label,
+  FieldDescriptorProto_Type,
+  FileOptions,
+  FileOptions_OptimizeMode,
+} from "./google/protobuf/descriptor";
 import { promisify } from "util";
 import { readFile } from "fs";
 
 describe("unknown-fields", () => {
+  it("encodes the first members of nested proto2 enums", () => {
+    const field = {
+      label: FieldDescriptorProto_Label.LABEL_OPTIONAL,
+      type: FieldDescriptorProto_Type.TYPE_DOUBLE,
+    };
+    expect(Array.from(FieldDescriptorProto.encode(field).finish())).toEqual([32, 1, 40, 1]);
+  });
+
+  it("encodes an explicit proto2 enum default", () => {
+    const options = { optimizeFor: FileOptions_OptimizeMode.SPEED, uninterpretedOption: [] };
+    expect(Array.from(FileOptions.encode(options).finish())).toEqual([72, 1]);
+  });
+
   it("decodes unknown fields", async () => {
     const stdin = await promisify(readFile)(__dirname + "/options.bin");
     const request = CodeGeneratorRequest.decode(stdin);

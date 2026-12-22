@@ -15,5 +15,6 @@ message RoomMessage {
     CreateRoomAction create = 1;
     JoinRoomAction join = 2;
     string leave_reason = 3;
+    string kick_reason = 4 [json_name = "kick_reason"];
   }
 }

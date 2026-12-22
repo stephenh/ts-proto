@@ -41,8 +41,94 @@ export function enumWithoutZeroToJSON(object: EnumWithoutZero): string {
   }
 }
 
+export enum ZeroFirst {
+  UNKNOWN = 0,
+  ON = 1,
+  UNRECOGNIZED = -1,
+}
+
+export function zeroFirstFromJSON(object: any): ZeroFirst {
+  switch (object) {
+    case 0:
+    case "UNKNOWN":
+      return ZeroFirst.UNKNOWN;
+    case 1:
+    case "ON":
+      return ZeroFirst.ON;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ZeroFirst.UNRECOGNIZED;
+  }
+}
+
+export function zeroFirstToJSON(object: ZeroFirst): string {
+  switch (object) {
+    case ZeroFirst.UNKNOWN:
+      return "UNKNOWN";
+    case ZeroFirst.ON:
+      return "ON";
+    case ZeroFirst.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum ZeroInMiddle {
+  ACTIVE = 1,
+  INACTIVE = 0,
+  SUSPENDED = 2,
+  UNRECOGNIZED = -1,
+}
+
+export function zeroInMiddleFromJSON(object: any): ZeroInMiddle {
+  switch (object) {
+    case 1:
+    case "ACTIVE":
+      return ZeroInMiddle.ACTIVE;
+    case 0:
+    case "INACTIVE":
+      return ZeroInMiddle.INACTIVE;
+    case 2:
+    case "SUSPENDED":
+      return ZeroInMiddle.SUSPENDED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ZeroInMiddle.UNRECOGNIZED;
+  }
+}
+
+export function zeroInMiddleToJSON(object: ZeroInMiddle): string {
+  switch (object) {
+    case ZeroInMiddle.ACTIVE:
+      return "ACTIVE";
+    case ZeroInMiddle.INACTIVE:
+      return "INACTIVE";
+    case ZeroInMiddle.SUSPENDED:
+      return "SUSPENDED";
+    case ZeroInMiddle.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export interface Issue56 {
   test: EnumWithoutZero;
+}
+
+export interface OptionalEnum {
+  value?: EnumWithoutZero | undefined;
+}
+
+export interface EnumDefaults {
+  declared?: EnumWithoutZero | undefined;
+  zeroFirst?: ZeroFirst | undefined;
+  zeroInMiddle?: ZeroInMiddle | undefined;
+}
+
+export interface RequiredEnum {
+  value: ZeroFirst;
 }
 
 function createBaseIssue56(): Issue56 {
@@ -108,6 +194,249 @@ export const Issue56: MessageFns<Issue56> = {
   fromPartial<I extends Exact<DeepPartial<Issue56>, I>>(object: I): Issue56 {
     const message = createBaseIssue56();
     message.test = object.test ?? 1;
+    return message;
+  },
+};
+
+function createBaseOptionalEnum(): OptionalEnum {
+  return { value: 1 };
+}
+
+export const OptionalEnum: MessageFns<OptionalEnum> = {
+  encode(message: OptionalEnum, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.value !== undefined) {
+      writer.uint32(8).int32(message.value);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): OptionalEnum {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseOptionalEnum();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): OptionalEnum {
+    return { value: isSet(object.value) ? enumWithoutZeroFromJSON(object.value) : 1 };
+  },
+
+  toJSON(message: OptionalEnum): unknown {
+    const obj: any = {};
+    if (message.value !== undefined && message.value !== 1) {
+      obj.value = enumWithoutZeroToJSON(message.value);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<OptionalEnum>, I>>(base?: I): OptionalEnum {
+    return OptionalEnum.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<OptionalEnum>, I>>(object: I): OptionalEnum {
+    const message = createBaseOptionalEnum();
+    message.value = object.value ?? 1;
+    return message;
+  },
+};
+
+function createBaseEnumDefaults(): EnumDefaults {
+  return { declared: 2, zeroFirst: 0, zeroInMiddle: 0 };
+}
+
+export const EnumDefaults: MessageFns<EnumDefaults> = {
+  encode(message: EnumDefaults, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.declared !== undefined) {
+      writer.uint32(8).int32(message.declared);
+    }
+    if (message.zeroFirst !== undefined && message.zeroFirst !== 0) {
+      writer.uint32(16).int32(message.zeroFirst);
+    }
+    if (message.zeroInMiddle !== undefined && message.zeroInMiddle !== 0) {
+      writer.uint32(24).int32(message.zeroInMiddle);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): EnumDefaults {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseEnumDefaults();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.declared = reader.int32() as any;
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.zeroFirst = reader.int32() as any;
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.zeroInMiddle = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): EnumDefaults {
+    return {
+      declared: isSet(object.declared) ? enumWithoutZeroFromJSON(object.declared) : 2,
+      zeroFirst: isSet(object.zeroFirst)
+        ? zeroFirstFromJSON(object.zeroFirst)
+        : isSet(object.zero_first)
+        ? zeroFirstFromJSON(object.zero_first)
+        : 0,
+      zeroInMiddle: isSet(object.zeroInMiddle)
+        ? zeroInMiddleFromJSON(object.zeroInMiddle)
+        : isSet(object.zero_in_middle)
+        ? zeroInMiddleFromJSON(object.zero_in_middle)
+        : 0,
+    };
+  },
+
+  toJSON(message: EnumDefaults): unknown {
+    const obj: any = {};
+    if (message.declared !== undefined && message.declared !== 2) {
+      obj.declared = enumWithoutZeroToJSON(message.declared);
+    }
+    if (message.zeroFirst !== undefined && message.zeroFirst !== 0) {
+      obj.zeroFirst = zeroFirstToJSON(message.zeroFirst);
+    }
+    if (message.zeroInMiddle !== undefined && message.zeroInMiddle !== 0) {
+      obj.zeroInMiddle = zeroInMiddleToJSON(message.zeroInMiddle);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EnumDefaults>, I>>(base?: I): EnumDefaults {
+    return EnumDefaults.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EnumDefaults>, I>>(object: I): EnumDefaults {
+    const message = createBaseEnumDefaults();
+    message.declared = object.declared ?? 2;
+    message.zeroFirst = object.zeroFirst ?? 0;
+    message.zeroInMiddle = object.zeroInMiddle ?? 0;
+    return message;
+  },
+};
+
+function createBaseRequiredEnum(): RequiredEnum {
+  return { value: 0 };
+}
+
+export const RequiredEnum: MessageFns<RequiredEnum> = {
+  encode(message: RequiredEnum, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.value !== undefined) {
+      writer.uint32(8).int32(message.value);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RequiredEnum {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseRequiredEnum();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.value = reader.int32() as any;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): RequiredEnum {
+    return { value: isSet(object.value) ? zeroFirstFromJSON(object.value) : 0 };
+  },
+
+  toJSON(message: RequiredEnum): unknown {
+    const obj: any = {};
+    if (message.value !== 0) {
+      obj.value = zeroFirstToJSON(message.value);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<RequiredEnum>, I>>(base?: I): RequiredEnum {
+    return RequiredEnum.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<RequiredEnum>, I>>(object: I): RequiredEnum {
+    const message = createBaseRequiredEnum();
+    message.value = object.value ?? 0;
     return message;
   },
 };

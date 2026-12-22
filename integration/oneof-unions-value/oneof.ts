@@ -37,6 +37,7 @@ export interface PleaseChoose {
     { $case: "aBool"; value: boolean }
     | { $case: "bunchaBytes"; value: Uint8Array }
     | { $case: "anEnum"; value: PleaseChoose_StateEnum }
+    | { $case: "aValue"; value: any | undefined }
     | undefined;
   age: number;
   eitherOr: { $case: "either"; value: string } | { $case: "or"; value: string } | {
@@ -123,6 +124,9 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         break;
       case "anEnum":
         writer.uint32(88).int32(message.choice.value);
+        break;
+      case "aValue":
+        Value.encode(Value.wrap(message.choice.value), writer.uint32(114).fork()).join();
         break;
     }
     if (message.age !== 0) {
@@ -217,6 +221,14 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
             message.choice = { $case: "anEnum", value: reader.int32() as any };
             continue;
           }
+          case 14: {
+            if (tag !== 114) {
+              break;
+            }
+
+            message.choice = { $case: "aValue", value: Value.unwrap(Value.decode(reader, reader.uint32())) };
+            continue;
+          }
           case 5: {
             if (tag !== 40) {
               break;
@@ -302,6 +314,10 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         ? { $case: "bunchaBytes", value: bytesFromBase64(object.buncha_bytes) }
         : isSet(object.anEnum)
         ? { $case: "anEnum", value: pleaseChoose_StateEnumFromJSON(object.anEnum) }
+        : object.aValue !== undefined
+        ? { $case: "aValue", value: object.aValue }
+        : object.a_value !== undefined
+        ? { $case: "aValue", value: object.a_value }
         : undefined,
       age: isSet(object.age) ? globalThis.Number(object.age) : 0,
       eitherOr: isSet(object.either)
@@ -314,7 +330,7 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
         ? { $case: "thirdOption", value: globalThis.String(object.third_option) }
         : undefined,
       signature: isSet(object.signature) ? bytesFromBase64(object.signature) : new Uint8Array(0),
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
     };
   },
 
@@ -335,6 +351,8 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
       obj.bunchaBytes = base64FromBytes(message.choice.value);
     } else if (message.choice?.$case === "anEnum") {
       obj.anEnum = pleaseChoose_StateEnumToJSON(message.choice.value);
+    } else if (message.choice?.$case === "aValue") {
+      obj.aValue = message.choice.value;
     }
     if (message.age !== 0) {
       obj.age = Math.round(message.age);
@@ -395,6 +413,12 @@ export const PleaseChoose: MessageFns<PleaseChoose> = {
       case "anEnum": {
         if (object.choice?.value !== undefined && object.choice?.value !== null) {
           message.choice = { $case: "anEnum", value: object.choice.value };
+        }
+        break;
+      }
+      case "aValue": {
+        if (object.choice?.value !== undefined) {
+          message.choice = { $case: "aValue", value: object.choice.value };
         }
         break;
       }

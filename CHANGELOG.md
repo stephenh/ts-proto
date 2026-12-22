@@ -1,3 +1,89 @@
+## [2.25.5](https://github.com/stephenh/ts-proto/compare/v2.25.4...v2.25.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep `__proto__` map keys ([#1366](https://github.com/stephenh/ts-proto/issues/1366)) ([775bfaa](https://github.com/stephenh/ts-proto/commit/775bfaa90db32ee781e926817b954ead476c87ff)), closes [/github.com/stephenh/ts-proto/issues/1251#issuecomment-7284265631](https://github.com//github.com/stephenh/ts-proto/issues/1251/issues/issuecomment-7284265631) [#1267](https://github.com/stephenh/ts-proto/issues/1267)
+
+## [2.25.4](https://github.com/stephenh/ts-proto/compare/v2.25.3...v2.25.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep null google.protobuf.Value oneof members in fromPartial ([#1365](https://github.com/stephenh/ts-proto/issues/1365)) ([3ad8da2](https://github.com/stephenh/ts-proto/commit/3ad8da2f89d7b8958f19b65ef9d24b05856f0397)), closes [#1364](https://github.com/stephenh/ts-proto/issues/1364) [#1282](https://github.com/stephenh/ts-proto/issues/1282)
+
+## [2.25.3](https://github.com/stephenh/ts-proto/compare/v2.25.2...v2.25.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep null google.protobuf.Value fields in fromJSON ([#1363](https://github.com/stephenh/ts-proto/issues/1363)) ([35c2514](https://github.com/stephenh/ts-proto/commit/35c2514ec18a7010840e6dd6df257064d35fa934)), closes [#1362](https://github.com/stephenh/ts-proto/issues/1362)
+
+## [2.25.2](https://github.com/stephenh/ts-proto/compare/v2.25.1...v2.25.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* serialize default Duration JSON as a string instead of an object ([#1359](https://github.com/stephenh/ts-proto/issues/1359)) ([4619a28](https://github.com/stephenh/ts-proto/commit/4619a2816ccd39450af500f18472b249d2b53a7a)), closes [#1304](https://github.com/stephenh/ts-proto/issues/1304)
+
+## [2.25.1](https://github.com/stephenh/ts-proto/compare/v2.25.0...v2.25.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* encode proto2 enums without a zero member ([#1358](https://github.com/stephenh/ts-proto/issues/1358)) ([93ca74f](https://github.com/stephenh/ts-proto/commit/93ca74fdc12cb53b268627ab447f496e7d7f7f03)), closes [#643](https://github.com/stephenh/ts-proto/issues/643) [#657](https://github.com/stephenh/ts-proto/issues/657)
+
+# [2.25.0](https://github.com/stephenh/ts-proto/compare/v2.24.3...v2.25.0) (2026-12-13)
+
+
+### Features
+
+* generate a NestJS packageDefinition for outputServices=grpc-js ([#1346](https://github.com/stephenh/ts-proto/issues/1346)) ([bd0afb7](https://github.com/stephenh/ts-proto/commit/bd0afb78a6505dd3fa9ee1e0b46e75d46e248697)), closes [#1344](https://github.com/stephenh/ts-proto/issues/1344)
+
+## [2.24.3](https://github.com/stephenh/ts-proto/compare/v2.24.2...v2.24.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* build unsigned Long for unsigned 64-bit values in fromPartial ([#1348](https://github.com/stephenh/ts-proto/issues/1348)) ([e4b8957](https://github.com/stephenh/ts-proto/commit/e4b89571f5ec3a82b2205fe94a6e3c4fbf2f8b8d)), closes [#1347](https://github.com/stephenh/ts-proto/issues/1347) [#1343](https://github.com/stephenh/ts-proto/issues/1343)
+* convert jstype values to bigint when encoding repeated and optional fields ([#1350](https://github.com/stephenh/ts-proto/issues/1350)) ([5537e06](https://github.com/stephenh/ts-proto/commit/5537e0649cc7824b76dd85a303fd8ff41128a877)), closes [#1349](https://github.com/stephenh/ts-proto/issues/1349)
+
+## [2.24.2](https://github.com/stephenh/ts-proto/compare/v2.24.1...v2.24.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* preserve numeric segment underscores in camelCase fields when nestJs is enabled ([#1345](https://github.com/stephenh/ts-proto/issues/1345)) ([3467e41](https://github.com/stephenh/ts-proto/commit/3467e41417c619879c3c1f90037485b2242d7d52)), closes [#1079](https://github.com/stephenh/ts-proto/issues/1079) [#1079](https://github.com/stephenh/ts-proto/issues/1079)
+
+## [2.24.1](https://github.com/stephenh/ts-proto/compare/v2.24.0...v2.24.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* convert FieldMask map values in fromJSON and toJSON ([#1337](https://github.com/stephenh/ts-proto/issues/1337)) ([921256e](https://github.com/stephenh/ts-proto/commit/921256e1d6ac0f174472e3d54f8e33470236af97)), closes [#1336](https://github.com/stephenh/ts-proto/issues/1336)
+
+# [2.24.0](https://github.com/stephenh/ts-proto/compare/v2.23.15...v2.24.0) (2026-12-06)
+
+
+### Features
+
+* cancel grpc-web unary calls when the observable is unsubscribed ([#1339](https://github.com/stephenh/ts-proto/issues/1339)) ([d807a11](https://github.com/stephenh/ts-proto/commit/d807a1164172cc411073c3ed2e414a1c4aa96f37)), closes [#665](https://github.com/stephenh/ts-proto/issues/665) [#309](https://github.com/stephenh/ts-proto/issues/309)
+* pass the grpc-js call to NestJS controllers with addGrpcMetadata ([#1340](https://github.com/stephenh/ts-proto/issues/1340)) ([579b4a4](https://github.com/stephenh/ts-proto/commit/579b4a4306c9152cd0dfd16208f62716ec42b5d6)), closes [#322](https://github.com/stephenh/ts-proto/issues/322)
+
+## [2.23.15](https://github.com/stephenh/ts-proto/compare/v2.23.14...v2.23.15) (2026-12-06)
+
+
+### Bug Fixes
+
+* load NestJS protobufjs wrappers in native ESM ([#1341](https://github.com/stephenh/ts-proto/issues/1341)) ([c93ffe7](https://github.com/stephenh/ts-proto/commit/c93ffe76e0d35178deb8155913ecbb82783fd53e))
+
+## [2.23.14](https://github.com/stephenh/ts-proto/compare/v2.23.13...v2.23.14) (2026-12-06)
+
+
+### Bug Fixes
+
+* read unsigned 64-bit values as unsigned Long in fromJSON ([#1343](https://github.com/stephenh/ts-proto/issues/1343)) ([d6d0e85](https://github.com/stephenh/ts-proto/commit/d6d0e859eacf5a0f2c148ceb85066e2fecb244fd)), closes [#1342](https://github.com/stephenh/ts-proto/issues/1342)
+
 ## [2.23.13](https://github.com/stephenh/ts-proto/compare/v2.23.12...v2.23.13) (2026-12-04)
 
 

@@ -16,7 +16,7 @@ export interface StructMessage {
   list: Array<any> | undefined;
 }
 
-export const _PACKAGE_NAME = "";
+export const PACKAGE_NAME = "";
 
 function createBaseStructMessage(): StructMessage {
   return { value: undefined, any: undefined, list: undefined };

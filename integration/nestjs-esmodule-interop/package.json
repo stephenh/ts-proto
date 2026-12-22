@@ -1,0 +1,6 @@
+{
+  "name": "nestjs-esmodule-interop",
+  "version": "0",
+  "private": true,
+  "type": "module"
+}

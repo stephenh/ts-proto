@@ -115,7 +115,7 @@ export const NullValueMessage: MessageFns<NullValueMessage> = {
 
             const entry4 = NullValueMessage_MapNullValueEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.mapNullValue[entry4.key] = entry4.value;
+              setMapEntry(message.mapNullValue, entry4.key, entry4.value);
             }
             continue;
           }
@@ -220,7 +220,7 @@ export const NullValueMessage: MessageFns<NullValueMessage> = {
       if (entries.length > 0) {
         obj.mapNullValue = {};
         entries.forEach(([k, v]) => {
-          obj.mapNullValue[k] = nullValueToJSON(v);
+          setMapEntry(obj.mapNullValue, k, nullValueToJSON(v));
         });
       }
     }
@@ -244,7 +244,7 @@ export const NullValueMessage: MessageFns<NullValueMessage> = {
     message.mapNullValue = (globalThis.Object.entries(object.mapNullValue ?? {}) as [string, NullValue][]).reduce(
       (acc: { [key: string]: NullValue }, [key, value]: [string, NullValue]) => {
         if (value !== undefined) {
-          acc[key] = value as NullValue;
+          setMapEntry(acc, key, value as NullValue);
         }
         return acc;
       },
@@ -366,6 +366,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

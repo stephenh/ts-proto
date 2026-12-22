@@ -17,10 +17,12 @@ export interface JoinRoomAction {
 }
 
 export interface RoomMessage {
-  action: { $case: "create"; create: CreateRoomAction } | { $case: "join"; join: JoinRoomAction } | {
-    $case: "leaveReason";
-    leaveReason: string;
-  } | undefined;
+  action:
+    | { $case: "create"; create: CreateRoomAction }
+    | { $case: "join"; join: JoinRoomAction }
+    | { $case: "leaveReason"; leaveReason: string }
+    | { $case: "kick_reason"; kick_reason: string }
+    | undefined;
 }
 
 function createBaseCreateRoomAction(): CreateRoomAction {
@@ -179,6 +181,9 @@ export const RoomMessage: MessageFns<RoomMessage> = {
       case "leaveReason":
         writer.uint32(26).string(message.action.leaveReason);
         break;
+      case "kick_reason":
+        writer.uint32(34).string(message.action.kick_reason);
+        break;
     }
     return writer;
   },
@@ -220,6 +225,14 @@ export const RoomMessage: MessageFns<RoomMessage> = {
             message.action = { $case: "leaveReason", leaveReason: reader.string() };
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.action = { $case: "kick_reason", kick_reason: reader.string() };
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -242,6 +255,8 @@ export const RoomMessage: MessageFns<RoomMessage> = {
         ? { $case: "leaveReason", leaveReason: globalThis.String(object.leaveReason) }
         : isSet(object.leave_reason)
         ? { $case: "leaveReason", leaveReason: globalThis.String(object.leave_reason) }
+        : isSet(object.kick_reason)
+        ? { $case: "kick_reason", kick_reason: globalThis.String(object.kick_reason) }
         : undefined,
     };
   },
@@ -254,6 +269,8 @@ export const RoomMessage: MessageFns<RoomMessage> = {
       obj.join = JoinRoomAction.toJSON(message.action.join);
     } else if (message.action?.$case === "leaveReason") {
       obj.leaveReason = message.action.leaveReason;
+    } else if (message.action?.$case === "kick_reason") {
+      obj.kick_reason = message.action.kick_reason;
     }
     return obj;
   },
@@ -279,6 +296,12 @@ export const RoomMessage: MessageFns<RoomMessage> = {
       case "leaveReason": {
         if (object.action?.leaveReason !== undefined && object.action?.leaveReason !== null) {
           message.action = { $case: "leaveReason", leaveReason: object.action.leaveReason };
+        }
+        break;
+      }
+      case "kick_reason": {
+        if (object.action?.kick_reason !== undefined && object.action?.kick_reason !== null) {
+          message.action = { $case: "kick_reason", kick_reason: object.action.kick_reason };
         }
         break;
       }

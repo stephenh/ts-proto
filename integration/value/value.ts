@@ -16,10 +16,20 @@ export interface ValueMessage {
   repeatedAny: any[];
   repeatedStrings: string[];
   structValue: { [key: string]: any } | undefined;
+  oneofValue?: any | undefined;
+  oneofString?: string | undefined;
 }
 
 function createBaseValueMessage(): ValueMessage {
-  return { value: undefined, anyList: undefined, repeatedAny: [], repeatedStrings: [], structValue: undefined };
+  return {
+    value: undefined,
+    anyList: undefined,
+    repeatedAny: [],
+    repeatedStrings: [],
+    structValue: undefined,
+    oneofValue: undefined,
+    oneofString: undefined,
+  };
 }
 
 export const ValueMessage: MessageFns<ValueMessage> = {
@@ -38,6 +48,12 @@ export const ValueMessage: MessageFns<ValueMessage> = {
     }
     if (message.structValue !== undefined) {
       Struct.encode(Struct.wrap(message.structValue), writer.uint32(42).fork()).join();
+    }
+    if (message.oneofValue !== undefined) {
+      Value.encode(Value.wrap(message.oneofValue), writer.uint32(50).fork()).join();
+    }
+    if (message.oneofString !== undefined) {
+      writer.uint32(58).string(message.oneofString);
     }
     return writer;
   },
@@ -95,6 +111,22 @@ export const ValueMessage: MessageFns<ValueMessage> = {
             message.structValue = Struct.unwrap(Struct.decode(reader, reader.uint32()));
             continue;
           }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.oneofValue = Value.unwrap(Value.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 7: {
+            if (tag !== 58) {
+              break;
+            }
+
+            message.oneofString = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -109,13 +141,15 @@ export const ValueMessage: MessageFns<ValueMessage> = {
 
   fromJSON(object: any): ValueMessage {
     return {
-      value: isSet(object?.value) ? object.value : undefined,
+      value: object?.value !== undefined ? object.value : undefined,
       anyList: globalThis.Array.isArray(object.anyList) ? [...object.anyList] : undefined,
       repeatedAny: globalThis.Array.isArray(object?.repeatedAny) ? [...object.repeatedAny] : [],
       repeatedStrings: globalThis.Array.isArray(object?.repeatedStrings)
         ? object.repeatedStrings.map((e: any) => globalThis.String(e))
         : [],
       structValue: isObject(object.structValue) ? object.structValue : undefined,
+      oneofValue: object?.oneofValue !== undefined ? object.oneofValue : undefined,
+      oneofString: isSet(object.oneofString) ? globalThis.String(object.oneofString) : undefined,
     };
   },
 
@@ -136,6 +170,12 @@ export const ValueMessage: MessageFns<ValueMessage> = {
     if (message.structValue !== undefined) {
       obj.structValue = message.structValue;
     }
+    if (message.oneofValue !== undefined) {
+      obj.oneofValue = message.oneofValue;
+    }
+    if (message.oneofString !== undefined) {
+      obj.oneofString = message.oneofString;
+    }
     return obj;
   },
 
@@ -149,6 +189,8 @@ export const ValueMessage: MessageFns<ValueMessage> = {
     message.repeatedAny = object.repeatedAny?.map((e) => e) || [];
     message.repeatedStrings = object.repeatedStrings?.map((e) => e) || [];
     message.structValue = object.structValue ?? undefined;
+    message.oneofValue = object.oneofValue === undefined ? undefined : object.oneofValue;
+    message.oneofString = object.oneofString ?? undefined;
     return message;
   },
 };

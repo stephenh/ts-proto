@@ -346,7 +346,7 @@ export const UInt64Value: MessageFns<UInt64Value> = {
   },
 
   fromJSON(object: any): UInt64Value {
-    return { value: isSet(object.value) ? Long.fromValue(object.value) : Long.UZERO };
+    return { value: isSet(object.value) ? Long.fromValue(object.value, true) : Long.UZERO };
   },
 
   toJSON(message: UInt64Value): unknown {
@@ -362,7 +362,9 @@ export const UInt64Value: MessageFns<UInt64Value> = {
   },
   fromPartial<I extends Exact<DeepPartial<UInt64Value>, I>>(object: I): UInt64Value {
     const message = createBaseUInt64Value();
-    message.value = (object.value !== undefined && object.value !== null) ? Long.fromValue(object.value) : Long.UZERO;
+    message.value = (object.value !== undefined && object.value !== null)
+      ? Long.fromValue(object.value, true)
+      : Long.UZERO;
     return message;
   },
 };

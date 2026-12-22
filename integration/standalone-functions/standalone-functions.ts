@@ -70,7 +70,7 @@ export function parentDecode(input: BinaryReader | Uint8Array, length?: number):
 
           const entry1 = parent_ChildrenEntryDecode(reader, reader.uint32());
           if (entry1.value !== undefined) {
-            message.children[entry1.key] = entry1.value;
+            setMapEntry(message.children, entry1.key, entry1.value);
           }
           continue;
         }
@@ -134,7 +134,7 @@ export function parentToJSON(message: Parent): unknown {
     if (entries.length > 0) {
       obj.children = {};
       entries.forEach(([k, v]) => {
-        obj.children[k] = parent_ChildToJSON(v);
+        setMapEntry(obj.children, k, parent_ChildToJSON(v));
       });
     }
   }
@@ -155,7 +155,7 @@ export function parentFromPartial<I extends Exact<DeepPartial<Parent>, I>>(objec
   message.children = (globalThis.Object.entries(object.children ?? {}) as [string, Parent_Child][]).reduce(
     (acc: { [key: string]: Parent_Child }, [key, value]: [string, Parent_Child]) => {
       if (value !== undefined) {
-        acc[key] = parent_ChildFromPartial(value);
+        setMapEntry(acc, key, parent_ChildFromPartial(value));
       }
       return acc;
     },
@@ -390,4 +390,12 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }

@@ -85,7 +85,7 @@ export const Proto2TestMessage: MessageFns<Proto2TestMessage> = {
 
             const entry4 = Proto2TestMessage_MapValueEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined && entry4.key !== undefined) {
-              message.mapValue[entry4.key] = entry4.value;
+              setMapEntry(message.mapValue, entry4.key, entry4.value);
             }
             continue;
           }
@@ -139,7 +139,7 @@ export const Proto2TestMessage: MessageFns<Proto2TestMessage> = {
       if (entries.length > 0) {
         obj.mapValue = {};
         entries.forEach(([k, v]) => {
-          obj.mapValue[k] = v;
+          setMapEntry(obj.mapValue, k, v);
         });
       }
     }
@@ -157,7 +157,7 @@ export const Proto2TestMessage: MessageFns<Proto2TestMessage> = {
     message.mapValue = (globalThis.Object.entries(object.mapValue ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.String(value);
+          setMapEntry(acc, key, globalThis.String(value));
         }
         return acc;
       },
@@ -275,6 +275,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

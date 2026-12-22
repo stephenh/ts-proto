@@ -31,11 +31,11 @@ export interface Villain {
 export const HERO_PACKAGE_NAME = "hero";
 
 export interface HeroServiceClient {
-  findOneHero(request: HeroById, metadata: Metadata, ...rest: any): Observable<Hero>;
+  findOneHero(request: HeroById, metadata?: Metadata, ...rest: any): Observable<Hero>;
 
-  findOneVillain(request: VillainById, metadata: Metadata, ...rest: any): Observable<Villain>;
+  findOneVillain(request: VillainById, metadata?: Metadata, ...rest: any): Observable<Villain>;
 
-  findManyVillain(request: Observable<VillainById>, metadata: Metadata, ...rest: any): Observable<Villain>;
+  findManyVillain(request: Observable<VillainById>, metadata?: Metadata, ...rest: any): Observable<Villain>;
 }
 
 export interface HeroServiceController {

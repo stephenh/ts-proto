@@ -246,7 +246,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
-              message.nameLookup[entry2.key] = entry2.value;
+              setMapEntry(message.nameLookup, entry2.key, entry2.value);
             }
             continue;
           }
@@ -333,7 +333,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       if (entries.length > 0) {
         obj.nameLookup = {};
         entries.forEach(([k, v]) => {
-          obj.nameLookup[k] = v;
+          setMapEntry(obj.nameLookup, k, v);
         });
       }
     }
@@ -363,7 +363,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     message.nameLookup = (globalThis.Object.entries(object.nameLookup ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = globalThis.String(value);
+          setMapEntry(acc, key, globalThis.String(value));
         }
         return acc;
       },
@@ -862,15 +862,15 @@ export const Numbers: MessageFns<Numbers> = {
       int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
       int64: isSet(object.int64) ? Long.fromValue(object.int64) : Long.ZERO,
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64) : Long.UZERO,
+      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : Long.UZERO,
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
       sint64: isSet(object.sint64) ? Long.fromValue(object.sint64) : Long.ZERO,
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64) : Long.UZERO,
+      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64, true) : Long.UZERO,
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
       sfixed64: isSet(object.sfixed64) ? Long.fromValue(object.sfixed64) : Long.ZERO,
       manyUint64: globalThis.Array.isArray(object?.manyUint64)
-        ? object.manyUint64.map((e: any) => Long.fromValue(e))
+        ? object.manyUint64.map((e: any) => Long.fromValue(e, true))
         : [],
     };
   },
@@ -930,7 +930,7 @@ export const Numbers: MessageFns<Numbers> = {
     message.int64 = (object.int64 !== undefined && object.int64 !== null) ? Long.fromValue(object.int64) : Long.ZERO;
     message.uint32 = object.uint32 ?? 0;
     message.uint64 = (object.uint64 !== undefined && object.uint64 !== null)
-      ? Long.fromValue(object.uint64)
+      ? Long.fromValue(object.uint64, true)
       : Long.UZERO;
     message.sint32 = object.sint32 ?? 0;
     message.sint64 = (object.sint64 !== undefined && object.sint64 !== null)
@@ -938,13 +938,13 @@ export const Numbers: MessageFns<Numbers> = {
       : Long.ZERO;
     message.fixed32 = object.fixed32 ?? 0;
     message.fixed64 = (object.fixed64 !== undefined && object.fixed64 !== null)
-      ? Long.fromValue(object.fixed64)
+      ? Long.fromValue(object.fixed64, true)
       : Long.UZERO;
     message.sfixed32 = object.sfixed32 ?? 0;
     message.sfixed64 = (object.sfixed64 !== undefined && object.sfixed64 !== null)
       ? Long.fromValue(object.sfixed64)
       : Long.ZERO;
-    message.manyUint64 = object.manyUint64?.map((e) => Long.fromValue(e)) || [];
+    message.manyUint64 = object.manyUint64?.map((e) => Long.fromValue(e, true)) || [];
     return message;
   },
 };
@@ -974,6 +974,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

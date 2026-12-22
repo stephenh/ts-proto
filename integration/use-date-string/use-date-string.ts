@@ -98,7 +98,7 @@ export const Todo: MessageFns<Todo> = {
 
             const entry5 = Todo_MapOfTimestampsEntry.decode(reader, reader.uint32());
             if (entry5.value !== undefined) {
-              message.mapOfTimestamps[entry5.key] = entry5.value;
+              setMapEntry(message.mapOfTimestamps, entry5.key, entry5.value);
             }
             continue;
           }
@@ -177,7 +177,7 @@ export const Todo: MessageFns<Todo> = {
       if (entries.length > 0) {
         obj.mapOfTimestamps = {};
         entries.forEach(([k, v]) => {
-          obj.mapOfTimestamps[k] = v;
+          setMapEntry(obj.mapOfTimestamps, k, v);
         });
       }
     }
@@ -196,7 +196,7 @@ export const Todo: MessageFns<Todo> = {
     message.mapOfTimestamps = (globalThis.Object.entries(object.mapOfTimestamps ?? {}) as [string, string][]).reduce(
       (acc: { [key: string]: string }, [key, value]: [string, string]) => {
         if (value !== undefined) {
-          acc[key] = value;
+          setMapEntry(acc, key, value);
         }
         return acc;
       },
@@ -325,6 +325,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

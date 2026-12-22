@@ -18,6 +18,7 @@
     "import-mapping/mapping.ts",
     "extension-import",
     "simple-esmodule-interop",
+    "nestjs-esmodule-interop",
     "fieldoption-jstype*"
   ]
 }

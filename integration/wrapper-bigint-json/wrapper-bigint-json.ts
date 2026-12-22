@@ -87,7 +87,7 @@ export const Wrappers: MessageFns<Wrappers> = {
 
             const entry3 = Wrappers_Int64MapEntry.decode(reader, reader.uint32());
             if (entry3.value !== undefined) {
-              message.int64Map[entry3.key] = entry3.value;
+              setMapEntry(message.int64Map, entry3.key, entry3.value);
             }
             continue;
           }
@@ -98,7 +98,7 @@ export const Wrappers: MessageFns<Wrappers> = {
 
             const entry4 = Wrappers_Uint64MapEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.uint64Map[entry4.key] = entry4.value;
+              setMapEntry(message.uint64Map, entry4.key, entry4.value);
             }
             continue;
           }
@@ -188,7 +188,7 @@ export const Wrappers: MessageFns<Wrappers> = {
       if (entries.length > 0) {
         obj.int64Map = {};
         entries.forEach(([k, v]) => {
-          obj.int64Map[k] = v?.toString();
+          setMapEntry(obj.int64Map, k, v?.toString());
         });
       }
     }
@@ -197,7 +197,7 @@ export const Wrappers: MessageFns<Wrappers> = {
       if (entries.length > 0) {
         obj.uint64Map = {};
         entries.forEach(([k, v]) => {
-          obj.uint64Map[k] = v?.toString();
+          setMapEntry(obj.uint64Map, k, v?.toString());
         });
       }
     }
@@ -214,7 +214,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     message.int64Map = (globalThis.Object.entries(object.int64Map ?? {}) as [string, bigint | undefined][]).reduce(
       (acc: { [key: string]: bigint | undefined }, [key, value]: [string, bigint | undefined]) => {
         if (value !== undefined) {
-          acc[key] = BigInt(value);
+          setMapEntry(acc, key, BigInt(value));
         }
         return acc;
       },
@@ -223,7 +223,7 @@ export const Wrappers: MessageFns<Wrappers> = {
     message.uint64Map = (globalThis.Object.entries(object.uint64Map ?? {}) as [string, bigint | undefined][]).reduce(
       (acc: { [key: string]: bigint | undefined }, [key, value]: [string, bigint | undefined]) => {
         if (value !== undefined) {
-          acc[key] = BigInt(value);
+          setMapEntry(acc, key, BigInt(value));
         }
         return acc;
       },
@@ -424,6 +424,14 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

@@ -38,6 +38,8 @@ message PleaseChoose {
     bytes buncha_bytes = 10;
 
     StateEnum anEnum = 11;
+
+    google.protobuf.Value a_value = 14;
   }
 
   uint32 age = 5;

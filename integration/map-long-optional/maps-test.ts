@@ -12,8 +12,8 @@ describe('maps-test', () => {
 
     expect(test).toEqual({
       map: new Map([
-        [new Long(1, 0, false), new Long(2, 0, false)],
-        [new Long(3, 0, false), new Long(4, 0, false)]
+        [new Long(1, 0, true), new Long(2, 0, false)],
+        [new Long(3, 0, true), new Long(4, 0, false)]
       ])
     });
 
@@ -41,5 +41,13 @@ describe('maps-test', () => {
     expect(MapBigInt.toJSON(test)).toEqual({
       map: { '18446744073709551615': '5', '1': '2' }
     });
+  });
+
+  it('reads fixed64 keys above the int64 range in fromJSON', () => {
+    const json = { map: { '18446744073709551615': '5' } };
+    const test = MapBigInt.fromJSON(json);
+
+    expect([...test.map!.keys()]).toEqual([Long.fromString('18446744073709551615', true)]);
+    expect(MapBigInt.toJSON(test)).toEqual(json);
   });
 })

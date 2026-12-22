@@ -375,6 +375,17 @@ describe("simple", () => {
     expect(s2.child).toEqual({ name: "b", type: Child_Type.UNKNOWN });
   });
 
+  it("keeps __proto__ map keys", () => {
+    const nameLookup = JSON.parse('{ "__proto__": "a", "b": "c" }');
+    const entries = Object.entries(nameLookup);
+
+    const partial = SimpleWithMap.fromPartial({ nameLookup });
+    expect(Object.entries(partial.nameLookup)).toEqual(entries);
+    const decoded = SimpleWithMap.decode(SimpleWithMap.encode(partial).finish());
+    expect(Object.entries(decoded.nameLookup)).toEqual(entries);
+    expect(JSON.stringify(SimpleWithMap.toJSON(decoded))).toEqual(JSON.stringify({ nameLookup }));
+  });
+
   it("can fromPartial on maps with falsey values", () => {
     const s1 = SimpleWithMap.fromPartial({
       intLookup: { 1: 2, 2: 0 },
@@ -468,5 +479,17 @@ describe("simple", () => {
     expect(fieldNumbers).not.toContain(6);
     expect(fieldNumbers).not.toContain(8);
     expect(Array.from(encoded)).toEqual(Array.from(PbSimple.encode(PbSimple.fromObject({})).finish()));
+  });
+
+  it.each([
+    { state: StateEnum.UNKNOWN, expected: [] },
+    { state: StateEnum.ON, expected: [32, 2] },
+  ])("omits only the zero default for proto3 state $state", (example) => {
+    // Given a proto3 message with an explicit state
+    const message = Simple.create({ state: example.state });
+    // When we encode it
+    const bytes = Simple.encode(message).finish();
+    // Then field 4 appears only for a nonzero state
+    expect(Array.from(bytes)).toEqual(example.expected);
   });
 });
