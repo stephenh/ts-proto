@@ -1,3 +1,10 @@
+## [2.25.3](https://github.com/stephenh/ts-proto/compare/v2.25.2...v2.25.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep null google.protobuf.Value fields in fromJSON ([#1363](https://github.com/stephenh/ts-proto/issues/1363)) ([35c2514](https://github.com/stephenh/ts-proto/commit/35c2514ec18a7010840e6dd6df257064d35fa934)), closes [#1362](https://github.com/stephenh/ts-proto/issues/1362)
+
 ## [2.25.2](https://github.com/stephenh/ts-proto/compare/v2.25.1...v2.25.2) (2026-12-21)
 
 
