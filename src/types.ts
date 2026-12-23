@@ -775,7 +775,9 @@ export function toTypeName(
       return finalize(code`{ [key: ${keyType} ]: ${valueType} }`, ensureOptional);
     }
     if (ctx.options.useReadonlyTypes) {
-      return finalize(code`readonly ${type}[]`, ensureOptional);
+      // FieldMask is itself a `readonly string[]`, and `readonly readonly string[][]` doesn't parse
+      const item = field.typeName === ".google.protobuf.FieldMask" ? code`(${type})` : type;
+      return finalize(code`readonly ${item}[]`, ensureOptional);
     }
     return finalize(code`${type}[]`, ensureOptional);
   }

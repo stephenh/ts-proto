@@ -10,6 +10,7 @@ describe("use-readonly-types", () => {
       subEntity: { subVal: 42 },
       subEntityArray: [{ subVal: 42 }, { subVal: 43 }],
       fieldMask: ["the", "mask"],
+      fieldMaskArray: [["another"], ["mask"]],
       listValue: ["the", "list"],
       structValue: { the: "struct" },
       oneOfValue: { $case: "theStringValue", theStringValue: "theString" },
@@ -27,6 +28,7 @@ describe("use-readonly-types", () => {
       subEntity: m.subEntity,
       subEntityArray: m.subEntityArray,
       fieldMask: m.fieldMask,
+      fieldMaskArray: m.fieldMaskArray,
       listValue: m.listValue,
       structValue: m.structValue,
       oneOfValue: m.oneOfValue,
@@ -41,6 +43,7 @@ describe("use-readonly-types", () => {
       subEntity: m.subEntity,
       subEntityArray: m.subEntityArray,
       fieldMask: m.fieldMask,
+      fieldMaskArray: m.fieldMaskArray,
       listValue: m.listValue,
       structValue: m.structValue,
     });
@@ -52,6 +55,7 @@ describe("use-readonly-types", () => {
       subEntity: m.subEntity,
       subEntityArray: m.subEntityArray,
       fieldMask: m.fieldMask,
+      fieldMaskArray: m.fieldMaskArray,
       listValue: m.listValue,
       structValue: m.structValue,
     });
