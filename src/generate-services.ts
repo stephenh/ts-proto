@@ -57,8 +57,9 @@ export function generateService(
     }
 
     // the grpc-web clients auto-`fromPartial` the input before handing off to grpc-web's
-    // serde runtime, so it's okay to accept partial results from the client
-    const partialInput = options.outputClientImpl === "grpc-web";
+    // serde runtime, so it's okay to accept partial results from the client (unless
+    // `fromPartial` is turned off)
+    const partialInput = options.outputClientImpl === "grpc-web" && options.outputPartialMethods;
     const inputType = requestType(ctx, methodDesc, partialInput);
     params.push(code`request: ${inputType}`);
 
