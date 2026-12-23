@@ -1,3 +1,11 @@
+## [2.25.6](https://github.com/stephenh/ts-proto/compare/v2.25.5...v2.25.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* decode URL-safe base64 bytes in browser fromJSON ([#1371](https://github.com/stephenh/ts-proto/issues/1371)) ([4ef6203](https://github.com/stephenh/ts-proto/commit/4ef6203b7f2504621c7dff9ef25fa2a3a2c03727)), closes [#1367](https://github.com/stephenh/ts-proto/issues/1367)
+* emit valid types for repeated FieldMask with useReadonlyTypes ([#1372](https://github.com/stephenh/ts-proto/issues/1372)) ([15a29b4](https://github.com/stephenh/ts-proto/commit/15a29b462c047e6ba63c7cbb077a89848e3cb505))
+
 ## [2.25.5](https://github.com/stephenh/ts-proto/compare/v2.25.4...v2.25.5) (2026-12-22)
 
 
