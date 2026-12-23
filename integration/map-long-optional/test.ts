@@ -63,7 +63,7 @@ export const MapBigInt: MessageFns<MapBigInt> = {
               if (message.map === undefined) {
                 message.map = new Map();
               }
-              message.map!.set(entry1.key, entry1.value);
+              setLongMapEntry(message.map!, entry1.key, entry1.value);
             }
             continue;
           }
@@ -260,6 +260,16 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setLongMapEntry<T>(map: Map<Long, T>, key: Long, value: T): void {
+  for (const existing of map.keys()) {
+    if (existing.equals(key)) {
+      map.set(existing, value);
+      return;
+    }
+  }
+  map.set(key, value);
 }
 
 export interface MessageFns<T> {

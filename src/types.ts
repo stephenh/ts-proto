@@ -836,6 +836,23 @@ export function shouldGenerateJSMapType(ctx: Context, message: DescriptorProto, 
   );
 }
 
+/**
+ * For a protobuf map field, whether setting an entry in the generated JS Map must replace an existing key that is
+ * equal by value. JavaScript Map compares keys by identity, so a Long key under `forceLong=long` needs a lookup;
+ * other map key types are primitives and already compare by value.
+ */
+export function shouldReplaceEqualMapKey(
+  ctx: Context,
+  messageDesc: DescriptorProto,
+  field: FieldDescriptorProto,
+): boolean {
+  if (ctx.options.forceLong !== LongOption.LONG) {
+    return false;
+  }
+  const mapType = detectMapType(ctx, messageDesc, field);
+  return !!mapType && isLong(mapType.keyField) && shouldGenerateJSMapType(ctx, messageDesc, field);
+}
+
 export function detectMapType(
   ctx: Context,
   messageDesc: DescriptorProto,

@@ -99,6 +99,7 @@ import {
   packedField,
   packedType,
   shouldGenerateJSMapType,
+  shouldReplaceEqualMapKey,
   toReaderCall,
   toTypeName,
   valueTypeName,
@@ -548,7 +549,7 @@ export function makeUtils(options: Options): Utils {
     ...makeTimestampMethods(options, longs, bytes),
     ...longs,
     ...makeComparisonUtils(),
-    ...makeMapUtils(bytes),
+    ...makeMapUtils(bytes, longs),
     ...makeNiceGrpcServerStreamingMethodResult(options),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
@@ -1351,7 +1352,7 @@ function makeComparisonUtils() {
   return { isObject, isSet };
 }
 
-function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
+function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>, longs: ReturnType<typeof makeLongUtils>) {
   // Assigning to `__proto__` replaces the prototype of the object instead of adding an entry.
   const setMapEntry = conditionalOutput(
     "setMapEntry",
@@ -1366,7 +1367,23 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
     `,
   );
 
-  return { setMapEntry };
+  // A JavaScript Map compares Long keys by identity, so a duplicate key on the wire would add a second entry.
+  const setLongMapEntry = conditionalOutput(
+    "setLongMapEntry",
+    code`
+      function setLongMapEntry<T>(map: Map<${longs.Long}, T>, key: ${longs.Long}, value: T): void {
+        for (const existing of map.keys()) {
+          if (existing.equals(key)) {
+            map.set(existing, value);
+            return;
+          }
+        }
+        map.set(key, value);
+      }
+    `,
+  );
+
+  return { setMapEntry, setLongMapEntry };
 }
 
 function makeNiceGrpcServerStreamingMethodResult(options: Options) {
@@ -1751,7 +1768,11 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
         let valueSetterSnippet: Code;
         if (generateMapType) {
-          valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          if (shouldReplaceEqualMapKey(ctx, messageDesc, field)) {
+            valueSetterSnippet = code`${ctx.utils.setLongMapEntry}(${messageProperty}${maybeNonNullAssertion}, ${varName}.key, ${varName}.value)`;
+          } else {
+            valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          }
         } else {
           valueSetterSnippet = setMapEntry(
             ctx,

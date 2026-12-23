@@ -50,4 +50,17 @@ describe('maps-test', () => {
     expect([...test.map!.keys()]).toEqual([Long.fromString('18446744073709551615', true)]);
     expect(MapBigInt.toJSON(test)).toEqual(json);
   });
+
+  it('keeps the last value when the same fixed64 key appears twice on the wire', () => {
+    const key = Long.fromString('18446744073709551615', true);
+    const first = MapBigInt.encode(MapBigInt.fromPartial({ map: new Map([[key, Long.fromNumber(10)]]) })).finish();
+    const second = MapBigInt.encode(MapBigInt.fromPartial({ map: new Map([[key, Long.fromNumber(20)]]) })).finish();
+    const decoded = MapBigInt.decode(new Uint8Array([...first, ...second]));
+
+    expect(decoded.map?.size).toBe(1);
+    expect([...decoded.map!.entries()].map(([k, v]) => [k.toString(), v.toString()])).toEqual([
+      ['18446744073709551615', '20'],
+    ]);
+    expect(MapBigInt.encode(decoded).finish().length).toBe(second.length);
+  });
 })

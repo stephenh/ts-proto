@@ -268,7 +268,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry4 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.longLookup.set(entry4.key, entry4.value);
+              setLongMapEntry(message.longLookup, entry4.key, entry4.value);
             }
             continue;
           }
@@ -982,6 +982,16 @@ function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void 
   } else {
     map[key] = value;
   }
+}
+
+function setLongMapEntry<T>(map: Map<Long, T>, key: Long, value: T): void {
+  for (const existing of map.keys()) {
+    if (existing.equals(key)) {
+      map.set(existing, value);
+      return;
+    }
+  }
+  map.set(key, value);
 }
 
 export interface MessageFns<T> {
