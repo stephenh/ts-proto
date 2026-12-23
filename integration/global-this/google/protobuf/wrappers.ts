@@ -724,7 +724,7 @@ function bytesFromBase64(b64: string): Uint8Array {
   if ((gt as any).Buffer) {
     return Uint8Array.from((gt as any).Buffer.from(b64, "base64"));
   } else {
-    const bin = gt.atob(b64);
+    const bin = gt.atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
     const arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; ++i) {
       arr[i] = bin.charCodeAt(i);
