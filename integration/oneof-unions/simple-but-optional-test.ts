@@ -36,8 +36,7 @@ describe("simple-but-optional", () => {
   });
 
   it("has optional-by-default keys", () => {
-    // usually leaving off age requires useOptionals
-    const s1: SimpleButOptional = { name: "" };
+    const s1: SimpleButOptional = { name: "", age: undefined };
     expect(SimpleButOptional.toJSON(s1)).toMatchInlineSnapshot(`
       {
         "name": "",

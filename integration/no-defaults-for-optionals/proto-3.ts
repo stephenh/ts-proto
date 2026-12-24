@@ -9,18 +9,18 @@ export const protobufPackage = "omit";
 export const protobufFileName = "proto-3.proto";
 
 export interface Proto3TestMessage {
-  boolValue?: boolean | undefined;
-  intValue?: number | undefined;
-  stringValue?: string | undefined;
-  optionalBoolValue?: boolean | undefined;
-  optionalIntValue?: number | undefined;
-  optionalStringValue?: string | undefined;
+  boolValue: boolean | undefined;
+  intValue: number | undefined;
+  stringValue: string | undefined;
+  optionalBoolValue: boolean | undefined;
+  optionalIntValue: number | undefined;
+  optionalStringValue: string | undefined;
   mapValue: { [key: string]: string };
 }
 
 export interface Proto3TestMessage_MapValueEntry {
-  key?: string | undefined;
-  value?: string | undefined;
+  key: string | undefined;
+  value: string | undefined;
 }
 
 function createBaseProto3TestMessage(): Proto3TestMessage {

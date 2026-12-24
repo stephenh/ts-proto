@@ -13,6 +13,7 @@ describe("useDate=string", () => {
         jan1: jan1.toISOString(),
         feb1: feb1.toISOString(),
       },
+      optionalTimestamp: undefined,
     }).finish();
 
     expect(Todo.decode(output)).toMatchInlineSnapshot(`
@@ -57,6 +58,7 @@ describe("useDate=string", () => {
         jan1: jan1.toISOString(),
         feb1: feb1.toISOString(),
       },
+      optionalTimestamp: undefined,
     };
     const json = JSON.stringify(t1);
 

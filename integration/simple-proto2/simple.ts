@@ -118,13 +118,13 @@ export interface Issue56 {
 }
 
 export interface OptionalEnum {
-  value?: EnumWithoutZero | undefined;
+  value: EnumWithoutZero | undefined;
 }
 
 export interface EnumDefaults {
-  declared?: EnumWithoutZero | undefined;
-  zeroFirst?: ZeroFirst | undefined;
-  zeroInMiddle?: ZeroInMiddle | undefined;
+  declared: EnumWithoutZero | undefined;
+  zeroFirst: ZeroFirst | undefined;
+  zeroInMiddle: ZeroInMiddle | undefined;
 }
 
 export interface RequiredEnum {

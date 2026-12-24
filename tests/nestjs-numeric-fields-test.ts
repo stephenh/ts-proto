@@ -109,7 +109,7 @@ describe("nestJs numeric segment field names", () => {
     const source = generate("nestJs=true");
     expect(source).toContain("messageTest_30_100: string;");
     expect(source).toContain("messageTest: string;");
-    expect(source).toContain("choice_1Value?: string | undefined;");
+    expect(source).toContain("choice_1Value: string | undefined;");
     expect(source).not.toContain("messageTest30100");
     // Message type names remain unaffected
     expect(source).toContain("export interface Msg1 {");
@@ -155,7 +155,7 @@ describe("nestJs numeric segment field names", () => {
     const source = generate(undefined);
     expect(source).toContain("messageTest30100: string;");
     expect(source).toContain("messageTest: string;");
-    expect(source).toContain("choice1Value?: string | undefined;");
+    expect(source).toContain("choice1Value: string | undefined;");
     expect(source).not.toContain("messageTest_30_100");
   });
 });

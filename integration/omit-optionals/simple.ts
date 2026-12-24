@@ -10,11 +10,11 @@ export const protobufFileName = "simple.proto";
 
 export interface TestMessage {
   field1: boolean;
-  field2?: boolean | undefined;
+  field2: boolean | undefined;
 }
 
 function createBaseTestMessage(): TestMessage {
-  return { field1: false };
+  return { field1: false, field2: undefined };
 }
 
 export const TestMessage: MessageFns<TestMessage> = {

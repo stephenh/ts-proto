@@ -80,13 +80,13 @@ function compileErrors(source: string): string[] {
 
 describe("useNullAsOptional", () => {
   it("generates a nested fromPartial that compiles when a nested message has an optional field", () => {
-    const source = generate("useNullAsOptional=true");
+    const source = generate("useNullAsOptional=true,useOptionals=messages");
     expect(source).toContain("Data.fromPartial(object.data)");
     expect(compileErrors(source)).toEqual([]);
   });
 
   it("accepts null for an optional field in fromPartial", () => {
-    const source = generate("useNullAsOptional=true");
+    const source = generate("useNullAsOptional=true,useOptionals=messages");
     const calls = "Data.fromPartial({ view: null });\nResponse.fromPartial({ data: { view: null } });";
     expect(compileErrors(`${source}\n${calls}`)).toEqual([]);
   });

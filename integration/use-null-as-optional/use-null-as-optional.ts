@@ -17,7 +17,7 @@ export interface ProfileInfo {
 export interface User {
   id: number;
   username: string;
-  profile?: ProfileInfo | null | undefined;
+  profile: ProfileInfo | null | undefined;
 }
 
 export interface UserById {

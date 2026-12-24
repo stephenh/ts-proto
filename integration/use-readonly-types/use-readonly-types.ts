@@ -17,7 +17,7 @@ export interface Entity {
   readonly stringArray: readonly string[];
   readonly subEntity: SubEntity | undefined;
   readonly subEntityArray: readonly SubEntity[];
-  readonly optionalIntVal?: number | undefined;
+  readonly optionalIntVal: number | undefined;
   readonly fieldMask: readonly string[] | undefined;
   readonly listValue: ReadonlyArray<any> | undefined;
   readonly structValue: { readonly [key: string]: any } | undefined;

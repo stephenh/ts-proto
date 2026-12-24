@@ -14,6 +14,7 @@ describe("use-readonly-types", () => {
       listValue: ["the", "list"],
       structValue: { the: "struct" },
       oneOfValue: { $case: "theStringValue", theStringValue: "theString" },
+      optionalIntVal: undefined,
     };
     const jsonFromObject = Entity.toJSON(m);
     const entityFromJSON = Entity.fromJSON(jsonFromObject);

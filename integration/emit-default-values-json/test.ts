@@ -63,13 +63,13 @@ export interface DefaultValuesTest {
   repTruth: boolean[];
   repDescription: string[];
   repData: Uint8Array[];
-  optId?: number | undefined;
-  optChild?: Child | undefined;
-  optState?: StateEnum | undefined;
-  optLong?: number | undefined;
-  optTruth?: boolean | undefined;
-  optDescription?: string | undefined;
-  optData?: Uint8Array | undefined;
+  optId: number | undefined;
+  optChild: Child | undefined;
+  optState: StateEnum | undefined;
+  optLong: number | undefined;
+  optTruth: boolean | undefined;
+  optDescription: string | undefined;
+  optData: Uint8Array | undefined;
   translations: { [key: string]: string };
   timestamp: Date | undefined;
 }

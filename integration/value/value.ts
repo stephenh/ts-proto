@@ -16,8 +16,8 @@ export interface ValueMessage {
   repeatedAny: any[];
   repeatedStrings: string[];
   structValue: { [key: string]: any } | undefined;
-  oneofValue?: any | undefined;
-  oneofString?: string | undefined;
+  oneofValue: any | undefined;
+  oneofString: string | undefined;
 }
 
 function createBaseValueMessage(): ValueMessage {

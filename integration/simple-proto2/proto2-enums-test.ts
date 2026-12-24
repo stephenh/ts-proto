@@ -70,7 +70,7 @@ describe("proto2 enums without a zero member", () => {
 describe("proto2 enum defaults", () => {
   it("encodes a declared default even when it is the second member", () => {
     // Given a field set to its declared default
-    const message = { declared: EnumWithoutZero.B };
+    const message = { declared: EnumWithoutZero.B, zeroFirst: undefined, zeroInMiddle: undefined };
     // When we encode it
     const bytes = EnumDefaults.encode(message).finish();
     // Then field 1 carries the declared value
@@ -87,10 +87,10 @@ describe("proto2 enum defaults", () => {
   });
 
   it.each([
-    { message: { zeroFirst: ZeroFirst.UNKNOWN }, expected: [] },
-    { message: { zeroFirst: ZeroFirst.ON }, expected: [16, 1] },
-    { message: { zeroInMiddle: ZeroInMiddle.INACTIVE }, expected: [] },
-    { message: { zeroInMiddle: ZeroInMiddle.ACTIVE }, expected: [24, 1] },
+    { message: { declared: undefined, zeroFirst: ZeroFirst.UNKNOWN, zeroInMiddle: undefined, }, expected: [] },
+    { message: { declared: undefined, zeroFirst: ZeroFirst.ON, zeroInMiddle: undefined }, expected: [16, 1] },
+    { message: { declared: undefined, zeroFirst: undefined, zeroInMiddle: ZeroInMiddle.INACTIVE }, expected: [] },
+    { message: { declared: undefined, zeroFirst: undefined, zeroInMiddle: ZeroInMiddle.ACTIVE }, expected: [24, 1] },
   ])("omits only zero when encoding $message regardless of declaration order", (example) => {
     // Given an optional enum with a zero member
     const message = example.message;

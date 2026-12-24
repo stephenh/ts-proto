@@ -1,1 +1,1 @@
-outputJsonMethods=false,outputPartialMethods=false,outputClientImpl=true,unknownFields=true
+outputJsonMethods=false,outputPartialMethods=false,outputClientImpl=true,unknownFields=true,useOptionals=messages

@@ -42,7 +42,7 @@ export function enumWithoutZeroToJSON(object: EnumWithoutZero): string {
 }
 
 export interface OptionalEnum {
-  value?: EnumWithoutZero | undefined;
+  value: EnumWithoutZero | undefined;
 }
 
 function createBaseOptionalEnum(): OptionalEnum {
