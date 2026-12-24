@@ -37,4 +37,15 @@ describe("64-bit wrapper types with forceLong=bigint", () => {
     expect(message).toEqual(wrappers);
     expect(Wrappers.decode(Wrappers.encode(message).finish())).toEqual(wrappers);
   });
+
+  it("reads values in exponent notation in fromJSON", () => {
+    const message = Wrappers.fromJSON({
+      int64: "1e3",
+      uint64: "1.8446744073709551615e19",
+      int64Map: { a: "-5e0" },
+    });
+    expect(message.int64).toEqual(BigInt(1000));
+    expect(message.uint64).toEqual(BigInt("18446744073709551615"));
+    expect(message.int64Map).toEqual({ a: BigInt(-5) });
+  });
 });

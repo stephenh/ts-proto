@@ -102,6 +102,23 @@ describe("number", () => {
     expect(Numbers.toJSON(s1)).toEqual({ uint64: max, fixed64: max, manyUint64: [max] });
   });
 
+  it("reads 64-bit values in exponent and decimal notation in fromJSON", () => {
+    const s1 = Numbers.fromJSON({
+      int64: "1e3",
+      uint64: "1.0",
+      sint64: "9.223372036854775807e18",
+      fixed64: "1.5e3",
+      sfixed64: "-1e3",
+      manyUint64: ["2E2", 7],
+    });
+    expect(s1.int64).toEqual(Long.fromNumber(1000));
+    expect(s1.uint64).toEqual(Long.fromNumber(1, true));
+    expect(s1.sint64).toEqual(Long.MAX_VALUE);
+    expect(s1.fixed64).toEqual(Long.fromNumber(1500, true));
+    expect(s1.sfixed64).toEqual(Long.fromNumber(-1000));
+    expect(s1.manyUint64).toEqual([Long.fromNumber(200, true), Long.fromNumber(7, true)]);
+  });
+
   it("reads unsigned 64-bit values above the int64 range in fromPartial", () => {
     const max = "18446744073709551615";
     const s1 = Numbers.fromPartial({ uint64: max, fixed64: max, manyUint64: [max, 5] });
