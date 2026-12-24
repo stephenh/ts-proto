@@ -465,6 +465,8 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
   With `returnObservable=true`, unsubscribing from the `Observable` of a call before it finishes cancels the underlying grpc-web request, e.g. when a `switchMap` moves on to a newer request.
 
+  With `outputPartialMethods=false`, the client methods take complete messages instead of `DeepPartial`s, since there is no `fromPartial` to fill in the missing fields.
+
 - With `--ts_proto_opt=returnObservable=true`, the return type of service methods will be `Observable<T>` instead of `Promise<T>`.
 
 - With`--ts_proto_opt=addGrpcMetadata=true`, the last argument of service methods will accept the grpc `Metadata` type, which contains additional information with the call (i.e. access tokens/etc.).

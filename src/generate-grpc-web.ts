@@ -50,7 +50,7 @@ function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, me
   assertInstanceOf(methodDesc, FormattedMethodDescriptor);
   const { options } = ctx;
   const { useAbortSignal } = options;
-  const inputType = requestType(ctx, methodDesc, true);
+  const inputType = requestType(ctx, methodDesc, options.outputPartialMethods);
   const returns = responsePromiseOrObservable(ctx, methodDesc);
 
   if (methodDesc.clientStreaming) {
@@ -66,6 +66,10 @@ function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, me
   }
 
   const method = methodDesc.serverStreaming ? "invoke" : "unary";
+  // Without `fromPartial`, callers have to pass a complete message, so it can be sent as-is
+  const request = options.outputPartialMethods
+    ? code`${getMessageMethod(ctx, methodDesc.inputType, "fromPartial")}(request)`
+    : code`request`;
   return code`
     ${methodDesc.formattedName}(
       request: ${inputType},
@@ -74,7 +78,7 @@ function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, me
     ): ${returns} {
       return this.rpc.${method}(
         ${methodDescName(serviceDesc, methodDesc)},
-        ${getMessageMethod(ctx, methodDesc.inputType, "fromPartial")}(request),
+        ${request},
         metadata,
         ${useAbortSignal ? "abortSignal," : ""}
       );
