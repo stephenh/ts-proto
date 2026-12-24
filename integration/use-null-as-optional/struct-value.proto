@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+
+message StructValue {
+  google.protobuf.Value value = 1;
+  google.protobuf.Struct data = 2;
+  google.protobuf.ListValue list = 3;
+}

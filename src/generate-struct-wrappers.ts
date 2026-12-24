@@ -1,6 +1,6 @@
 import { Context } from "./context";
 import { code, Code } from "ts-poet";
-import { messageMethodHead, wrapTypeName } from "./utils";
+import { messageMethodHead, withAndMaybeCheckIsNotNull, wrapTypeName } from "./utils";
 import { isAnyValueTypeName, isFieldMaskTypeName, isListValueTypeName, isStructTypeName } from "./types";
 import { OneofOption, Options } from "./options";
 
@@ -365,18 +365,20 @@ export function generateUnwrapShallow(ctx: Context, fullProtoTypeName: string, f
         return (message.kind?.$case === '${fieldNames.nullValue}') ? null : message.kind?.value;
       }`);
     } else {
+      // Unset kinds are null instead of undefined with useNullAsOptional
+      const isNotNull = (name: string) => withAndMaybeCheckIsNotNull(ctx.options, `message.${name}`);
       chunks.push(code`${methodHead(ctx, "Value", "unwrap")}(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-        if (message.${fieldNames.stringValue} !== undefined) {
+        if (message.${fieldNames.stringValue} !== undefined ${isNotNull(fieldNames.stringValue)}) {
           return message.${fieldNames.stringValue};
-        } else if (message?.${fieldNames.numberValue} !== undefined) {
+        } else if (message?.${fieldNames.numberValue} !== undefined ${isNotNull(fieldNames.numberValue)}) {
           return message.${fieldNames.numberValue};
-        } else if (message?.${fieldNames.boolValue} !== undefined) {
+        } else if (message?.${fieldNames.boolValue} !== undefined ${isNotNull(fieldNames.boolValue)}) {
           return message.${fieldNames.boolValue};
-        } else if (message?.${fieldNames.structValue} !== undefined) {
+        } else if (message?.${fieldNames.structValue} !== undefined ${isNotNull(fieldNames.structValue)}) {
           return message.${fieldNames.structValue} as any;
-        } else if (message?.${fieldNames.listValue} !== undefined) {
+        } else if (message?.${fieldNames.listValue} !== undefined ${isNotNull(fieldNames.listValue)}) {
           return message.${fieldNames.listValue};
-        } else if (message?.${fieldNames.nullValue} !== undefined) {
+        } else if (message?.${fieldNames.nullValue} !== undefined ${isNotNull(fieldNames.nullValue)}) {
           return null;
         }
         return undefined;
