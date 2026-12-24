@@ -85,6 +85,9 @@ export const MapBigInt: MessageFns<MapBigInt> = {
           list.push(buf);
         }
       }
+      if (message.map !== undefined) {
+        message.map = dedupeLongMap(message.map);
+      }
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -260,6 +263,25 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function dedupeLongMap<T>(map: Map<Long, T>): Map<Long, T> {
+  if (map.size < 2) {
+    return map;
+  }
+  const keysByValue = new Map<string, Long>();
+  const deduped = new Map<Long, T>();
+  for (const [key, value] of map) {
+    const id = key.toString();
+    const existing = keysByValue.get(id);
+    if (existing === undefined) {
+      keysByValue.set(id, key);
+      deduped.set(key, value);
+    } else {
+      deduped.set(existing, value);
+    }
+  }
+  return deduped;
 }
 
 export interface MessageFns<T> {

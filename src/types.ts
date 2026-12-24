@@ -838,6 +838,23 @@ export function shouldGenerateJSMapType(ctx: Context, message: DescriptorProto, 
   );
 }
 
+/**
+ * For a protobuf map field, whether decoded entries with equal keys must be collapsed to the last value. JavaScript
+ * Map compares Long keys by identity, so under `forceLong=long` a `Map<Long, V>` needs a value-equality pass; other
+ * map key types are primitives and already compare by value.
+ */
+export function shouldDedupeLongMapKeys(
+  ctx: Context,
+  messageDesc: DescriptorProto,
+  field: FieldDescriptorProto,
+): boolean {
+  if (ctx.options.forceLong !== LongOption.LONG) {
+    return false;
+  }
+  const mapType = detectMapType(ctx, messageDesc, field);
+  return !!mapType && isLong(mapType.keyField) && shouldGenerateJSMapType(ctx, messageDesc, field);
+}
+
 export function detectMapType(
   ctx: Context,
   messageDesc: DescriptorProto,

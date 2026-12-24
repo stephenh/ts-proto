@@ -278,6 +278,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
         }
         reader.skip(tag & 7);
       }
+      message.longLookup = dedupeLongMap(message.longLookup);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -982,6 +983,25 @@ function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void 
   } else {
     map[key] = value;
   }
+}
+
+function dedupeLongMap<T>(map: Map<Long, T>): Map<Long, T> {
+  if (map.size < 2) {
+    return map;
+  }
+  const keysByValue = new Map<string, Long>();
+  const deduped = new Map<Long, T>();
+  for (const [key, value] of map) {
+    const id = key.toString();
+    const existing = keysByValue.get(id);
+    if (existing === undefined) {
+      keysByValue.set(id, key);
+      deduped.set(key, value);
+    } else {
+      deduped.set(existing, value);
+    }
+  }
+  return deduped;
 }
 
 export interface MessageFns<T> {

@@ -98,6 +98,7 @@ import {
   notDefaultCheck,
   packedField,
   packedType,
+  shouldDedupeLongMapKeys,
   shouldGenerateJSMapType,
   toReaderCall,
   toTypeName,
@@ -548,7 +549,7 @@ export function makeUtils(options: Options): Utils {
     ...makeTimestampMethods(options, longs, bytes),
     ...longs,
     ...makeComparisonUtils(),
-    ...makeMapUtils(bytes),
+    ...makeMapUtils(bytes, longs),
     ...makeNiceGrpcServerStreamingMethodResult(options),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
@@ -1351,7 +1352,7 @@ function makeComparisonUtils() {
   return { isObject, isSet };
 }
 
-function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
+function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>, longs: ReturnType<typeof makeLongUtils>) {
   // Assigning to `__proto__` replaces the prototype of the object instead of adding an entry.
   const setMapEntry = conditionalOutput(
     "setMapEntry",
@@ -1366,7 +1367,33 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
     `,
   );
 
-  return { setMapEntry };
+  // A JavaScript Map compares Long keys by identity, so decode inserts one entry per equal key on the wire. One
+  // string-keyed pass collapses them to the last value in linear time.
+  const dedupeLongMap = conditionalOutput(
+    "dedupeLongMap",
+    code`
+      function dedupeLongMap<T>(map: Map<${longs.Long}, T>): Map<${longs.Long}, T> {
+        if (map.size < 2) {
+          return map;
+        }
+        const keysByValue = new Map<string, ${longs.Long}>();
+        const deduped = new Map<${longs.Long}, T>();
+        for (const [key, value] of map) {
+          const id = key.toString();
+          const existing = keysByValue.get(id);
+          if (existing === undefined) {
+            keysByValue.set(id, key);
+            deduped.set(key, value);
+          } else {
+            deduped.set(existing, value);
+          }
+        }
+        return deduped;
+      }
+    `,
+  );
+
+  return { setMapEntry, dedupeLongMap };
 }
 
 function makeNiceGrpcServerStreamingMethodResult(options: Options) {
@@ -1712,6 +1739,8 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
 
+  const postDecodeSnippets: Code[] = [];
+
   // start the tag loop
   chunks.push(code`
     while (reader.pos < end) {
@@ -1752,6 +1781,18 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         let valueSetterSnippet: Code;
         if (generateMapType) {
           valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          if (shouldDedupeLongMapKeys(ctx, messageDesc, field)) {
+            const isOptional = isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax);
+            postDecodeSnippets.push(
+              isOptional
+                ? code`
+                  if (${messageProperty} !== undefined) {
+                    ${messageProperty} = ${ctx.utils.dedupeLongMap}(${messageProperty});
+                  }
+                `
+                : code`${messageProperty} = ${ctx.utils.dedupeLongMap}(${messageProperty});`,
+            );
+          }
         } else {
           valueSetterSnippet = setMapEntry(
             ctx,
@@ -1896,6 +1937,7 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   // and then wrap up the while/return
   chunks.push(code`}`);
+  chunks.push(...postDecodeSnippets);
   chunks.push(code`return message;`);
   chunks.push(code`
       } finally {
