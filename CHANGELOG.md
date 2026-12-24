@@ -1,3 +1,10 @@
+## [2.25.7](https://github.com/stephenh/ts-proto/compare/v2.25.6...v2.25.7) (2026-12-24)
+
+
+### Bug Fixes
+
+* make the grpc-web client work with outputPartialMethods=false ([#1369](https://github.com/stephenh/ts-proto/issues/1369)) ([3656e21](https://github.com/stephenh/ts-proto/commit/3656e21b179fc19d9f3a3b616e85cc750f31bf8f)), closes [#604](https://github.com/stephenh/ts-proto/issues/604)
+
 ## [2.25.6](https://github.com/stephenh/ts-proto/compare/v2.25.5...v2.25.6) (2026-12-23)
 
 
