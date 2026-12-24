@@ -63,7 +63,7 @@ export const MapBigInt: MessageFns<MapBigInt> = {
               if (message.map === undefined) {
                 message.map = new Map();
               }
-              setLongMapEntry(message.map!, entry1.key, entry1.value);
+              message.map!.set(entry1.key, entry1.value);
             }
             continue;
           }
@@ -84,6 +84,9 @@ export const MapBigInt: MessageFns<MapBigInt> = {
         } else {
           list.push(buf);
         }
+      }
+      if (message.map !== undefined) {
+        message.map = dedupeLongMap(message.map);
       }
       return message;
     } finally {
@@ -262,14 +265,23 @@ function isSet(value: any): boolean {
   return value !== null && value !== undefined;
 }
 
-function setLongMapEntry<T>(map: Map<Long, T>, key: Long, value: T): void {
-  for (const existing of map.keys()) {
-    if (existing.equals(key)) {
-      map.set(existing, value);
-      return;
+function dedupeLongMap<T>(map: Map<Long, T>): Map<Long, T> {
+  if (map.size < 2) {
+    return map;
+  }
+  const keysByValue = new Map<string, Long>();
+  const deduped = new Map<Long, T>();
+  for (const [key, value] of map) {
+    const id = key.toString();
+    const existing = keysByValue.get(id);
+    if (existing === undefined) {
+      keysByValue.set(id, key);
+      deduped.set(key, value);
+    } else {
+      deduped.set(existing, value);
     }
   }
-  map.set(key, value);
+  return deduped;
 }
 
 export interface MessageFns<T> {

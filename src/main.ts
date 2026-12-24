@@ -98,8 +98,8 @@ import {
   notDefaultCheck,
   packedField,
   packedType,
+  shouldDedupeLongMapKeys,
   shouldGenerateJSMapType,
-  shouldReplaceEqualMapKey,
   toReaderCall,
   toTypeName,
   valueTypeName,
@@ -1367,23 +1367,33 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>, longs: ReturnType
     `,
   );
 
-  // A JavaScript Map compares Long keys by identity, so a duplicate key on the wire would add a second entry.
-  const setLongMapEntry = conditionalOutput(
-    "setLongMapEntry",
+  // A JavaScript Map compares Long keys by identity, so decode inserts one entry per equal key on the wire. One
+  // string-keyed pass collapses them to the last value in linear time.
+  const dedupeLongMap = conditionalOutput(
+    "dedupeLongMap",
     code`
-      function setLongMapEntry<T>(map: Map<${longs.Long}, T>, key: ${longs.Long}, value: T): void {
-        for (const existing of map.keys()) {
-          if (existing.equals(key)) {
-            map.set(existing, value);
-            return;
+      function dedupeLongMap<T>(map: Map<${longs.Long}, T>): Map<${longs.Long}, T> {
+        if (map.size < 2) {
+          return map;
+        }
+        const keysByValue = new Map<string, ${longs.Long}>();
+        const deduped = new Map<${longs.Long}, T>();
+        for (const [key, value] of map) {
+          const id = key.toString();
+          const existing = keysByValue.get(id);
+          if (existing === undefined) {
+            keysByValue.set(id, key);
+            deduped.set(key, value);
+          } else {
+            deduped.set(existing, value);
           }
         }
-        map.set(key, value);
+        return deduped;
       }
     `,
   );
 
-  return { setMapEntry, setLongMapEntry };
+  return { setMapEntry, dedupeLongMap };
 }
 
 function makeNiceGrpcServerStreamingMethodResult(options: Options) {
@@ -1729,6 +1739,8 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
 
+  const postDecodeSnippets: Code[] = [];
+
   // start the tag loop
   chunks.push(code`
     while (reader.pos < end) {
@@ -1768,10 +1780,18 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
         let valueSetterSnippet: Code;
         if (generateMapType) {
-          if (shouldReplaceEqualMapKey(ctx, messageDesc, field)) {
-            valueSetterSnippet = code`${ctx.utils.setLongMapEntry}(${messageProperty}${maybeNonNullAssertion}, ${varName}.key, ${varName}.value)`;
-          } else {
-            valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          if (shouldDedupeLongMapKeys(ctx, messageDesc, field)) {
+            const isOptional = isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax);
+            postDecodeSnippets.push(
+              isOptional
+                ? code`
+                  if (${messageProperty} !== undefined) {
+                    ${messageProperty} = ${ctx.utils.dedupeLongMap}(${messageProperty});
+                  }
+                `
+                : code`${messageProperty} = ${ctx.utils.dedupeLongMap}(${messageProperty});`,
+            );
           }
         } else {
           valueSetterSnippet = setMapEntry(
@@ -1917,6 +1937,7 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   // and then wrap up the while/return
   chunks.push(code`}`);
+  chunks.push(...postDecodeSnippets);
   chunks.push(code`return message;`);
   chunks.push(code`
       } finally {

@@ -837,11 +837,11 @@ export function shouldGenerateJSMapType(ctx: Context, message: DescriptorProto, 
 }
 
 /**
- * For a protobuf map field, whether setting an entry in the generated JS Map must replace an existing key that is
- * equal by value. JavaScript Map compares keys by identity, so a Long key under `forceLong=long` needs a lookup;
- * other map key types are primitives and already compare by value.
+ * For a protobuf map field, whether decoded entries with equal keys must be collapsed to the last value. JavaScript
+ * Map compares Long keys by identity, so under `forceLong=long` a `Map<Long, V>` needs a value-equality pass; other
+ * map key types are primitives and already compare by value.
  */
-export function shouldReplaceEqualMapKey(
+export function shouldDedupeLongMapKeys(
   ctx: Context,
   messageDesc: DescriptorProto,
   field: FieldDescriptorProto,

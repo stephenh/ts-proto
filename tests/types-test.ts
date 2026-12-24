@@ -1,5 +1,5 @@
 import { LongOption, Options, defaultOptions } from "../src/options";
-import { defaultValue, messageToTypeName, shouldReplaceEqualMapKey, TypeMap } from "../src/types";
+import { defaultValue, messageToTypeName, shouldDedupeLongMapKeys, TypeMap } from "../src/types";
 import {
   DescriptorProto,
   FieldDescriptorProto,
@@ -31,7 +31,7 @@ describe("types", () => {
     });
   });
 
-  describe("shouldReplaceEqualMapKey", () => {
+  describe("shouldDedupeLongMapKeys", () => {
     const mapField = FieldDescriptorProto.fromPartial({
       name: "lookup",
       number: 1,
@@ -131,7 +131,7 @@ describe("types", () => {
         expected: false,
       },
     ])("returns $expected for $descr", ({ keyType, forceLong, useMapType, expected }) => {
-      expect(shouldReplaceEqualMapKey(ctx(keyType, forceLong, useMapType), messageDesc, mapField)).toBe(expected);
+      expect(shouldDedupeLongMapKeys(ctx(keyType, forceLong, useMapType), messageDesc, mapField)).toBe(expected);
     });
   });
 

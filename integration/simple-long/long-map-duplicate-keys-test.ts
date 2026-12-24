@@ -38,4 +38,12 @@ describe("longLookup duplicate keys", () => {
     ]);
     expect(decoded.longLookup.size).toBe(2);
   });
+
+  it("keeps every entry when a map has many distinct keys", () => {
+    const entries = Array.from({ length: 1000 }, (_, i) => [i + 1, i + 10] as [number, number]);
+    const decoded = SimpleWithMap.decode(encodeLongLookup(entries));
+
+    expect(decoded.longLookup.size).toBe(entries.length);
+    expect([...decoded.longLookup.keys()].map((key) => key.toString())).toEqual(entries.map(([key]) => String(key)));
+  });
 });
