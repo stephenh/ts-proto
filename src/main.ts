@@ -2962,8 +2962,9 @@ function generateCanonicalToJson(
     (options.protoJsonFormat || useDuration === DurationOption.STRING)
   ) {
     const normalize =
-      useDuration === DurationOption.DURATION &&
-      (forceLong === LongOption.STRING || useOptionals === "all" || options.noDefaultsForOptionals);
+      useOptionals === "all" ||
+      options.noDefaultsForOptionals ||
+      (useDuration === DurationOption.DURATION && forceLong === LongOption.STRING);
     let isNegSeconds: Code;
     let absSeconds: Code;
     switch (forceLong) {
