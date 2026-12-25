@@ -541,20 +541,21 @@ export function makeUtils(options: Options): Utils {
   const longs = makeLongUtils(options, bytes);
   const deepPartial = makeDeepPartial(options, longs);
   const extension = makeExtensionClass(options);
+  const comparisons = makeComparisonUtils();
   return {
     ...bytes,
     ...deepPartial,
     ...makeObjectIdMethods(),
     ...makeTimestampMethods(options, longs, bytes),
     ...longs,
-    ...makeComparisonUtils(),
+    ...comparisons,
     ...makeMapUtils(bytes),
     ...makeNiceGrpcServerStreamingMethodResult(options),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
     ...makeAssertionUtils(bytes),
     ...makeMessageFns(options, deepPartial, extension),
-    ...makeAnyJsonUtils(),
+    ...makeAnyJsonUtils(options, bytes, comparisons),
   };
 }
 
@@ -1302,33 +1303,65 @@ function makeTimestampMethods(
   };
 }
 
-function makeAnyJsonUtils() {
-  // Well-known types whose JSON is not an object of their fields. Packed in an Any, that
-  // JSON goes under "value" rather than next to "@type".
+function makeAnyJsonUtils(
+  options: Options,
+  bytes: ReturnType<typeof makeByteUtils>,
+  comparisons: ReturnType<typeof makeComparisonUtils>,
+) {
+  // Well-known types whose JSON is not an object of their fields. Packed in an Any, that JSON goes
+  // under "value" rather than next to "@type". Where ts-proto's own toJSON/fromJSON do use an object
+  // of the fields, e.g. `{ value: "hi" }`, this has the key of the plain JSON in it, and its default.
+  const int64Default = options.forceLong === LongOption.NUMBER ? "0" : '"0"';
   const anyJsonValueTypes = conditionalOutput(
     "anyJsonValueTypes",
     code`
-      const anyJsonValueTypes: readonly string[] = [
-        "google.protobuf.Any",
-        "google.protobuf.BoolValue",
-        "google.protobuf.BytesValue",
-        "google.protobuf.DoubleValue",
-        "google.protobuf.Duration",
-        "google.protobuf.FieldMask",
-        "google.protobuf.FloatValue",
-        "google.protobuf.Int32Value",
-        "google.protobuf.Int64Value",
-        "google.protobuf.ListValue",
-        "google.protobuf.StringValue",
-        "google.protobuf.Struct",
-        "google.protobuf.Timestamp",
-        "google.protobuf.UInt32Value",
-        "google.protobuf.UInt64Value",
-        "google.protobuf.Value",
-      ];
+      const anyJsonValueTypes: { readonly [typeName: string]: any } = {
+        "google.protobuf.Any": [],
+        "google.protobuf.BoolValue": ["value", false],
+        "google.protobuf.BytesValue": ["value", ""],
+        "google.protobuf.DoubleValue": ["value", 0],
+        "google.protobuf.Duration": [],
+        "google.protobuf.FieldMask": [],
+        "google.protobuf.FloatValue": ["value", 0],
+        "google.protobuf.Int32Value": ["value", 0],
+        "google.protobuf.Int64Value": ["value", ${int64Default}],
+        "google.protobuf.ListValue": ["values", []],
+        "google.protobuf.StringValue": ["value", ""],
+        "google.protobuf.Struct": ["fields", {}],
+        "google.protobuf.Timestamp": [],
+        "google.protobuf.UInt32Value": ["value", 0],
+        "google.protobuf.UInt64Value": ["value", ${int64Default}],
+        "google.protobuf.Value": [],
+      };
     `,
   );
-  return { anyJsonValueTypes };
+  const anyJsonValueToJson = conditionalOutput(
+    "anyJsonValueToJson",
+    code`
+      function anyJsonValueToJson(typeName: string, json: any): unknown {
+        if (typeName === "google.protobuf.Value") {
+          return ${bytes.globalThis}.Object.values(json)[0];
+        }
+        const [key, defaultValue] = ${anyJsonValueTypes}[typeName];
+        return key === undefined ? json : json[key] ?? defaultValue;
+      }
+    `,
+  );
+  const anyJsonValueFromJson = conditionalOutput(
+    "anyJsonValueFromJson",
+    code`
+      function anyJsonValueFromJson(type: any, json: any): unknown {
+        if (type.$type === "google.protobuf.Value") {
+          return type.wrap(json);
+        }
+        const [key] = ${anyJsonValueTypes}[type.$type];
+        // Older versions of ts-proto wrote the object of the fields. A Struct can have a key named "fields" itself.
+        const isOldForm = key !== "fields" && ${comparisons.isObject}(json) && !${bytes.globalThis}.Array.isArray(json);
+        return type.fromJSON(key === undefined || isOldForm ? json : { [key]: json });
+      }
+    `,
+  );
+  return { anyJsonValueTypes, anyJsonValueToJson, anyJsonValueFromJson };
 }
 
 function makeComparisonUtils() {
@@ -3063,8 +3096,8 @@ function generateCanonicalAnyToJson(ctx: Context, fullName: string, messageDesc:
         throw new ${utils.globalThis}.Error(\`Cannot convert google.protobuf.Any to JSON: unknown type \${typeName}\`);
       }
       const json = type.toJSON(type.decode(${value} ?? new Uint8Array(0)));
-      return ${utils.anyJsonValueTypes}.includes(typeName)
-        ? { "@type": typeUrl, value: json }
+      return typeName in ${utils.anyJsonValueTypes}
+        ? { "@type": typeUrl, value: ${utils.anyJsonValueToJson}(typeName, json) }
         : { "@type": typeUrl, ...(json as object) };
     }
   `;
@@ -3090,12 +3123,15 @@ function generateCanonicalAnyFromJson(ctx: Context, fullName: string, messageDes
       if (type === undefined) {
         throw new ${utils.globalThis}.Error(\`Cannot convert JSON to google.protobuf.Any: unknown type \${typeName}\`);
       }
-      let json = object.value;
-      if (!${utils.anyJsonValueTypes}.includes(typeName)) {
-        json = { ...object };
+      let packed: any;
+      if (typeName in ${utils.anyJsonValueTypes}) {
+        packed = ${utils.anyJsonValueFromJson}(type, object.value);
+      } else {
+        const json = { ...object };
         delete json["@type"];
+        packed = type.fromJSON(json);
       }
-      const bytes = type.encode(type.fromJSON(json)).finish();
+      const bytes = type.encode(packed).finish();
       return { ${typeField} ${typeUrlKey}: typeUrl, ${valueKey}: ${bytes} };
     }
   `;
