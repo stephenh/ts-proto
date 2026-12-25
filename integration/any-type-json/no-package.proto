@@ -1,0 +1,6 @@
+syntax = "proto3";
+
+// Without a package, the type name is just the message name, here one that every JS object has as a property.
+message constructor {
+  string first_name = 1;
+}
