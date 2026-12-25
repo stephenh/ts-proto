@@ -3,7 +3,8 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
-import { Struct } from "./google/protobuf/struct";
+import { ListValue, Struct } from "./google/protobuf/struct";
+import { BoolValue, StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "optionalstest";
 
@@ -72,6 +73,9 @@ export interface OptionalsTest {
   optData?: Uint8Array | undefined;
   translations?: { [key: string]: string } | undefined;
   struct?: { [key: string]: any } | undefined;
+  listValue?: Array<any> | undefined;
+  boolValue?: boolean | undefined;
+  repStringValue?: string[] | undefined;
 }
 
 export interface OptionalsTest_TranslationsEntry {
@@ -178,6 +182,17 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     });
     if (message.struct !== undefined) {
       Struct.encode(Struct.wrap(message.struct), writer.uint32(258).fork()).join();
+    }
+    if (message.listValue !== undefined) {
+      ListValue.encode(ListValue.wrap(message.listValue), writer.uint32(266).fork()).join();
+    }
+    if (message.boolValue !== undefined) {
+      BoolValue.encode({ value: message.boolValue! }, writer.uint32(274).fork()).join();
+    }
+    if (message.repStringValue !== undefined && message.repStringValue.length !== 0) {
+      for (const v of message.repStringValue) {
+        StringValue.encode({ value: v!! }, writer.uint32(282).fork()).join();
+      }
     }
     return writer;
   },
@@ -467,6 +482,36 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
             message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
             continue;
           }
+          case 33: {
+            if (tag !== 266) {
+              break;
+            }
+
+            message.listValue = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 34: {
+            if (tag !== 274) {
+              break;
+            }
+
+            message.boolValue = BoolValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 35: {
+            if (tag !== 282) {
+              break;
+            }
+
+            if (message.repStringValue === undefined) {
+              message.repStringValue = [];
+            }
+            const el = StringValue.decode(reader, reader.uint32()).value;
+            if (el !== undefined) {
+              message.repStringValue!.push(el);
+            }
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -573,6 +618,21 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         )
         : undefined,
       struct: isObject(object.struct) ? object.struct : undefined,
+      listValue: globalThis.Array.isArray(object.listValue)
+        ? [...object.listValue]
+        : globalThis.Array.isArray(object.list_value)
+        ? [...object.list_value]
+        : undefined,
+      boolValue: isSet(object.boolValue)
+        ? globalThis.Boolean(object.boolValue)
+        : isSet(object.bool_value)
+        ? globalThis.Boolean(object.bool_value)
+        : undefined,
+      repStringValue: globalThis.Array.isArray(object?.repStringValue)
+        ? object.repStringValue.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.rep_string_value)
+        ? object.rep_string_value.map((e: any) => globalThis.String(e))
+        : undefined,
     };
   },
 
@@ -653,6 +713,15 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     if (message.struct !== undefined) {
       obj.struct = message.struct;
     }
+    if (message.listValue !== undefined) {
+      obj.listValue = message.listValue;
+    }
+    if (message.boolValue !== undefined) {
+      obj.boolValue = message.boolValue;
+    }
+    if (message.repStringValue?.length) {
+      obj.repStringValue = message.repStringValue;
+    }
     return obj;
   },
 
@@ -696,6 +765,9 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         {},
       );
     message.struct = object.struct ?? undefined;
+    message.listValue = object.listValue ?? undefined;
+    message.boolValue = object.boolValue ?? undefined;
+    message.repStringValue = object.repStringValue?.map((e) => e) || undefined;
     return message;
   },
 };
