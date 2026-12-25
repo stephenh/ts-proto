@@ -3,7 +3,7 @@ import { INestMicroservice } from "@nestjs/common";
 import { ClientGrpc } from "@nestjs/microservices";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { Subject } from "rxjs";
+import { firstValueFrom, Subject } from "rxjs";
 import { DeepPartial, HERO_PACKAGE_NAME, HERO_SERVICE_NAME, HeroServiceClient, Villain, VillainById } from "./hero";
 import { createApp } from "./nestjs-project/main";
 
@@ -16,6 +16,14 @@ describe("nestjs-partial-methods-test", () => {
       "findOneHero(request: HeroById): Promise<DeepPartial<Hero>> | Observable<DeepPartial<Hero>> | DeepPartial<Hero>;",
     );
     expect(source).toContain("findManyVillain(request: Observable<VillainById>): Observable<DeepPartial<Villain>>;");
+  });
+
+  it("does not make plain Struct objects partial", () => {
+    const source = readFileSync(join(__dirname, "hero.ts"), "utf8");
+    expect(source).toContain("describeHero(request: { [key: string]: any }): Observable<{ [key: string]: any }>;");
+    expect(source).toContain(
+      "): Promise<{ [key: string]: any }> | Observable<{ [key: string]: any }> | { [key: string]: any };",
+    );
   });
 });
 
@@ -43,6 +51,11 @@ describe("nestjs-partial-methods-test nestjs", () => {
   it("should fill in the defaults of a partial response", async () => {
     const hero = await heroService.findOneHero({ id: 2 }).toPromise();
     expect(hero).toEqual({ id: 2, name: "", weapon: { name: "Mouse", damage: 0 } });
+  });
+
+  it("should describeHero with plain objects", async () => {
+    const description = await firstValueFrom(heroService.describeHero({ name: null, weapon: { name: "Mouse" } }));
+    expect(description).toEqual({ name: null, weapon: { name: "Mouse", damage: 10 } });
   });
 
   it("should findManyVillain with partial requests and responses", (done) => {

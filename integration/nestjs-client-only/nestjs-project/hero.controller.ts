@@ -40,4 +40,9 @@ export class HeroController {
 
     return villain$.asObservable();
   }
+
+  @GrpcMethod(HERO_SERVICE_NAME, "describeHero")
+  describeHero(data: HeroById): { [key: string]: any } {
+    return { ...this.heroes.find(({ id }) => id === data.id), tags: ["a", 1, null], nested: { ok: true } };
+  }
 }

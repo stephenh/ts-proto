@@ -15,6 +15,7 @@ service EventService {
 
 service PingService {
   rpc Ping (Event) returns (Event) {}
+  rpc PingStruct (google.protobuf.Struct) returns (google.protobuf.Struct) {}
 }
 
 message Event {

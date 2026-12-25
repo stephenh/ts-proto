@@ -3,7 +3,9 @@
 
 /* eslint-disable */
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { wrappers } from "protobufjs";
 import { Observable } from "rxjs";
+import { Struct } from "./google/protobuf/struct";
 
 export const protobufPackage = "hero";
 
@@ -124,21 +126,29 @@ export const Villain: MessageFns<Villain> = {
   },
 };
 
+wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+
 export interface HeroServiceClient {
   findOneHero(request: DeepPartial<HeroById>): Observable<Hero>;
 
   findManyVillain(request: Observable<DeepPartial<VillainById>>): Observable<Villain>;
+
+  describeHero(request: { [key: string]: any }): Observable<{ [key: string]: any }>;
 }
 
 export interface HeroServiceController {
   findOneHero(request: HeroById): Promise<DeepPartial<Hero>> | Observable<DeepPartial<Hero>> | DeepPartial<Hero>;
 
   findManyVillain(request: Observable<VillainById>): Observable<DeepPartial<Villain>>;
+
+  describeHero(
+    request: { [key: string]: any },
+  ): Promise<{ [key: string]: any }> | Observable<{ [key: string]: any }> | { [key: string]: any };
 }
 
 export function HeroServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["findOneHero"];
+    const grpcMethods: string[] = ["findOneHero", "describeHero"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("HeroService", method)(constructor.prototype[method], method, descriptor);

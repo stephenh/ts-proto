@@ -3,7 +3,7 @@ import { INestMicroservice } from "@nestjs/common";
 import { ClientGrpc } from "@nestjs/microservices";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { Subject } from "rxjs";
+import { firstValueFrom, Subject } from "rxjs";
 import { HERO_PACKAGE_NAME, HERO_SERVICE_NAME, HeroServiceClient, Villain, VillainById } from "./hero";
 import { createApp } from "./nestjs-project/main";
 
@@ -41,6 +41,13 @@ describe("nestjs-client-only-test nestjs", () => {
   it("should findOneVillain", async () => {
     const villain = await heroService.findOneVillain({ id: 2 }).toPromise();
     expect(villain).toEqual({ id: 2, name: "Doe" });
+  });
+
+  it("should receive a Struct response as a plain object", async () => {
+    const description = await firstValueFrom(heroService.describeHero({ id: 1 }));
+    // Reading `name` only compiles if the response isn't typed as the `Struct` message
+    expect(description.name).toEqual("Stephenh");
+    expect(description).toEqual({ id: 1, name: "Stephenh", tags: ["a", 1, null], nested: { ok: true } });
   });
 
   it("should findManyVillain", (done) => {

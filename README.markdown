@@ -126,7 +126,7 @@ If you're using a modern TS setup with either `esModuleInterop` or running in an
 - `esModuleInterop=true` if using `esModuleInterop` in your `tsconfig.json`, and
 - `importSuffix=.js` if executing the generated ts-proto code in an ESM environment
 
-With `nestJs=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) needs `esModuleInterop=true` to run natively in ESM, because `protobufjs` is CommonJS and Node only offers its `wrappers` through a default import.
+With `nestJs=true`, generated code that registers a protobufjs wrapper (a `Struct` field or a method that takes or returns `Struct`, or a `Timestamp` field with `useDate=true`) needs `esModuleInterop=true` to run natively in ESM, because `protobufjs` is CommonJS and Node only offers its `wrappers` through a default import.
 
 # Goals
 
