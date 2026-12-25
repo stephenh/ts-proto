@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package useNullAsOptional;
 
+import "google/protobuf/wrappers.proto";
+
 message ProfileInfo {
   int32 id = 1;
   string bio = 2;
@@ -12,6 +14,10 @@ message User {
   int32 id = 1;
   string username = 2;
   optional ProfileInfo profile = 3;
+}
+
+message Nicknames {
+  map<string, google.protobuf.StringValue> by_language = 1;
 }
 
 message UserById {

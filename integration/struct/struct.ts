@@ -13,6 +13,15 @@ export interface StructMessage {
   value: { [key: string]: any } | undefined;
 }
 
+export interface StructMapMessage {
+  structs: { [key: string]: { [key: string]: any } | undefined };
+}
+
+export interface StructMapMessage_StructsEntry {
+  key: string;
+  value: { [key: string]: any } | undefined;
+}
+
 function createBaseStructMessage(): StructMessage {
   return { value: undefined };
 }
@@ -80,6 +89,199 @@ export const StructMessage: MessageFns<StructMessage> = {
   },
 };
 
+function createBaseStructMapMessage(): StructMapMessage {
+  return { structs: {} };
+}
+
+export const StructMapMessage: MessageFns<StructMapMessage> = {
+  encode(message: StructMapMessage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    globalThis.Object.entries(message.structs).forEach(([key, value]: [string, { [key: string]: any } | undefined]) => {
+      if (value !== undefined) {
+        StructMapMessage_StructsEntry.encode({ key: key as any, value }, writer.uint32(10).fork()).join();
+      }
+    });
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): StructMapMessage {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseStructMapMessage();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            const entry1 = StructMapMessage_StructsEntry.decode(reader, reader.uint32());
+            if (entry1.value !== undefined) {
+              setMapEntry(message.structs, entry1.key, entry1.value);
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): StructMapMessage {
+    return {
+      structs: isObject(object.structs)
+        ? (globalThis.Object.entries(object.structs) as [string, any][]).reduce(
+          (acc: { [key: string]: { [key: string]: any } | undefined }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: value as { [key: string]: any } | undefined,
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: StructMapMessage): unknown {
+    const obj: any = {};
+    if (message.structs) {
+      const entries = globalThis.Object.entries(message.structs) as [string, { [key: string]: any } | undefined][];
+      if (entries.length > 0) {
+        obj.structs = {};
+        entries.forEach(([k, v]) => {
+          setMapEntry(obj.structs, k, v);
+        });
+      }
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StructMapMessage>, I>>(base?: I): StructMapMessage {
+    return StructMapMessage.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StructMapMessage>, I>>(object: I): StructMapMessage {
+    const message = createBaseStructMapMessage();
+    message.structs =
+      (globalThis.Object.entries(object.structs ?? {}) as [string, { [key: string]: any } | undefined][]).reduce(
+        (
+          acc: { [key: string]: { [key: string]: any } | undefined },
+          [key, value]: [string, { [key: string]: any } | undefined],
+        ) => {
+          if (value !== undefined) {
+            setMapEntry(acc, key, value);
+          }
+          return acc;
+        },
+        {},
+      );
+    return message;
+  },
+};
+
+function createBaseStructMapMessage_StructsEntry(): StructMapMessage_StructsEntry {
+  return { key: "", value: undefined };
+}
+
+export const StructMapMessage_StructsEntry: MessageFns<StructMapMessage_StructsEntry> = {
+  encode(message: StructMapMessage_StructsEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== undefined) {
+      Struct.encode(Struct.wrap(message.value), writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): StructMapMessage_StructsEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseStructMapMessage_StructsEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      message.value ??= Struct.unwrap(Struct.decode(reader, 0));
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): StructMapMessage_StructsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isObject(object.value) ? object.value : undefined,
+    };
+  },
+
+  toJSON(message: StructMapMessage_StructsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined) {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StructMapMessage_StructsEntry>, I>>(base?: I): StructMapMessage_StructsEntry {
+    return StructMapMessage_StructsEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StructMapMessage_StructsEntry>, I>>(
+    object: I,
+  ): StructMapMessage_StructsEntry {
+    const message = createBaseStructMapMessage_StructsEntry();
+    message.key = object.key ?? "";
+    message.value = object.value ?? undefined;
+    return message;
+  },
+};
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
@@ -97,6 +299,18 @@ export type Exact<P, I> = P extends Builtin ? P
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

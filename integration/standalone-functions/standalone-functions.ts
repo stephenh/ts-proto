@@ -283,6 +283,7 @@ export function parent_ChildrenEntryDecode(input: BinaryReader | Uint8Array, len
       }
       reader.skip(tag & 7);
     }
+    message.value ??= parent_ChildDecode(reader, 0);
     return message;
   } finally {
     (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;

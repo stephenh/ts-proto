@@ -283,6 +283,7 @@ export const Wrappers_Int64MapEntry: MessageFns<Wrappers_Int64MapEntry> = {
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Int64Value.decode(reader, 0).value;
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -368,6 +369,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
         }
         reader.skip(tag & 7);
       }
+      message.value ??= UInt64Value.decode(reader, 0).value;
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;

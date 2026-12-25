@@ -314,6 +314,22 @@ describe("simple", () => {
     });
   });
 
+  it("decodes map entries without a value to the default value", () => {
+    const message = SimpleWithMap.decode(
+      Uint8Array.from([
+        ...[10, 2, 8, 1], // entitiesById: key 1
+        ...[10, 0], // entitiesById: neither key nor value
+        ...[26, 2, 8, 1], // intLookup: key 1
+        ...[34, 3, 10, 1, 97], // mapOfTimestamps: key "a"
+        ...[50, 3, 10, 1, 97], // mapOfStringValues: key "a"
+      ]),
+    );
+    expect(message.entitiesById).toEqual({ 0: { id: 0 }, 1: { id: 0 } });
+    expect(message.intLookup).toEqual({ 1: 0 });
+    expect(message.mapOfTimestamps).toEqual({ a: new Date(0) });
+    expect(message.mapOfStringValues).toEqual({ a: "" });
+  });
+
   it("has fromPartial", () => {
     const s1 = Simple.fromPartial({});
     expect(s1).toMatchInlineSnapshot(`

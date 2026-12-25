@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "useNullAsOptional";
 
@@ -18,6 +19,15 @@ export interface User {
   id: number;
   username: string;
   profile?: ProfileInfo | null | undefined;
+}
+
+export interface Nicknames {
+  byLanguage: { [key: string]: string | null };
+}
+
+export interface Nicknames_ByLanguageEntry {
+  key: string;
+  value: string | null;
 }
 
 export interface UserById {
@@ -228,6 +238,206 @@ export const User: MessageFns<User> = {
   },
 };
 
+function createBaseNicknames(): Nicknames {
+  return { byLanguage: {} };
+}
+
+export const Nicknames: MessageFns<Nicknames> = {
+  encode(message: Nicknames, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    globalThis.Object.entries(message.byLanguage).forEach(([key, value]: [string, string | null]) => {
+      if (value !== undefined && value !== null) {
+        Nicknames_ByLanguageEntry.encode({ key: key as any, value }, writer.uint32(10).fork()).join();
+      }
+    });
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Nicknames {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNicknames();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            const entry1 = Nicknames_ByLanguageEntry.decode(reader, reader.uint32());
+            if (entry1.value !== undefined && entry1.value !== null) {
+              setMapEntry(message.byLanguage, entry1.key, entry1.value);
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Nicknames {
+    return {
+      byLanguage: isObject(object.byLanguage)
+        ? (globalThis.Object.entries(object.byLanguage) as [string, any][]).reduce(
+          (acc: { [key: string]: string | null }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: isSet(value) ? globalThis.String(value) : null,
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.by_language)
+        ? (globalThis.Object.entries(object.by_language) as [string, any][]).reduce(
+          (acc: { [key: string]: string | null }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: isSet(value) ? globalThis.String(value) : null,
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: Nicknames): unknown {
+    const obj: any = {};
+    if (message.byLanguage) {
+      const entries = globalThis.Object.entries(message.byLanguage) as [string, string | null][];
+      if (entries.length > 0) {
+        obj.byLanguage = {};
+        entries.forEach(([k, v]) => {
+          setMapEntry(obj.byLanguage, k, v);
+        });
+      }
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Nicknames>, I>>(base?: I): Nicknames {
+    return Nicknames.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Nicknames>, I>>(object: I): Nicknames {
+    const message = createBaseNicknames();
+    message.byLanguage = (globalThis.Object.entries(object.byLanguage ?? {}) as [string, string | null][]).reduce(
+      (acc: { [key: string]: string | null }, [key, value]: [string, string | null]) => {
+        if (value !== undefined) {
+          setMapEntry(acc, key, value);
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseNicknames_ByLanguageEntry(): Nicknames_ByLanguageEntry {
+  return { key: "", value: null };
+}
+
+export const Nicknames_ByLanguageEntry: MessageFns<Nicknames_ByLanguageEntry> = {
+  encode(message: Nicknames_ByLanguageEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== undefined && message.value !== null) {
+      StringValue.encode({ value: message.value! }, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Nicknames_ByLanguageEntry {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseNicknames_ByLanguageEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = StringValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      message.value ??= StringValue.decode(reader, 0).value;
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Nicknames_ByLanguageEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : null,
+    };
+  },
+
+  toJSON(message: Nicknames_ByLanguageEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined && message.value !== null) {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Nicknames_ByLanguageEntry>, I>>(base?: I): Nicknames_ByLanguageEntry {
+    return Nicknames_ByLanguageEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Nicknames_ByLanguageEntry>, I>>(object: I): Nicknames_ByLanguageEntry {
+    const message = createBaseNicknames_ByLanguageEntry();
+    message.key = object.key ?? "";
+    message.value = object.value ?? null;
+    return message;
+  },
+};
+
 function createBaseUserById(): UserById {
   return { id: 0 };
 }
@@ -334,8 +544,20 @@ export type Exact<P, I> = P extends Builtin ? P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

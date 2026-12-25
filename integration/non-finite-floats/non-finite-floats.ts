@@ -439,6 +439,7 @@ export const Floats_FwmEntry: MessageFns<Floats_FwmEntry> = {
         }
         reader.skip(tag & 7);
       }
+      message.value ??= FloatValue.decode(reader, 0).value;
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
