@@ -1536,6 +1536,10 @@ function generateBaseInstanceFactory(
   const { options, currentFile } = ctx;
   const fields: Code[] = [];
 
+  // Fields of types like BoolValue and ListValue hold the unwrapped value, and an empty message on the wire
+  // stands for `false` or `[]`, so decode needs the default even when other initializers are omitted.
+  const isUnwrapped = valueTypeName(ctx, `.${fullTypeName}`) !== undefined;
+
   // When oneof=unions, we generate a single property with an ADT per `oneof` clause.
   const processedOneofs = new Set<number>();
 
@@ -1553,6 +1557,7 @@ function generateBaseInstanceFactory(
 
     if (
       !options.initializeFieldsAsUndefined &&
+      !(isUnwrapped && !isWithinOneOf(field)) &&
       isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax)
     ) {
       continue;

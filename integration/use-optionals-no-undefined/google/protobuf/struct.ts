@@ -107,7 +107,7 @@ export interface ListValue {
 }
 
 function createBaseStruct(): Struct {
-  return {};
+  return { fields: {} };
 }
 
 export const Struct: MessageFns<Struct> & StructWrapperFns = {
@@ -529,7 +529,7 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
 };
 
 function createBaseListValue(): ListValue {
-  return {};
+  return { values: [] };
 }
 
 export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
