@@ -403,6 +403,7 @@ export const BatchMapQueryResponse_EntitiesEntry: MessageFns<BatchMapQueryRespon
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Entity.decode(reader, 0);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;

@@ -259,6 +259,7 @@ export const PointMap_PointsEntry: MessageFns<PointMap_PointsEntry> = {
         }
         reader.skip(tag & 7);
       }
+      message.value ??= BytesValue.decode(reader, 0).value;
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;

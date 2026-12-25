@@ -1378,6 +1378,7 @@ export const SimpleWithMap_EntitiesByIdEntry: MessageFns<SimpleWithMap_EntitiesB
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Entity.decode(reader, 0);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -1751,6 +1752,7 @@ export const SimpleWithSnakeCaseMap_EntitiesByIdEntry: MessageFns<SimpleWithSnak
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Entity.decode(reader, 0);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;

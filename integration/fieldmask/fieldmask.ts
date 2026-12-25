@@ -190,6 +190,7 @@ export const FieldMaskMessage_MasksEntry: MessageFns<FieldMaskMessage_MasksEntry
         }
         reader.skip(tag & 7);
       }
+      message.value ??= FieldMask.unwrap(FieldMask.decode(reader, 0));
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;

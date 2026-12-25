@@ -121,7 +121,6 @@ import {
   oneofValueName,
   safeAccessor,
   withAndMaybeCheckIsNotNull,
-  withOrMaybeCheckIsNotNull,
   withOrMaybeCheckIsNull,
   wrapTypeName,
 } from "./utils";
@@ -1620,7 +1619,7 @@ function generateBaseInstanceFactory(
   `;
 }
 
-function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
+function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto, length = "reader.uint32()") {
   const { options, utils } = ctx;
 
   let readSnippet: Code;
@@ -1673,7 +1672,7 @@ function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
       }
       return code`${decodedValue}.value`;
     };
-    const decoder = code`${getMessageMethod(ctx, field.typeName, "decode")}(reader, reader.uint32())`;
+    const decoder = code`${getMessageMethod(ctx, field.typeName, "decode")}(reader, ${length})`;
     readSnippet = code`${unwrap(decoder)}`;
   } else if (
     isTimestamp(field) &&
@@ -1683,17 +1682,17 @@ function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
       options.useDate === DateOption.TEMPORAL)
   ) {
     const decode = getMessageMethod(ctx, field.typeName, "decode");
-    readSnippet = code`${utils.fromTimestamp}(${decode}(reader, reader.uint32()))`;
+    readSnippet = code`${utils.fromTimestamp}(${decode}(reader, ${length}))`;
   } else if (isObjectId(field) && options.useMongoObjectId) {
     const type = basicTypeName(ctx, field, { keepValueType: true });
-    readSnippet = code`${utils.fromProtoObjectId}(${type}.decode(reader, reader.uint32()))`;
+    readSnippet = code`${utils.fromProtoObjectId}(${type}.decode(reader, ${length}))`;
   } else if (isMessage(field)) {
     const decode = getMessageMethod(ctx, field.typeName, "decode");
 
     if (field.type == FieldDescriptorProto_Type.TYPE_GROUP) {
       readSnippet = code`${decode}(reader)`;
     } else {
-      readSnippet = code`${decode}(reader, reader.uint32())`;
+      readSnippet = code`${decode}(reader, ${length})`;
     }
   } else {
     throw new Error(`Unhandled field ${field}`);
@@ -1931,6 +1930,17 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   // and then wrap up the while/return
   chunks.push(code`}`);
+  // A map entry can leave out a value that is an empty message. An empty `google.protobuf.Value` is undefined,
+  // and a `mongodb.ObjectId` cannot be empty.
+  const valueField = messageDesc.options?.mapEntry ? messageDesc.field.find((f) => f.number === 2) : undefined;
+  const canBeLeftOut =
+    valueField &&
+    isMessage(valueField) &&
+    !isAnyValueType(valueField) &&
+    !(isObjectId(valueField) && options.useMongoObjectId);
+  if (canBeLeftOut) {
+    chunks.push(code`message.value ??= ${getDecodeReadSnippet(ctx, valueField, "0")};`);
+  }
   chunks.push(code`return message;`);
   chunks.push(code`
       } finally {
@@ -2076,7 +2086,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         const maybeTypeField = addTypeToMessages(options) ? `$type: '${field.typeName.slice(1)}',` : "";
         const entryWriteSnippet = isValueType(ctx, valueType)
           ? code`
-              if (value !== undefined ${withOrMaybeCheckIsNotNull(options, `value`)}) {
+              if (value !== undefined ${withAndMaybeCheckIsNotNull(options, `value`)}) {
                 ${writeSnippet(`{ ${maybeTypeField} key: key as any, value }`)};
               }
             `

@@ -43,6 +43,17 @@ describe("use-map-type", () => {
     });
   });
 
+  it("decodes map entries without a value to the default value", () => {
+    const m = Maps.decode(
+      Uint8Array.from([
+        ...[10, 3, 10, 1, 97], // strToEntity: key "a"
+        ...[42, 3, 10, 1, 97], // mapOfTimestamps: key "a"
+      ]),
+    );
+    expect(m.strToEntity).toEqual(new Map([["a", { id: 0 }]]));
+    expect(m.mapOfTimestamps).toEqual(new Map([["a", new Date(0)]]));
+  });
+
   it("keeps __proto__ keys when converting to plain objects", () => {
     const m = Maps.fromPartial({
       strToEntity: new Map([["__proto__", { id: 42 }]]),
