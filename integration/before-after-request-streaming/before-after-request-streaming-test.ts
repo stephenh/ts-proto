@@ -1,4 +1,4 @@
-import { Observable, map, of } from "rxjs";
+import { Observable, map, of, throwError } from "rxjs";
 import { DashStateClientImpl, DashUserSettingsState, DashStateServiceName } from "./example";
 
 interface Rpc {
@@ -70,5 +70,30 @@ describe("before-after-request-streaming", () => {
     await client.ChangeUserSettingsStream(of(req));
     expect(beforeRequest).not.toHaveBeenCalled();
     expect(afterResponse).not.toHaveBeenCalled();
+  });
+
+  it("performs handleError if the stream fails", () => {
+    const err = new Error("error");
+    const modifiedError = new Error("modified error");
+    const handleError = jest.fn(() => modifiedError);
+    const onError = jest.fn();
+    client = new DashStateClientImpl({ ...rpc, serverStreamingRequest: () => throwError(() => err), handleError });
+    client.ActiveUserSettingsStream({}).subscribe({ error: onError });
+    expect(handleError.mock.calls).toEqual([[DashStateServiceName, "ActiveUserSettingsStream", err]]);
+    expect(onError.mock.calls).toEqual([[modifiedError]]);
+  });
+
+  it("performs handleError if error occurs when calling afterResponse", () => {
+    const err = new Error("error");
+    const modifiedError = new Error("modified error");
+    const handleError = jest.fn(() => modifiedError);
+    const onError = jest.fn();
+    afterResponse.mockImplementationOnce(() => {
+      throw err;
+    });
+    client = new DashStateClientImpl({ ...rpc, afterResponse, handleError });
+    client.ActiveUserSettingsStream({}).subscribe({ error: onError });
+    expect(handleError.mock.calls).toEqual([[DashStateServiceName, "ActiveUserSettingsStream", err]]);
+    expect(onError.mock.calls).toEqual([[modifiedError]]);
   });
 });

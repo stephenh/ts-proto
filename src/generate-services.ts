@@ -126,11 +126,16 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
 
   let errorHandler;
   if (options.rpcErrorHandler) {
+    // An error that is thrown inside of `catchError` is passed on to the subscriber
+    const reject = (error: Code | string) =>
+      options.returnObservable || methodDesc.serverStreaming
+        ? code`throw ${error};`
+        : code`return Promise.reject(${error});`;
     errorHandler = code`
       if (this.rpc.handleError) {
-        return Promise.reject(this.rpc.handleError(this.service, "${methodDesc.name}", error));
+        ${reject(code`this.rpc.handleError(this.service, "${methodDesc.name}", error)`)}
       }
-      return Promise.reject(error);
+      ${reject("error")}
     `;
   }
 
@@ -225,8 +230,8 @@ function createDefaultServiceReturn(
       return code`${getMessageMethod(ctx, methodDesc.outputType, "decodeTransform")}(result)`;
     } else {
       if (errorHandler) {
-        const tc = arrowFunction("data", tryCatchBlock(decode, code`throw error`), !options.rpcAfterResponse);
-        return code`result.pipe(${imp("map@rxjs/operators")}(${tc}))`;
+        const catchError = code`${imp("catchError@rxjs/operators")}(${arrowFunction("error", errorHandler, false)})`;
+        return code`result.pipe(${imp("map@rxjs/operators")}(${returnStatement}), ${catchError})`;
       }
       return code`result.pipe(${imp("map@rxjs/operators")}(${returnStatement}))`;
     }
