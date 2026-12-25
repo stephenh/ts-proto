@@ -111,7 +111,7 @@ export const PrefixDoubleValueSuffix: MessageFns<PrefixDoubleValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixDoubleValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -178,7 +178,7 @@ export const PrefixFloatValueSuffix: MessageFns<PrefixFloatValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixFloatValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -245,7 +245,7 @@ export const PrefixInt64ValueSuffix: MessageFns<PrefixInt64ValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixInt64ValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -312,7 +312,7 @@ export const PrefixUInt64ValueSuffix: MessageFns<PrefixUInt64ValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixUInt64ValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -379,7 +379,7 @@ export const PrefixInt32ValueSuffix: MessageFns<PrefixInt32ValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixInt32ValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -446,7 +446,7 @@ export const PrefixUInt32ValueSuffix: MessageFns<PrefixUInt32ValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixUInt32ValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -513,7 +513,7 @@ export const PrefixBoolValueSuffix: MessageFns<PrefixBoolValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixBoolValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -580,7 +580,7 @@ export const PrefixStringValueSuffix: MessageFns<PrefixStringValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixStringValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -647,7 +647,7 @@ export const PrefixBytesValueSuffix: MessageFns<PrefixBytesValueSuffix> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PrefixBytesValueSuffix {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

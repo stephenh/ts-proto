@@ -51,7 +51,7 @@ export function parentEncode(message: Parent, writer: BinaryWriter = new BinaryW
 }
 
 export function parentDecode(input: BinaryReader | Uint8Array, length?: number): Parent {
-  const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+  const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
     throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -178,7 +178,7 @@ export function parent_ChildEncode(message: Parent_Child, writer: BinaryWriter =
 }
 
 export function parent_ChildDecode(input: BinaryReader | Uint8Array, length?: number): Parent_Child {
-  const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+  const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
     throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -249,7 +249,7 @@ export function parent_ChildrenEntryEncode(
 }
 
 export function parent_ChildrenEntryDecode(input: BinaryReader | Uint8Array, length?: number): Parent_ChildrenEntry {
-  const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+  const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
     throw new globalThis.Error("protobuf decode recursion limit exceeded");

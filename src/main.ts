@@ -1695,12 +1695,14 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
   const BinaryReader = imp("BinaryReader@@bufbuild/protobuf/wire");
 
   // create the basic function declaration
+  // The reader can come from another copy of @bufbuild/protobuf, where `instanceof` is false. Both names are needed:
+  // a BinaryWriter has `tag` too, and a protobufjs 7 Reader has `skip` too. The constructor throws if it gets those.
   chunks.push(code`
     ${messageMethodHead(options, fullName, "decode")}(
       input: ${BinaryReader} | Uint8Array,
       length?: number,
     ): ${fullName} {
-      const reader = input instanceof ${BinaryReader} ? input : new ${BinaryReader}(input);
+      const reader = "tag" in input && "skip" in input ? input : new ${BinaryReader}(input);
       const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
       if (previousRecursionDepth >= 100) {
         throw new ${ctx.utils.globalThis}.Error("protobuf decode recursion limit exceeded");

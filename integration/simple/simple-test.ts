@@ -1,6 +1,8 @@
 import { BinaryReader } from "@bufbuild/protobuf/wire";
+import { Reader as PbReader } from "protobufjs/minimal";
 import {
   protobufPackage,
+  Child,
   Child_Type,
   Nested,
   Nested_InnerEnum,
@@ -170,6 +172,33 @@ describe("simple", () => {
     };
     const s2 = Nested.decode(new BinaryReader(PbNested.encode(PbNested.fromObject(s1)).finish()));
     expect(s2).toEqual(s1);
+  });
+
+  it("can decode with a reader from another copy of @bufbuild/protobuf", () => {
+    let OtherBinaryReader = BinaryReader;
+    jest.isolateModules(() => {
+      OtherBinaryReader = require("@bufbuild/protobuf/wire").BinaryReader;
+    });
+    const simple = Simple.fromPartial({ name: "asdf", child: { name: "child", type: Child_Type.GOOD }, coins: [2, 4] });
+    const reader = new OtherBinaryReader(Simple.encode(simple).finish());
+    expect(reader).not.toBeInstanceOf(BinaryReader);
+    expect(Simple.decode(reader)).toEqual(simple);
+  });
+
+  it("throws when decoding something other than bytes or a BinaryReader", () => {
+    const child: Child = { name: "child", type: Child_Type.GOOD };
+    const bytes = Child.encode(child).finish();
+    const inputs: any[] = [
+      bytes.buffer,
+      Array.from(bytes),
+      Buffer.from(bytes).toJSON(),
+      // Without the call to finish()
+      Child.encode(child),
+      PbReader.create(bytes),
+    ];
+    for (const input of inputs) {
+      expect(() => Child.decode(input)).toThrow(TypeError);
+    }
   });
 
   it("observes how pbjs handles null", () => {

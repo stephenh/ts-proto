@@ -52,7 +52,7 @@ export const Wrappers: MessageFns<Wrappers> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Wrappers {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -249,7 +249,7 @@ export const Wrappers_Int64MapEntry: MessageFns<Wrappers_Int64MapEntry> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Wrappers_Int64MapEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -334,7 +334,7 @@ export const Wrappers_Uint64MapEntry: MessageFns<Wrappers_Uint64MapEntry> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Wrappers_Uint64MapEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

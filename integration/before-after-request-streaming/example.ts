@@ -115,7 +115,7 @@ export const DashFlash: MessageFns<DashFlash> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashFlash {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -203,7 +203,7 @@ export const DashUserSettingsState: MessageFns<DashUserSettingsState> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashUserSettingsState {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -303,7 +303,7 @@ export const DashUserSettingsState_URLs: MessageFns<DashUserSettingsState_URLs> 
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashUserSettingsState_URLs {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -402,7 +402,7 @@ export const DashCred: MessageFns<DashCred> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashCred {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -513,7 +513,7 @@ export const DashAPICredsCreateReq: MessageFns<DashAPICredsCreateReq> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsCreateReq {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -604,7 +604,7 @@ export const DashAPICredsUpdateReq: MessageFns<DashAPICredsUpdateReq> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsUpdateReq {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -719,7 +719,7 @@ export const DashAPICredsDeleteReq: MessageFns<DashAPICredsDeleteReq> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DashAPICredsDeleteReq {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -802,7 +802,7 @@ export const Empty: MessageFns<Empty> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Empty {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
