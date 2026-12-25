@@ -5,3 +5,7 @@ import "google/protobuf/struct.proto";
 message StructMessage {
   google.protobuf.Struct value = 1;
 }
+
+message StructMapMessage {
+  map<string, google.protobuf.Struct> structs = 1;
+}
