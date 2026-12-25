@@ -1,7 +1,8 @@
 import { Context } from "./context";
 import { code, Code } from "ts-poet";
-import { getMessageMethod, wrapperTypeName } from "./types";
-import { DateOption, LongOption } from "./options";
+import { DescriptorProto } from "ts-proto-descriptors";
+import { defaultValue, getMessageMethod, wrapperTypeName } from "./types";
+import { DateOption } from "./options";
 
 export function generateEncoder(ctx: Context, typeName: string): Code {
   const name = wrapperTypeName(typeName);
@@ -41,18 +42,21 @@ export function generateEncoder(ctx: Context, typeName: string): Code {
       return code`${encode}({value: value ?? 0}).finish()`;
     case "Int64Value":
     case "UInt64Value":
-      if (ctx.options.forceLong === LongOption.LONG) {
-        return code`${encode}({value: value ? value.toNumber(): 0}).finish()`;
-      }
-
-      return code`${encode}({value: value ?? 0 }).finish()`;
+    case "BytesValue":
+      return code`${encode}({value: value ?? ${zeroValue(ctx, typeName)}}).finish()`;
     case "BoolValue":
       return code`${encode}({value: value ?? false}).finish()`;
-    case "BytesValue":
-      return code`${encode}({value: value ?? new Uint8Array(0)}).finish()`;
   }
 
   throw new Error(`unknown wrapper type: ${name}`);
+}
+
+/** The zero of a wrapper type's `value` field, whose TypeScript type depends on `forceLong` and `env`. */
+function zeroValue(ctx: Context, typeName: string): Code {
+  const wrapper = ctx.typeMap.get(typeName)![2] as DescriptorProto;
+  // `defaultValue` returns undefined with noDefaultsForOptionals, but here we always need a value to send
+  const options = { ...ctx.options, noDefaultsForOptionals: false };
+  return code`${defaultValue({ ...ctx, options }, wrapper.field[0])}`;
 }
 
 export function generateDecoder(ctx: Context, typeName: string): Code {
