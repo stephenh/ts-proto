@@ -3,7 +3,7 @@ import { INestMicroservice } from "@nestjs/common";
 import { ClientGrpc } from "@nestjs/microservices";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { Observable, Subject } from "rxjs";
+import { firstValueFrom, Observable, Subject } from "rxjs";
 import { HERO_PACKAGE_NAME, HERO_SERVICE_NAME, Hero, HeroById, Villain, VillainById } from "./hero";
 import { createApp } from "./nestjs-project/main";
 
@@ -12,6 +12,7 @@ interface HeroServiceClient {
   findOneHero(request: HeroById): Observable<Hero>;
   findOneVillain(request: VillainById): Observable<Villain>;
   findManyVillain(request: Observable<VillainById>): Observable<Villain>;
+  createHero(request: { [key: string]: any }): Observable<Hero>;
 }
 
 describe("nestjs-server-only-test", () => {
@@ -48,6 +49,11 @@ describe("nestjs-server-only-test nestjs", () => {
   it("should findOneVillain", async () => {
     const villain = await heroService.findOneVillain({ id: 2 }).toPromise();
     expect(villain).toEqual({ id: 2, name: "Doe" });
+  });
+
+  it("should pass a Struct request to the controller as a plain object", async () => {
+    const hero = await firstValueFrom(heroService.createHero({ id: 3, names: ["Jane", "Doe"] }));
+    expect(hero).toEqual({ id: 3, name: "Jane Doe" });
   });
 
   it("should findManyVillain", (done) => {

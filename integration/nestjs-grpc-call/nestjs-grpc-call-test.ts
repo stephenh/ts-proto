@@ -8,7 +8,7 @@ import {
 } from "@grpc/grpc-js";
 import { INestMicroservice } from "@nestjs/common";
 import { ClientGrpc } from "@nestjs/microservices";
-import { from, lastValueFrom, toArray } from "rxjs";
+import { from, lastValueFrom, Observable, toArray } from "rxjs";
 import {
   HERO_PACKAGE_NAME,
   HERO_SERVICE_NAME,
@@ -28,6 +28,20 @@ const callTypes: [
   Is<CallOf<"findManyVillainStreamIn">, ServerReadableStream<VillainById, Villain>>,
   Is<CallOf<"findManyVillain">, ServerDuplexStream<VillainById, Villain>>,
 ] = [true, true, true, true];
+
+// `google.protobuf.Struct` requests and responses are plain objects, not the `Struct` message
+type PlainObject = { [key: string]: any };
+const structTypes: [
+  Is<CallOf<"describeVillain">, ServerUnaryCall<PlainObject, PlainObject>>,
+  Is<CallOf<"describeManyVillain">, ServerDuplexStream<PlainObject, PlainObject>>,
+  Is<Parameters<HeroServiceController["describeVillain"]>[0], PlainObject>,
+  Is<Parameters<HeroServiceController["describeManyVillain"]>[0], Observable<PlainObject>>,
+  Is<ReturnType<HeroServiceController["describeManyVillain"]>, Observable<PlainObject>>,
+  Is<Parameters<HeroServiceClient["describeVillain"]>[0], PlainObject>,
+  Is<ReturnType<HeroServiceClient["describeVillain"]>, Observable<PlainObject>>,
+  Is<Parameters<HeroServiceClient["describeManyVillain"]>[0], Observable<PlainObject>>,
+  Is<ReturnType<HeroServiceClient["describeManyVillain"]>, Observable<PlainObject>>,
+] = [true, true, true, true, true, true, true, true, true];
 
 describe("nestjs-grpc-call-test", () => {
   let app: INestMicroservice;
@@ -76,6 +90,31 @@ describe("nestjs-grpc-call-test", () => {
     expect(villains).toEqual([
       { id: 1, name: "Doe via /hero.HeroService/FindManyVillain" },
       { id: 2, name: "Doe via /hero.HeroService/FindManyVillain" },
+    ]);
+  });
+
+  it("types Struct requests and responses as plain objects", () => {
+    expect(structTypes).not.toContain(false);
+  });
+
+  it("sends and receives Struct messages as plain objects in a unary method", async () => {
+    const villain = { id: 1, name: "Doe", tags: ["a", 1, null], nested: { ok: true } };
+    const description = await lastValueFrom(heroService.describeVillain(villain));
+    expect(description).toEqual({
+      received: villain,
+      receivedByCall: villain,
+      keys: expect.arrayContaining(["id", "name", "tags", "nested"]),
+    });
+  });
+
+  it("sends and receives Struct messages as plain objects in a bidirectional streaming method", async () => {
+    const descriptions = await lastValueFrom(
+      heroService.describeManyVillain(from([{ name: "John" }, { nested: { ids: [1, 2] } }, {}])).pipe(toArray()),
+    );
+    expect(descriptions).toEqual([
+      { received: { name: "John" }, keys: ["name"] },
+      { received: { nested: { ids: [1, 2] } }, keys: ["nested"] },
+      { received: {}, keys: [] },
     ]);
   });
 

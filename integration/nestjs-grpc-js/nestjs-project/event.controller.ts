@@ -57,4 +57,8 @@ export class PingController implements PingServiceController {
   ping(request: Event): Event {
     return { ...request, label: "pong" };
   }
+
+  pingStruct(request: { [key: string]: any }): { [key: string]: any } {
+    return { ...request, label: "pong" };
+  }
 }

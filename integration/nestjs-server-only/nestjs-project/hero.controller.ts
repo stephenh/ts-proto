@@ -35,4 +35,8 @@ export class HeroController implements HeroServiceController {
 
     return villain$.asObservable();
   }
+
+  createHero(request: { [key: string]: any }): Hero {
+    return { id: request["id"], name: request["names"].join(" ") };
+  }
 }

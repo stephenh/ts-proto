@@ -112,7 +112,11 @@ export class AppService implements OnModuleInit {
 
 ### Using ts-proto's encode/decode (recommended)
 
-With the setup above, NestJS loads the `.proto` files at runtime with `@grpc/proto-loader`, and protobufjs encodes and decodes every message. The generated types then have to match protobufjs's output, which is why `nestJs=true` defaults to `useDate=timestamp`, and why `Struct` and `Timestamp` fields need the generated `protobufjs` `wrappers` registration.
+With the setup above, NestJS loads the `.proto` files at runtime with `@grpc/proto-loader`, and protobufjs encodes and decodes every message. The generated types then have to match protobufjs's output, which is why `nestJs=true` defaults to `useDate=timestamp`, and why `Struct` (as a field, or directly as a method's request or response) and `Timestamp` fields need the generated `protobufjs` `wrappers` registration.
+
+A method that takes or returns `google.protobuf.Struct` directly is typed as a plain `{ [key: string]: any }` object. The conversion is automatic, so pass and return plain objects. A `Struct` message, i.e. `{ fields: ... }` or the result of `Struct.wrap(...)`, would be wrapped a second time.
+
+With this setup, the `Struct` conversion (for fields and for methods) doesn't work with `useMapType=true` or `snakeToCamel=false`, because the generated wrapper then doesn't match protobufjs's built-in `Struct`: values are lost or decoding throws. Use the `packageDefinition` setup below with those options.
 
 NestJS can use ts-proto's own `encode`/`decode` methods instead. Also generate the `@grpc/grpc-js` service definitions:
 
@@ -149,14 +153,14 @@ ClientsModule.register([
 ]);
 ```
 
-Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` fields, unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJs=true` with `outputServices=grpc-js` also turns on `nestJsStructEncodeWrappers`, which `Struct` fields need to be encoded with ts-proto's `encode`.
+Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` (as a field, or directly as a method's request or response), unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJs=true` with `outputServices=grpc-js` also turns on `nestJsStructEncodeWrappers`, which `Struct` needs to be encoded with ts-proto's `encode`.
 
 If a package is split across several files, spread each file's definition into one object.
 
 Some things to keep in mind:
 
 - The definition only contains the services, not the message descriptors, so server reflection (`@grpc/reflection`) and other tools that need proto-loader's file descriptors don't work with it. Keep using `protoPath` if you need them.
-- `outputServices=grpc-js` unwraps a wrapper type such as `google.protobuf.StringValue` that is used directly as a method's request or response, but the NestJS interfaces still type it as the wrapper message. Use a regular message there instead.
+- `outputServices=grpc-js` unwraps a wrapper type such as `google.protobuf.StringValue` that is used directly as a method's request or response, but the NestJS interfaces still type it as the wrapper message. Use a regular message there instead. `google.protobuf.Struct` is the exception: the NestJS interfaces type it as a plain object too.
 - ts-proto's `encode` expects complete messages. With `outputPartialMethods=true` the NestJS interfaces still accept `DeepPartial` messages, but a missing field can make `encode` throw or send a wrong value (a missing `string` is sent as `"undefined"`). Pass complete messages, or wrap partial ones with `Message.fromPartial(...)`.
 
 The `protoPath` setup keeps working, and stays the default.
@@ -179,7 +183,7 @@ The `protoPath` setup keeps working, and stays the default.
 
   (Requires `nestJs=true`.)
 
-- With `--ts_proto_opt=esModuleInterop=true`, generated code that registers a protobufjs wrapper (a `Struct` field, or a `Timestamp` field with `useDate=true`) imports `protobufjs` by default. Native ESM needs this, because Node doesn't offer protobufjs's `wrappers` as a named export.
+- With `--ts_proto_opt=esModuleInterop=true`, generated code that registers a protobufjs wrapper (a `Struct` field or a method that takes or returns `Struct`, or a `Timestamp` field with `useDate=true`) imports `protobufjs` by default. Native ESM needs this, because Node doesn't offer protobufjs's `wrappers` as a named export.
 
 - With `--ts_proto_opt=outputPartialMethods=true`, the client methods will accept `DeepPartial` requests and the controller methods may return `DeepPartial` responses, so fields that are left out don't have to be set to their default values by hand. With the `protoPath` setup, NestJS's `@grpc/proto-loader` leaves any missing fields out of the encoded message, so they're received as their default values. This doesn't apply to the `packageDefinition` setup (see [above](#using-ts-protos-encodedecode-recommended)). This also outputs the `Message.fromPartial` and `Message.create` methods.
 

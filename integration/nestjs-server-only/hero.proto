@@ -2,10 +2,13 @@ syntax = "proto3";
 
 package hero;
 
+import "google/protobuf/struct.proto";
+
 service HeroService {
     rpc FindOneHero (HeroById) returns (Hero) {}
     rpc FindOneVillain (VillainById) returns (Villain) {}
     rpc FindManyVillain (stream VillainById) returns (stream Villain) {}
+    rpc CreateHero (google.protobuf.Struct) returns (Hero) {}
 }
 
 message HeroById {

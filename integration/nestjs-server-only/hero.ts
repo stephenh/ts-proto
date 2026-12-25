@@ -3,7 +3,9 @@
 
 /* eslint-disable */
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
+import { wrappers } from "protobufjs";
 import { Observable } from "rxjs";
+import { Struct } from "./google/protobuf/struct";
 
 export const protobufPackage = "hero";
 
@@ -29,17 +31,21 @@ export interface Villain {
 
 export const HERO_PACKAGE_NAME = "hero";
 
+wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+
 export interface HeroServiceController {
   findOneHero(request: HeroById): Promise<Hero> | Observable<Hero> | Hero;
 
   findOneVillain(request: VillainById): Promise<Villain> | Observable<Villain> | Villain;
 
   findManyVillain(request: Observable<VillainById>): Observable<Villain>;
+
+  createHero(request: { [key: string]: any }): Promise<Hero> | Observable<Hero> | Hero;
 }
 
 export function HeroServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["findOneHero", "findOneVillain"];
+    const grpcMethods: string[] = ["findOneHero", "findOneVillain", "createHero"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("HeroService", method)(constructor.prototype[method], method, descriptor);

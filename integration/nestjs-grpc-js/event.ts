@@ -208,15 +208,21 @@ export interface EventServiceServer extends UntypedServiceImplementation {
 
 export interface PingServiceClient {
   ping(request: Event): Observable<Event>;
+
+  pingStruct(request: { [key: string]: any }): Observable<{ [key: string]: any }>;
 }
 
 export interface PingServiceController {
   ping(request: Event): Promise<Event> | Observable<Event> | Event;
+
+  pingStruct(
+    request: { [key: string]: any },
+  ): Promise<{ [key: string]: any }> | Observable<{ [key: string]: any }> | { [key: string]: any };
 }
 
 export function PingServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["ping"];
+    const grpcMethods: string[] = ["ping", "pingStruct"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("PingService", method)(constructor.prototype[method], method, descriptor);
@@ -244,10 +250,22 @@ export const PingServiceService = {
     responseSerialize: (value: Event): Buffer => Buffer.from(Event.encode(value).finish()),
     responseDeserialize: (value: Buffer): Event => Event.decode(value),
   },
+  pingStruct: {
+    path: "/event.PingService/PingStruct" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: { [key: string]: any } | undefined): Buffer =>
+      Buffer.from(Struct.encode(Struct.wrap(value)).finish()),
+    requestDeserialize: (value: Buffer): { [key: string]: any } | undefined => Struct.unwrap(Struct.decode(value)),
+    responseSerialize: (value: { [key: string]: any } | undefined): Buffer =>
+      Buffer.from(Struct.encode(Struct.wrap(value)).finish()),
+    responseDeserialize: (value: Buffer): { [key: string]: any } | undefined => Struct.unwrap(Struct.decode(value)),
+  },
 } as const;
 
 export interface PingServiceServer extends UntypedServiceImplementation {
   ping: handleUnaryCall<Event, Event>;
+  pingStruct: handleUnaryCall<{ [key: string]: any } | undefined, { [key: string]: any } | undefined>;
 }
 
 export const EVENT_PACKAGE_DEFINITION = {

@@ -2,7 +2,9 @@
 // source: hero.proto
 
 /* eslint-disable */
+import { wrappers } from "protobufjs";
 import { Observable } from "rxjs";
+import { Struct } from "./google/protobuf/struct";
 
 export const protobufPackage = "hero";
 
@@ -28,12 +30,16 @@ export interface Villain {
 
 export const HERO_PACKAGE_NAME = "hero";
 
+wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
+
 export interface HeroServiceClient {
   findOneHero(request: HeroById): Observable<Hero>;
 
   findOneVillain(request: VillainById): Observable<Villain>;
 
   findManyVillain(request: Observable<VillainById>): Observable<Villain>;
+
+  describeHero(request: HeroById): Observable<{ [key: string]: any }>;
 }
 
 export const HERO_SERVICE_NAME = "HeroService";

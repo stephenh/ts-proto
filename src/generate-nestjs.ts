@@ -3,11 +3,10 @@ import { Code, code, imp, Import, joinCode } from "ts-poet";
 import {
   detectBatchMethod,
   isEmptyType,
+  isStructTypeName,
+  messageToTypeName,
   observableType,
-  rawRequestType,
-  requestType,
-  responseObservable,
-  responseType,
+  valueTypeName,
 } from "./types";
 import SourceInfo, { Fields } from "./sourceInfo";
 import { contextTypeVar } from "./main";
@@ -46,16 +45,13 @@ export function generateNestjsServiceController(
     // With `protoPath`, NestJS encodes the response with @grpc/proto-loader, which leaves out any missing fields,
     // i.e. the client receives them as their default values, so it's okay to accept partial responses.
     // ts-proto's own `encode`, used with `packageDefinition`, needs complete messages instead.
-    let outputType = responseType(ctx, methodDesc);
-    if (options.outputPartialMethods) {
-      outputType = code`${ctx.utils.DeepPartial}<${outputType}>`;
-    }
+    const outputType = methodMessageType(ctx, methodDesc.outputType, options.outputPartialMethods);
 
     const params: Code[] = [];
     if (options.context) {
       params.push(code`ctx: Context`);
     }
-    params.push(code`request: ${requestType(ctx, methodDesc)}`);
+    params.push(code`request: ${methodRequestType(ctx, methodDesc)}`);
     // NestJS calls controller methods with the request, the metadata and the grpc-js call
     if (options.addGrpcMetadata) {
       const q = options.addNestjsRestParameter ? "" : "?";
@@ -63,7 +59,7 @@ export function generateNestjsServiceController(
       // With addNestjsRestParameter we leave the call's position to `...rest`, as custom
       // parameter decorators may put something else there
       if (!options.addNestjsRestParameter) {
-        const inputType = rawRequestType(ctx, methodDesc, { keepValueType: true });
+        const inputType = methodMessageType(ctx, methodDesc.inputType);
         params.push(code`call?: ${serverCallType(methodDesc)}<${inputType}, ${outputType}>`);
       }
     }
@@ -108,6 +104,27 @@ export function generateNestjsServiceController(
   return joinCode(chunks, { on: "\n\n" });
 }
 
+/**
+ * The type of a single message that a method takes or returns.
+ *
+ * A `Struct` is a plain object, because both the protobufjs wrapper that we register for `protoPath` and the grpc-js
+ * service definitions convert it. It's never partial, because a plain object has no fields that could be missing.
+ */
+function methodMessageType(ctx: Context, protoType: string, partial: boolean = false): Code {
+  const plainType = isStructTypeName(protoType) ? valueTypeName(ctx, protoType) : undefined;
+  if (plainType) {
+    return plainType;
+  }
+  const typeName = messageToTypeName(ctx, protoType, { keepValueType: true });
+  return partial ? code`${ctx.utils.DeepPartial}<${typeName}>` : typeName;
+}
+
+/** The type of a method's `request` parameter, i.e. an observable of messages if the client streams them. */
+function methodRequestType(ctx: Context, methodDesc: MethodDescriptorProto, partial: boolean = false): Code {
+  const typeName = methodMessageType(ctx, methodDesc.inputType, partial);
+  return methodDesc.clientStreaming ? code`${observableType(ctx)}<${typeName}>` : typeName;
+}
+
 /** The type of the grpc-js call that NestJS passes to a controller method, which depends on how the method streams. */
 function serverCallType(methodDesc: MethodDescriptorProto): Import {
   if (methodDesc.clientStreaming) {
@@ -142,7 +159,7 @@ export function generateNestjsServiceClient(
     // With `protoPath`, NestJS encodes the request with @grpc/proto-loader, which leaves out any missing fields,
     // i.e. the server receives them as their default values, so it's okay to accept partial requests.
     // ts-proto's own `encode`, used with `packageDefinition`, needs complete messages instead.
-    params.push(code`request: ${requestType(ctx, methodDesc, options.outputPartialMethods)}`);
+    params.push(code`request: ${methodRequestType(ctx, methodDesc, options.outputPartialMethods)}`);
     // Callers don't have to send metadata, even when it's followed by `...rest`
     if (options.addGrpcMetadata) {
       params.push(code`metadata?: ${Metadata}`);
@@ -152,7 +169,7 @@ export function generateNestjsServiceClient(
     }
 
     // Return observable since nestjs client always returns an Observable
-    const returns = responseObservable(ctx, methodDesc);
+    const returns = code`${observableType(ctx)}<${methodMessageType(ctx, methodDesc.outputType)}>`;
 
     const info = sourceInfo.lookup(Fields.service.method, index);
     maybeAddComment(options, info, chunks, methodDesc.options?.deprecated);

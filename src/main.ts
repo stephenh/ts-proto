@@ -7,6 +7,7 @@ import {
   FieldDescriptorProto_Type,
   FieldOptions_JSType,
   FileDescriptorProto,
+  ServiceDescriptorProto,
 } from "ts-proto-descriptors";
 import { camelToSnake, capitalize, maybeSnakeToCamel, snakeToCamel } from "./case";
 import { Context } from "./context";
@@ -392,7 +393,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   }
 
   if (options.nestJs.length > 0) {
-    if (fileDesc.messageType.find(hasStructTypeField)) {
+    if (fileDesc.messageType.some(hasStructTypeField) || fileDesc.service.some(hasStructTypeMethod)) {
       chunks.push(makeProtobufStructWrapper(options));
     }
   }
@@ -594,6 +595,11 @@ function hasTimestampField(message: DescriptorProto): boolean {
 
 function hasStructTypeField(message: DescriptorProto): boolean {
   return hasField(message, isStructType);
+}
+
+/** Whether a method of the service takes or returns a `Struct` directly, i.e. not in a field of another message. */
+function hasStructTypeMethod(service: ServiceDescriptorProto): boolean {
+  return service.method.some((method) => isStructTypeName(method.inputType) || isStructTypeName(method.outputType));
 }
 
 /**
