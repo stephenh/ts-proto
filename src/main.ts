@@ -1717,7 +1717,7 @@ function generateEmptyDecode(ctx: Context, fullName: string): Code {
 
 /** Creates a function to decode a message by loop overing the tags. */
 function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorProto): Code {
-  const { options, currentFile } = ctx;
+  const { options, utils, currentFile } = ctx;
   const chunks: Code[] = [];
 
   let createBase = code`createBase${fullName}()`;
@@ -1776,6 +1776,12 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
       isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax);
 
     if (isRepeated(field)) {
+      // With usePrototypeForDefaults, the default list or map is on the prototype, so the message needs its own
+      const initializerCondition = initializerNecessary
+        ? code`${messageProperty} === undefined ${withOrMaybeCheckIsNull(options, messageProperty)}`
+        : options.usePrototypeForDefaults
+          ? code`!${utils.globalThis}.Object.prototype.hasOwnProperty.call(message, ${JSON.stringify(fieldName)})`
+          : undefined;
       const maybeNonNullAssertion =
         ctx.options.useOptionals === "all" || ctx.options.useOptionals === "deprecatedOnly" ? "!" : "";
       const mapType = detectMapType(ctx, messageDesc, field);
@@ -1796,9 +1802,9 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
             `${varName}.value`,
           );
         }
-        const initializerSnippet = initializerNecessary
-          ? `
-            if (${messageProperty} === undefined ${withOrMaybeCheckIsNull(options, messageProperty)}) {
+        const initializerSnippet = initializerCondition
+          ? code`
+            if (${initializerCondition}) {
               ${messageProperty} = ${generateMapType ? "new Map()" : "{}"};
             }`
           : "";
@@ -1822,9 +1828,9 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
           }
         `);
       } else {
-        const initializerSnippet = initializerNecessary
-          ? `
-            if (${messageProperty} === undefined ${withOrMaybeCheckIsNull(options, messageProperty)}) {
+        const initializerSnippet = initializerCondition
+          ? code`
+            if (${initializerCondition}) {
               ${messageProperty} = [];
             }`
           : "";

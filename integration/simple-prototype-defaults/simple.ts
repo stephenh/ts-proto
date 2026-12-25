@@ -432,17 +432,26 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "grandChildren")) {
+              message.grandChildren = [];
+            }
             message.grandChildren.push(Child.decode(reader, reader.uint32()));
             continue;
           }
           case 6: {
             if (tag === 48) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "coins")) {
+                message.coins = [];
+              }
               message.coins.push(reader.int32());
 
               continue;
             }
 
             if (tag === 50) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "coins")) {
+                message.coins = [];
+              }
               const end2 = reader.uint32() + reader.pos;
               while (reader.pos < end2) {
                 message.coins.push(reader.int32());
@@ -458,17 +467,26 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "snacks")) {
+              message.snacks = [];
+            }
             message.snacks.push(reader.string());
             continue;
           }
           case 8: {
             if (tag === 64) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "oldStates")) {
+                message.oldStates = [];
+              }
               message.oldStates.push(reader.int32() as any);
 
               continue;
             }
 
             if (tag === 66) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "oldStates")) {
+                message.oldStates = [];
+              }
               const end2 = reader.uint32() + reader.pos;
               while (reader.pos < end2) {
                 message.oldStates.push(reader.int32() as any);
@@ -492,6 +510,9 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "blobs")) {
+              message.blobs = [];
+            }
             message.blobs.push(reader.bytes());
             continue;
           }
@@ -1123,6 +1144,9 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "coins")) {
+              message.coins = [];
+            }
             message.coins.push(Int32Value.decode(reader, reader.uint32()).value);
             continue;
           }
@@ -1131,6 +1155,9 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "snacks")) {
+              message.snacks = [];
+            }
             message.snacks.push(StringValue.decode(reader, reader.uint32()).value);
             continue;
           }
@@ -1330,6 +1357,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry1 = SimpleWithMap_EntitiesByIdEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "entitiesById")) {
+                message.entitiesById = {};
+              }
               message.entitiesById[entry1.key] = entry1.value;
             }
             continue;
@@ -1341,6 +1371,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "nameLookup")) {
+                message.nameLookup = {};
+              }
               setMapEntry(message.nameLookup, entry2.key, entry2.value);
             }
             continue;
@@ -1352,6 +1385,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry3 = SimpleWithMap_IntLookupEntry.decode(reader, reader.uint32());
             if (entry3.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "intLookup")) {
+                message.intLookup = {};
+              }
               message.intLookup[entry3.key] = entry3.value;
             }
             continue;
@@ -1363,6 +1399,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry4 = SimpleWithMap_MapOfTimestampsEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "mapOfTimestamps")) {
+                message.mapOfTimestamps = {};
+              }
               setMapEntry(message.mapOfTimestamps, entry4.key, entry4.value);
             }
             continue;
@@ -1374,6 +1413,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry5 = SimpleWithMap_MapOfBytesEntry.decode(reader, reader.uint32());
             if (entry5.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "mapOfBytes")) {
+                message.mapOfBytes = {};
+              }
               setMapEntry(message.mapOfBytes, entry5.key, entry5.value);
             }
             continue;
@@ -1385,6 +1427,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry6 = SimpleWithMap_MapOfStringValuesEntry.decode(reader, reader.uint32());
             if (entry6.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "mapOfStringValues")) {
+                message.mapOfStringValues = {};
+              }
               setMapEntry(message.mapOfStringValues, entry6.key, entry6.value);
             }
             continue;
@@ -1396,6 +1441,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry7 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
             if (entry7.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "longLookup")) {
+                message.longLookup = {};
+              }
               message.longLookup[entry7.key] = entry7.value;
             }
             continue;
@@ -2307,6 +2355,9 @@ export const SimpleWithSnakeCaseMap: MessageFns<SimpleWithSnakeCaseMap> = {
 
             const entry1 = SimpleWithSnakeCaseMap_EntitiesByIdEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "entitiesById")) {
+                message.entitiesById = {};
+              }
               message.entitiesById[entry1.key] = entry1.value;
             }
             continue;
@@ -2514,6 +2565,9 @@ export const SimpleWithMapOfEnums: MessageFns<SimpleWithMapOfEnums> = {
 
             const entry1 = SimpleWithMapOfEnums_EnumsByIdEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "enumsById")) {
+                message.enumsById = {};
+              }
               message.enumsById[entry1.key] = entry1.value;
             }
             continue;
