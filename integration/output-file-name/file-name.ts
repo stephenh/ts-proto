@@ -26,7 +26,7 @@ export const Outer: MessageFns<Outer> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Outer {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

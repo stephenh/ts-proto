@@ -61,7 +61,7 @@ export const Object: MessageFns<Object> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Object {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -176,7 +176,7 @@ export const Object_MetadataEntry: MessageFns<Object_MetadataEntry> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Object_MetadataEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -258,7 +258,7 @@ export const Error: MessageFns<Error> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Error {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -325,7 +325,7 @@ export const String: MessageFns<String> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): String {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -392,7 +392,7 @@ export const Boolean: MessageFns<Boolean> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Boolean {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -459,7 +459,7 @@ export const Number: MessageFns<Number> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Number {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -526,7 +526,7 @@ export const Array: MessageFns<Array> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Array {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
@@ -599,7 +599,7 @@ export const WithWrappers: MessageFns<WithWrappers> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): WithWrappers {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new gt.Error("protobuf decode recursion limit exceeded");
