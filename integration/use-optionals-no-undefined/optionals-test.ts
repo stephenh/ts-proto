@@ -68,4 +68,17 @@ describe('useOptionals=all initializeFieldsAsUndefined=false', () => {
       },
     });
   });
+
+  it('keeps the default values of unwrapped types', () => {
+    const test: OptionalsTest = {
+      struct: { tags: [], nested: { empty: [] } },
+      listValue: [],
+      boolValue: false,
+      repStringValue: ["", "a"],
+    };
+    const data = OptionalsTest.encode(test).finish();
+    const test2 = OptionalsTest.decode(data);
+    expect(test2).toEqual(test);
+    expect(OptionalsTest.encode(test2).finish()).toEqual(data);
+  });
 })
