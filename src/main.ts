@@ -2070,7 +2070,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         `;
         if (isOptional) {
           chunks.push(code`
-            if (${messageProperty} !== undefined && ${messageProperty}.length !== 0) {
+            if (${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)} && ${messageProperty}.length !== 0) {
               ${listWriteSnippet}
             }
           `);
@@ -2093,7 +2093,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         `;
         if (isOptional) {
           chunks.push(code`
-            if (${messageProperty} !== undefined && ${messageProperty}.length !== 0) {
+            if (${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)} && ${messageProperty}.length !== 0) {
               ${listWriteSnippet}
             }
           `);
