@@ -799,10 +799,14 @@ export function toTypeName(
   // When oneof=unions, we generate a single property for the entire `oneof`
   // clause, spelling each option out inside a large type union. No need for
   // union with `undefined` here, either.
+  //
+  // Extensions are not properties, and `getExtension` already returns
+  // `undefined` for one that is not set, so they need no union.
   const { options } = ctx;
   return finalize(
     type,
     (!isWithinOneOf(field) &&
+      !field.extendee &&
       isMessage(field) &&
       (options.useOptionals === false || options.useOptionals === "none")) ||
       (isWithinOneOf(field) && options.oneof === OneofOption.PROPERTIES) ||
