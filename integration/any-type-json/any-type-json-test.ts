@@ -1,6 +1,8 @@
 import { Any } from "./google/protobuf/any";
 import { Duration } from "./google/protobuf/duration";
+import { Value } from "./google/protobuf/struct";
 import { Holder, Person } from "./any-type-json";
+import { messageTypeRegistry } from "./typeRegistry";
 
 const personUrl = "type.googleapis.com/foo.bar.Person";
 const person = Person.fromPartial({ firstName: "Ada", lastName: "Lovelace" });
@@ -65,6 +67,52 @@ describe("anyType=@type (the default)", () => {
       seconds: 1,
       nanos: 500_000_000,
     });
+  });
+
+  it.each<[string, any, unknown]>([
+    ["BoolValue", { value: true }, true],
+    ["BoolValue", { value: false }, false],
+    ["BytesValue", { value: Uint8Array.of(1, 2, 3) }, "AQID"],
+    ["BytesValue", { value: new Uint8Array(0) }, ""],
+    ["DoubleValue", { value: 1.5 }, 1.5],
+    ["DoubleValue", { value: NaN }, "NaN"],
+    ["FloatValue", { value: 0.5 }, 0.5],
+    ["Int32Value", { value: -5 }, -5],
+    ["Int32Value", { value: 0 }, 0],
+    ["Int64Value", { value: 5 }, 5],
+    ["Int64Value", { value: 0 }, 0],
+    ["StringValue", { value: "hi" }, "hi"],
+    ["StringValue", { value: "" }, ""],
+    ["UInt32Value", { value: 7 }, 7],
+    ["UInt64Value", { value: 7 }, 7],
+    ["ListValue", { values: [1, null, ["a"], { b: true }] }, [1, null, ["a"], { b: true }]],
+    ["ListValue", { values: [] }, []],
+    ["Struct", { fields: { a: 1, b: null, c: { d: [] } } }, { a: 1, b: null, c: { d: [] } }],
+    ["Struct", { fields: { value: "hi" } }, { value: "hi" }],
+    ["Struct", { fields: { fields: {} } }, { fields: {} }],
+    ["Struct", { fields: {} }, {}],
+    ["Value", Value.wrap("hi"), "hi"],
+    ["Value", Value.wrap(0), 0],
+    ["Value", Value.wrap(null), null],
+    ["Value", Value.wrap([1, null]), [1, null]],
+    ["Value", Value.wrap({ stringValue: "hi" }), { stringValue: "hi" }],
+  ])("puts the plain JSON value of a %s under value", (name, message, value) => {
+    const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
+    const type = messageTypeRegistry.get(`google.protobuf.${name}`)!;
+    const any = Any.fromPartial({ typeUrl, value: type.encode(message).finish() });
+    expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, value });
+    expect(Any.fromJSON({ "@type": typeUrl, value })).toEqual(any);
+  });
+
+  it.each<[string, unknown, unknown]>([
+    ["StringValue", { value: "hi" }, "hi"],
+    ["StringValue", {}, ""],
+    ["Int64Value", { value: 5 }, 5],
+    ["ListValue", { values: [1, null] }, [1, null]],
+    ["ListValue", {}, []],
+  ])("still reads the object that older versions wrote for a %s", (name, oldValue, value) => {
+    const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
+    expect(Any.fromJSON({ "@type": typeUrl, value: oldValue })).toEqual(Any.fromJSON({ "@type": typeUrl, value }));
   });
 
   it("round-trips Any fields of other messages through JSON.stringify", () => {

@@ -196,12 +196,15 @@ export const Any: MessageFns<Any, "google.protobuf.Any"> = {
     if (type === undefined) {
       throw new globalThis.Error(`Cannot convert JSON to google.protobuf.Any: unknown type ${typeName}`);
     }
-    let json = object.value;
-    if (!anyJsonValueTypes.includes(typeName)) {
-      json = { ...object };
+    let packed: any;
+    if (typeName in anyJsonValueTypes) {
+      packed = anyJsonValueFromJson(type, object.value);
+    } else {
+      const json = { ...object };
       delete json["@type"];
+      packed = type.fromJSON(json);
     }
-    const bytes = type.encode(type.fromJSON(json)).finish();
+    const bytes = type.encode(packed).finish();
     return { $type: Any.$type, typeUrl: typeUrl, value: bytes };
   },
 
@@ -216,8 +219,8 @@ export const Any: MessageFns<Any, "google.protobuf.Any"> = {
       throw new globalThis.Error(`Cannot convert google.protobuf.Any to JSON: unknown type ${typeName}`);
     }
     const json = type.toJSON(type.decode(message.value ?? new Uint8Array(0)));
-    return anyJsonValueTypes.includes(typeName)
-      ? { "@type": typeUrl, value: json }
+    return typeName in anyJsonValueTypes
+      ? { "@type": typeUrl, value: anyJsonValueToJson(typeName, json) }
       : { "@type": typeUrl, ...(json as object) };
   },
 
@@ -249,6 +252,10 @@ export type Exact<P, I> = P extends Builtin ? P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P> | "$type">]: never };
 
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
 }
@@ -263,21 +270,39 @@ export interface MessageFns<T, V extends string> {
   fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }
 
-const anyJsonValueTypes: readonly string[] = [
-  "google.protobuf.Any",
-  "google.protobuf.BoolValue",
-  "google.protobuf.BytesValue",
-  "google.protobuf.DoubleValue",
-  "google.protobuf.Duration",
-  "google.protobuf.FieldMask",
-  "google.protobuf.FloatValue",
-  "google.protobuf.Int32Value",
-  "google.protobuf.Int64Value",
-  "google.protobuf.ListValue",
-  "google.protobuf.StringValue",
-  "google.protobuf.Struct",
-  "google.protobuf.Timestamp",
-  "google.protobuf.UInt32Value",
-  "google.protobuf.UInt64Value",
-  "google.protobuf.Value",
-];
+const anyJsonValueTypes: { readonly [typeName: string]: any } = {
+  "google.protobuf.Any": [],
+  "google.protobuf.BoolValue": ["value", false],
+  "google.protobuf.BytesValue": ["value", ""],
+  "google.protobuf.DoubleValue": ["value", 0],
+  "google.protobuf.Duration": [],
+  "google.protobuf.FieldMask": [],
+  "google.protobuf.FloatValue": ["value", 0],
+  "google.protobuf.Int32Value": ["value", 0],
+  "google.protobuf.Int64Value": ["value", 0],
+  "google.protobuf.ListValue": ["values", []],
+  "google.protobuf.StringValue": ["value", ""],
+  "google.protobuf.Struct": ["fields", {}],
+  "google.protobuf.Timestamp": [],
+  "google.protobuf.UInt32Value": ["value", 0],
+  "google.protobuf.UInt64Value": ["value", 0],
+  "google.protobuf.Value": [],
+};
+
+function anyJsonValueToJson(typeName: string, json: any): unknown {
+  if (typeName === "google.protobuf.Value") {
+    return globalThis.Object.values(json)[0];
+  }
+  const [key, defaultValue] = anyJsonValueTypes[typeName];
+  return key === undefined ? json : json[key] ?? defaultValue;
+}
+
+function anyJsonValueFromJson(type: any, json: any): unknown {
+  if (type.$type === "google.protobuf.Value") {
+    return type.wrap(json);
+  }
+  const [key] = anyJsonValueTypes[type.$type];
+  // Older versions of ts-proto wrote the object of the fields. A Struct can have a key named "fields" itself.
+  const isOldForm = key !== "fields" && isObject(json) && !globalThis.Array.isArray(json);
+  return type.fromJSON(key === undefined || isOldForm ? json : { [key]: json });
+}

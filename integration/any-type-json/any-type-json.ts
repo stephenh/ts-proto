@@ -5,6 +5,8 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Any } from "./google/protobuf/any";
 import { Duration } from "./google/protobuf/duration";
+import { Struct } from "./google/protobuf/struct";
+import { StringValue } from "./google/protobuf/wrappers";
 import { messageTypeRegistry } from "./typeRegistry";
 
 export const protobufPackage = "foo.bar";
@@ -22,6 +24,13 @@ export interface Holder {
   item: Any | undefined;
   items: Any[];
   timeout: Duration | undefined;
+}
+
+/** Pulls the well-known types that the tests pack in an Any into the type registry. */
+export interface WellKnownTypes {
+  $type: "foo.bar.WellKnownTypes";
+  stringValue: string | undefined;
+  struct: { [key: string]: any } | undefined;
 }
 
 function createBasePerson(): Person {
@@ -230,6 +239,103 @@ export const Holder: MessageFns<Holder, "foo.bar.Holder"> = {
 
 messageTypeRegistry.set(Holder.$type, Holder);
 
+function createBaseWellKnownTypes(): WellKnownTypes {
+  return { $type: "foo.bar.WellKnownTypes", stringValue: undefined, struct: undefined };
+}
+
+export const WellKnownTypes: MessageFns<WellKnownTypes, "foo.bar.WellKnownTypes"> = {
+  $type: "foo.bar.WellKnownTypes" as const,
+
+  encode(message: WellKnownTypes, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.stringValue !== undefined) {
+      StringValue.encode(
+        { $type: "google.protobuf.StringValue", value: message.stringValue! },
+        writer.uint32(10).fork(),
+      ).join();
+    }
+    if (message.struct !== undefined) {
+      Struct.encode(Struct.wrap(message.struct), writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): WellKnownTypes {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWellKnownTypes();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.stringValue = StringValue.decode(reader, reader.uint32()).value;
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.struct = Struct.unwrap(Struct.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): WellKnownTypes {
+    return {
+      $type: WellKnownTypes.$type,
+      stringValue: isSet(object.stringValue)
+        ? globalThis.String(object.stringValue)
+        : isSet(object.string_value)
+        ? globalThis.String(object.string_value)
+        : undefined,
+      struct: isObject(object.struct) ? object.struct : undefined,
+    };
+  },
+
+  toJSON(message: WellKnownTypes): unknown {
+    const obj: any = {};
+    if (message.stringValue !== undefined) {
+      obj.stringValue = message.stringValue;
+    }
+    if (message.struct !== undefined) {
+      obj.struct = message.struct;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<WellKnownTypes>, I>>(base?: I): WellKnownTypes {
+    return WellKnownTypes.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<WellKnownTypes>, I>>(object: I): WellKnownTypes {
+    const message = createBaseWellKnownTypes();
+    message.stringValue = object.stringValue ?? undefined;
+    message.struct = object.struct ?? undefined;
+    return message;
+  },
+};
+
+messageTypeRegistry.set(WellKnownTypes.$type, WellKnownTypes);
+
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
 export type DeepPartial<T> = T extends Builtin ? T
@@ -244,6 +350,10 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P> | "$type">]: never };
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
