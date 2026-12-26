@@ -2377,7 +2377,7 @@ function generateExtension(ctx: Context, message: DescriptorProto | undefined, e
         const encode = getMessageMethod(ctx, field.typeName, "encode");
         const wrappedValue = (place: string): Code => {
           if (isAnyValueType(field) || isListValueType(field) || isStructType(field) || isFieldMaskType(field)) {
-            return code`${getMessageMethod(ctx, field.typeName, "wrap")}(${place})`;
+            return code`${getMessageMethod(ctx, field.typeName, "wrap")}(${place}!)`;
           }
           return code`{${maybeTypeField} value: ${place}!}`;
         };
