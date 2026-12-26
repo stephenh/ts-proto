@@ -1,3 +1,11 @@
+## [2.25.10](https://github.com/stephenh/ts-proto/compare/v2.25.9...v2.25.10) (2026-12-26)
+
+
+### Bug Fixes
+
+* accept a BinaryReader from another copy of @bufbuild/protobuf ([#1378](https://github.com/stephenh/ts-proto/issues/1378)) ([01c7666](https://github.com/stephenh/ts-proto/commit/01c76661d258825b68dfaeacb23e5e7193e8b194)), closes [#687](https://github.com/stephenh/ts-proto/issues/687)
+* encode 64-bit and bytes wrapper RPC arguments in grpc-js ([#1379](https://github.com/stephenh/ts-proto/issues/1379)) ([3bd7031](https://github.com/stephenh/ts-proto/commit/3bd7031d5958e2f05e45c4b0e49484563a028d43)), closes [#537](https://github.com/stephenh/ts-proto/issues/537)
+
 ## [2.25.9](https://github.com/stephenh/ts-proto/compare/v2.25.8...v2.25.9) (2026-12-26)
 
 
