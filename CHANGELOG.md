@@ -1,3 +1,10 @@
+## [2.25.9](https://github.com/stephenh/ts-proto/compare/v2.25.8...v2.25.9) (2026-12-26)
+
+
+### Bug Fixes
+
+* read 64-bit JSON values in exponent notation in fromJSON ([#1360](https://github.com/stephenh/ts-proto/issues/1360)) ([0b60a84](https://github.com/stephenh/ts-proto/commit/0b60a84450a3531a63e728e1c8c8d382b631a62c)), closes [#1355](https://github.com/stephenh/ts-proto/issues/1355)
+
 ## [2.25.8](https://github.com/stephenh/ts-proto/compare/v2.25.7...v2.25.8) (2026-12-26)
 
 
