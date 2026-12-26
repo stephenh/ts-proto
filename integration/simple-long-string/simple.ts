@@ -235,16 +235,16 @@ export const Numbers: MessageFns<Numbers> = {
       double: isSet(object.double) ? globalThis.Number(object.double) : 0,
       float: isSet(object.float) ? globalThis.Number(object.float) : 0,
       int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
-      int64: isSet(object.int64) ? globalThis.String(object.int64) : "0",
+      int64: isSet(object.int64) ? globalThis.String(int64FromJson(object.int64)) : "0",
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? globalThis.String(object.uint64) : "0",
+      uint64: isSet(object.uint64) ? globalThis.String(int64FromJson(object.uint64)) : "0",
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
-      sint64: isSet(object.sint64) ? globalThis.String(object.sint64) : "0",
+      sint64: isSet(object.sint64) ? globalThis.String(int64FromJson(object.sint64)) : "0",
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? globalThis.String(object.fixed64) : "0",
+      fixed64: isSet(object.fixed64) ? globalThis.String(int64FromJson(object.fixed64)) : "0",
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
-      sfixed64: isSet(object.sfixed64) ? globalThis.String(object.sfixed64) : "0",
-      guint64: isSet(object.guint64) ? globalThis.String(object.guint64) : undefined,
+      sfixed64: isSet(object.sfixed64) ? globalThis.String(int64FromJson(object.sfixed64)) : "0",
+      guint64: isSet(object.guint64) ? globalThis.String(int64FromJson(object.guint64)) : undefined,
       timestamp: isSet(object.timestamp) ? fromJsonTimestamp(object.timestamp) : undefined,
     };
   },
@@ -358,6 +358,34 @@ function fromJsonTimestamp(o: any): Date {
   } else {
     return fromTimestamp(Timestamp.fromJSON(o));
   }
+}
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
 }
 
 function isSet(value: any): boolean {

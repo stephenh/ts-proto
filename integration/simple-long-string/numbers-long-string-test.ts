@@ -161,4 +161,27 @@ describe("number", () => {
       }
     `);
   });
+
+  it("reads 64-bit values in exponent and decimal notation in fromJSON", () => {
+    const s1 = Numbers.fromJSON({
+      int64: "1e3",
+      uint64: "1.0",
+      sint64: "9.223372036854775807e18",
+      fixed64: "1.5e3",
+      sfixed64: "-1e3",
+      guint64: "1.8446744073709551615e19",
+    });
+    expect(s1.int64).toEqual("1000");
+    expect(s1.uint64).toEqual("1");
+    expect(s1.sint64).toEqual("9223372036854775807");
+    expect(s1.fixed64).toEqual("1500");
+    expect(s1.sfixed64).toEqual("-1000");
+    expect(s1.guint64).toEqual("18446744073709551615");
+    expect(Numbers.fromJSON({ int64: "1000e-3" }).int64).toEqual("1");
+  });
+
+  it("keeps 64-bit values with a fractional part or too many digits as given in fromJSON", () => {
+    expect(Numbers.fromJSON({ int64: "1.5" }).int64).toEqual("1.5");
+    expect(Numbers.fromJSON({ int64: "1e400" }).int64).toEqual("1e400");
+  });
 });

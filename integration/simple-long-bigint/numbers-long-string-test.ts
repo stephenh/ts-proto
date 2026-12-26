@@ -290,4 +290,29 @@ describe("number", () => {
       expect(() => Numbers.encode(passValue).finish()).not.toThrow();
     }
   });
+
+  it("reads 64-bit values in exponent and decimal notation in fromJSON", () => {
+    const s1 = Numbers.fromJSON({
+      int64: "1e3",
+      uint64: "1.0",
+      sint64: "9.223372036854775807e18",
+      fixed64: "1.5e3",
+      sfixed64: "-1e3",
+      guint64: "1.8446744073709551615e19",
+      uint64s: ["2E2", 7],
+      longLookup: { "1": "2e1" },
+    });
+    expect(s1.int64).toEqual(BigInt(1000));
+    expect(s1.uint64).toEqual(BigInt(1));
+    expect(s1.sint64).toEqual(BigInt("9223372036854775807"));
+    expect(s1.fixed64).toEqual(BigInt(1500));
+    expect(s1.sfixed64).toEqual(BigInt(-1000));
+    expect(s1.guint64).toEqual(BigInt("18446744073709551615"));
+    expect(s1.uint64s).toEqual([BigInt(200), BigInt(7)]);
+    expect(s1.longLookup).toEqual(new Map([[BigInt(1), BigInt(20)]]));
+  });
+
+  it("still rejects 64-bit values with a fractional part in fromJSON", () => {
+    expect(() => Numbers.fromJSON({ int64: "1.5" })).toThrow("Cannot convert 1.5 to a BigInt");
+  });
 });

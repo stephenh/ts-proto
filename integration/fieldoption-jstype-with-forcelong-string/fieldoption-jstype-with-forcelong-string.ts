@@ -83,9 +83,9 @@ export const FieldOption: MessageFns<FieldOption> = {
 
   fromJSON(object: any): FieldOption {
     return {
-      normalField: isSet(object.normalField) ? globalThis.String(object.normalField) : "0",
+      normalField: isSet(object.normalField) ? globalThis.String(int64FromJson(object.normalField)) : "0",
       numberField: isSet(object.numberField) ? globalThis.Number(object.numberField) : 0,
-      stringField: isSet(object.stringField) ? globalThis.String(object.stringField) : "0",
+      stringField: isSet(object.stringField) ? globalThis.String(int64FromJson(object.stringField)) : "0",
     };
   },
 
@@ -139,6 +139,34 @@ function longToNumber(int64: { toString(): string }): number {
     throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
   }
   return num;
+}
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
 }
 
 function isSet(value: any): boolean {

@@ -47,6 +47,12 @@ describe("FieldOption jstype with ForceLong string", () => {
         stringField: "789",
       });
     });
+
+    it("should read 64-bit values in exponent notation", () => {
+      const message = FieldOption.fromJSON({ normalField: "1e3", numberField: "1e3", stringField: "1.0" });
+
+      expect(message).toEqual({ normalField: "1000", numberField: 1000, stringField: "1" });
+    });
   });
 
   describe("toJSON", () => {

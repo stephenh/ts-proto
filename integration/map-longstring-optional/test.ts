@@ -95,7 +95,7 @@ export const MapBigInt: MessageFns<MapBigInt> = {
       map: isObject(object.map)
         ? (globalThis.Object.entries(object.map) as [string, any][]).reduce(
           (acc: Map<string, string>, [key, value]: [string, any]) => {
-            acc.set(key, globalThis.String(value));
+            acc.set(key, globalThis.String(int64FromJson(value)));
             return acc;
           },
           new Map(),
@@ -211,8 +211,8 @@ export const MapBigInt_MapEntry: MessageFns<MapBigInt_MapEntry> = {
 
   fromJSON(object: any): MapBigInt_MapEntry {
     return {
-      key: isSet(object.key) ? globalThis.String(object.key) : "0",
-      value: isSet(object.value) ? globalThis.String(object.value) : "0",
+      key: isSet(object.key) ? globalThis.String(int64FromJson(object.key)) : "0",
+      value: isSet(object.value) ? globalThis.String(int64FromJson(object.value)) : "0",
     };
   },
 
@@ -252,6 +252,34 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
+}
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;

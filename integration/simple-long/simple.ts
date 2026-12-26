@@ -162,7 +162,7 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
       age: isSet(object.age) ? globalThis.Number(object.age) : undefined,
       enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : undefined,
-      bananas: isSet(object.bananas) ? Long.fromValue(object.bananas) : undefined,
+      bananas: isSet(object.bananas) ? Long.fromValue(int64FromJson(object.bananas)) : undefined,
       coins: globalThis.Array.isArray(object?.coins) ? object.coins.map((e: any) => globalThis.Number(e)) : [],
       snacks: globalThis.Array.isArray(object?.snacks) ? object.snacks.map((e: any) => globalThis.String(e)) : [],
     };
@@ -317,7 +317,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
       longLookup: isObject(object.longLookup)
         ? (globalThis.Object.entries(object.longLookup) as [string, any][]).reduce(
           (acc: Map<Long, Long>, [key, value]: [string, any]) => {
-            acc.set(Long.fromValue(key), Long.fromValue(value as Long | string));
+            acc.set(Long.fromValue(key), Long.fromValue(int64FromJson(value) as Long | string));
             return acc;
           },
           new Map(),
@@ -621,8 +621,8 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
 
   fromJSON(object: any): SimpleWithMap_LongLookupEntry {
     return {
-      key: isSet(object.key) ? Long.fromValue(object.key) : Long.ZERO,
-      value: isSet(object.value) ? Long.fromValue(object.value) : Long.ZERO,
+      key: isSet(object.key) ? Long.fromValue(int64FromJson(object.key)) : Long.ZERO,
+      value: isSet(object.value) ? Long.fromValue(int64FromJson(object.value)) : Long.ZERO,
     };
   },
 
@@ -860,17 +860,17 @@ export const Numbers: MessageFns<Numbers> = {
       double: isSet(object.double) ? globalThis.Number(object.double) : 0,
       float: isSet(object.float) ? globalThis.Number(object.float) : 0,
       int32: isSet(object.int32) ? globalThis.Number(object.int32) : 0,
-      int64: isSet(object.int64) ? Long.fromValue(object.int64) : Long.ZERO,
+      int64: isSet(object.int64) ? Long.fromValue(int64FromJson(object.int64)) : Long.ZERO,
       uint32: isSet(object.uint32) ? globalThis.Number(object.uint32) : 0,
-      uint64: isSet(object.uint64) ? Long.fromValue(object.uint64, true) : Long.UZERO,
+      uint64: isSet(object.uint64) ? Long.fromValue(int64FromJson(object.uint64), true) : Long.UZERO,
       sint32: isSet(object.sint32) ? globalThis.Number(object.sint32) : 0,
-      sint64: isSet(object.sint64) ? Long.fromValue(object.sint64) : Long.ZERO,
+      sint64: isSet(object.sint64) ? Long.fromValue(int64FromJson(object.sint64)) : Long.ZERO,
       fixed32: isSet(object.fixed32) ? globalThis.Number(object.fixed32) : 0,
-      fixed64: isSet(object.fixed64) ? Long.fromValue(object.fixed64, true) : Long.UZERO,
+      fixed64: isSet(object.fixed64) ? Long.fromValue(int64FromJson(object.fixed64), true) : Long.UZERO,
       sfixed32: isSet(object.sfixed32) ? globalThis.Number(object.sfixed32) : 0,
-      sfixed64: isSet(object.sfixed64) ? Long.fromValue(object.sfixed64) : Long.ZERO,
+      sfixed64: isSet(object.sfixed64) ? Long.fromValue(int64FromJson(object.sfixed64)) : Long.ZERO,
       manyUint64: globalThis.Array.isArray(object?.manyUint64)
-        ? object.manyUint64.map((e: any) => Long.fromValue(e, true))
+        ? object.manyUint64.map((e: any) => Long.fromValue(int64FromJson(e), true))
         : [],
     };
   },
@@ -967,6 +967,34 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
+}
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
