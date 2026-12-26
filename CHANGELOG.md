@@ -1,3 +1,11 @@
+## [2.25.8](https://github.com/stephenh/ts-proto/compare/v2.25.7...v2.25.8) (2026-12-26)
+
+
+### Bug Fixes
+
+* default missing Duration components to zero in string JSON ([#1383](https://github.com/stephenh/ts-proto/issues/1383)) ([3eb3845](https://github.com/stephenh/ts-proto/commit/3eb38451c68a5ec57dd0126a71f2a2fee29d3697))
+* make extensions of a message type compile by default ([#1382](https://github.com/stephenh/ts-proto/issues/1382)) ([0ac23af](https://github.com/stephenh/ts-proto/commit/0ac23af980f0e17ad83224e5843d9e7ebca7beb4)), closes [#831](https://github.com/stephenh/ts-proto/issues/831)
+
 ## [2.25.7](https://github.com/stephenh/ts-proto/compare/v2.25.6...v2.25.7) (2026-12-24)
 
 
