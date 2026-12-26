@@ -39,7 +39,7 @@ export const Point: MessageFns<Point> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Point {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -123,7 +123,7 @@ export const PointMap: MessageFns<PointMap> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PointMap {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -225,7 +225,7 @@ export const PointMap_PointsEntry: MessageFns<PointMap_PointsEntry> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PointMap_PointsEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

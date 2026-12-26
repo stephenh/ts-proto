@@ -62,7 +62,7 @@ export const Proto3TestMessage: MessageFns<Proto3TestMessage> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Proto3TestMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -244,7 +244,7 @@ export const Proto3TestMessage_MapValueEntry: MessageFns<Proto3TestMessage_MapVa
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Proto3TestMessage_MapValueEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

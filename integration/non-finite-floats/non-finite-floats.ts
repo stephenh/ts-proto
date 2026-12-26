@@ -74,7 +74,7 @@ export const Floats: MessageFns<Floats> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Floats {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -320,7 +320,7 @@ export const Floats_DmEntry: MessageFns<Floats_DmEntry> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Floats_DmEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -405,7 +405,7 @@ export const Floats_FwmEntry: MessageFns<Floats_FwmEntry> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Floats_FwmEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

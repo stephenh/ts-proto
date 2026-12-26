@@ -52,7 +52,7 @@ export const FieldOption: MessageFns<FieldOption> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): FieldOption {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -168,7 +168,7 @@ export const RepeatedFieldOption: MessageFns<RepeatedFieldOption> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): RepeatedFieldOption {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -302,7 +302,7 @@ export const OptionalFieldOption: MessageFns<OptionalFieldOption> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): OptionalFieldOption {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
