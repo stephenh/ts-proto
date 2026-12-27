@@ -469,6 +469,8 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
 - With `--ts_proto_opt=returnObservable=true`, the return type of service methods will be `Observable<T>` instead of `Promise<T>`.
 
+  With the default client, `request` and `clientStreamingRequest` of the `rpc` that you pass in then return an `Observable` as well.
+
 - With`--ts_proto_opt=addGrpcMetadata=true`, the last argument of service methods will accept the grpc `Metadata` type, which contains additional information with the call (i.e. access tokens/etc.).
 
   NestJS controller methods then also take the `@grpc/grpc-js` call that NestJS passes after the metadata, i.e. `findOneHero(request: HeroById, metadata?: Metadata, call?: ServerUnaryCall<HeroById, Hero>)`, typed as `ServerUnaryCall`, `ServerWritableStream`, `ServerReadableStream` or `ServerDuplexStream` depending on which side of the method streams. This is useful to e.g. send response metadata with `call.sendMetadata(...)`. With `addNestjsRestParameter=true`, the `...rest` parameter takes the place of `call`.
