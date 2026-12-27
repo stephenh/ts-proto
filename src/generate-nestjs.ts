@@ -97,7 +97,7 @@ export function generateNestjsServiceController(
         chunks.push(code`
           ${batchMethod.singleMethodName}(
             ${maybeCtx}
-            ${singular(batchMethod.inputFieldName)}: ${batchMethod.inputType},
+            ${singular(batchMethod.inputVariableName)}: ${batchMethod.inputType},
           ): Promise<${batchMethod.outputType}>;
         `);
       }
@@ -169,7 +169,7 @@ export function generateNestjsServiceClient(
         chunks.push(code`
           ${batchMethod.singleMethodName}(
             ${maybeContext}
-            ${singular(batchMethod.inputFieldName)}
+            ${singular(batchMethod.inputVariableName)}
           ): Promise<${batchMethod.inputType}>;
         `);
       }

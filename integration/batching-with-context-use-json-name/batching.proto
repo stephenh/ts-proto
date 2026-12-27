@@ -1,0 +1,30 @@
+syntax = "proto3";
+package batching;
+
+// Batch methods whose fields have a json_name that is not a valid identifier
+service EntityService {
+  rpc BatchQuery(BatchQueryRequest) returns (BatchQueryResponse);
+
+  rpc BatchMapQuery(BatchMapQueryRequest) returns (BatchMapQueryResponse);
+}
+
+message BatchQueryRequest {
+  repeated string entity_ids = 1 [json_name = "entity-ids"];
+}
+
+message BatchQueryResponse {
+  repeated Entity found_entities = 1 [json_name = "found-entities"];
+}
+
+message BatchMapQueryRequest {
+  repeated string entity_ids = 1 [json_name = "entity-ids"];
+}
+
+message BatchMapQueryResponse {
+  map<string, Entity> entities_by_id = 1 [json_name = "entities-by-id"];
+}
+
+message Entity {
+  string id = 1;
+  string name = 2;
+}

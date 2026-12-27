@@ -31,6 +31,27 @@ export interface BatchMapQueryResponse_EntitiesEntry {
   value: Entity | undefined;
 }
 
+export interface BatchEntityQueryRequest {
+  entityIds: string[];
+}
+
+export interface BatchEntityQueryResponse {
+  foundEntities: Entity[];
+}
+
+export interface BatchEntityMapQueryRequest {
+  entityIds: string[];
+}
+
+export interface BatchEntityMapQueryResponse {
+  entitiesById: { [key: string]: Entity };
+}
+
+export interface BatchEntityMapQueryResponse_EntitiesByIdEntry {
+  key: string;
+  value: Entity | undefined;
+}
+
 export interface GetOnlyMethodRequest {
   id: string;
 }
@@ -445,6 +466,433 @@ export const BatchMapQueryResponse_EntitiesEntry: MessageFns<BatchMapQueryRespon
   },
 };
 
+function createBaseBatchEntityQueryRequest(): BatchEntityQueryRequest {
+  return { entityIds: [] };
+}
+
+export const BatchEntityQueryRequest: MessageFns<BatchEntityQueryRequest> = {
+  encode(message: BatchEntityQueryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.entityIds) {
+      writer.uint32(10).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): BatchEntityQueryRequest {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseBatchEntityQueryRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.entityIds.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): BatchEntityQueryRequest {
+    return {
+      entityIds: globalThis.Array.isArray(object?.entityIds)
+        ? object.entityIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.entity_ids)
+        ? object.entity_ids.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchEntityQueryRequest): unknown {
+    const obj: any = {};
+    if (message.entityIds?.length) {
+      obj.entityIds = message.entityIds;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchEntityQueryRequest>, I>>(base?: I): BatchEntityQueryRequest {
+    return BatchEntityQueryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchEntityQueryRequest>, I>>(object: I): BatchEntityQueryRequest {
+    const message = createBaseBatchEntityQueryRequest();
+    message.entityIds = object.entityIds?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseBatchEntityQueryResponse(): BatchEntityQueryResponse {
+  return { foundEntities: [] };
+}
+
+export const BatchEntityQueryResponse: MessageFns<BatchEntityQueryResponse> = {
+  encode(message: BatchEntityQueryResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.foundEntities) {
+      Entity.encode(v!, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): BatchEntityQueryResponse {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseBatchEntityQueryResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.foundEntities.push(Entity.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): BatchEntityQueryResponse {
+    return {
+      foundEntities: globalThis.Array.isArray(object?.foundEntities)
+        ? object.foundEntities.map((e: any) => Entity.fromJSON(e))
+        : globalThis.Array.isArray(object?.found_entities)
+        ? object.found_entities.map((e: any) => Entity.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchEntityQueryResponse): unknown {
+    const obj: any = {};
+    if (message.foundEntities?.length) {
+      obj.foundEntities = message.foundEntities.map((e) => Entity.toJSON(e));
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchEntityQueryResponse>, I>>(base?: I): BatchEntityQueryResponse {
+    return BatchEntityQueryResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchEntityQueryResponse>, I>>(object: I): BatchEntityQueryResponse {
+    const message = createBaseBatchEntityQueryResponse();
+    message.foundEntities = object.foundEntities?.map((e) => Entity.fromPartial(e)) || [];
+    return message;
+  },
+};
+
+function createBaseBatchEntityMapQueryRequest(): BatchEntityMapQueryRequest {
+  return { entityIds: [] };
+}
+
+export const BatchEntityMapQueryRequest: MessageFns<BatchEntityMapQueryRequest> = {
+  encode(message: BatchEntityMapQueryRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    for (const v of message.entityIds) {
+      writer.uint32(10).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): BatchEntityMapQueryRequest {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseBatchEntityMapQueryRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.entityIds.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): BatchEntityMapQueryRequest {
+    return {
+      entityIds: globalThis.Array.isArray(object?.entityIds)
+        ? object.entityIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.entity_ids)
+        ? object.entity_ids.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchEntityMapQueryRequest): unknown {
+    const obj: any = {};
+    if (message.entityIds?.length) {
+      obj.entityIds = message.entityIds;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchEntityMapQueryRequest>, I>>(base?: I): BatchEntityMapQueryRequest {
+    return BatchEntityMapQueryRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchEntityMapQueryRequest>, I>>(object: I): BatchEntityMapQueryRequest {
+    const message = createBaseBatchEntityMapQueryRequest();
+    message.entityIds = object.entityIds?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseBatchEntityMapQueryResponse(): BatchEntityMapQueryResponse {
+  return { entitiesById: {} };
+}
+
+export const BatchEntityMapQueryResponse: MessageFns<BatchEntityMapQueryResponse> = {
+  encode(message: BatchEntityMapQueryResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    globalThis.Object.entries(message.entitiesById).forEach(([key, value]: [string, Entity]) => {
+      BatchEntityMapQueryResponse_EntitiesByIdEntry.encode({ key: key as any, value }, writer.uint32(10).fork()).join();
+    });
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): BatchEntityMapQueryResponse {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseBatchEntityMapQueryResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            const entry1 = BatchEntityMapQueryResponse_EntitiesByIdEntry.decode(reader, reader.uint32());
+            if (entry1.value !== undefined) {
+              setMapEntry(message.entitiesById, entry1.key, entry1.value);
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): BatchEntityMapQueryResponse {
+    return {
+      entitiesById: isObject(object.entitiesById)
+        ? (globalThis.Object.entries(object.entitiesById) as [string, any][]).reduce(
+          (acc: { [key: string]: Entity }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: Entity.fromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.entities_by_id)
+        ? (globalThis.Object.entries(object.entities_by_id) as [string, any][]).reduce(
+          (acc: { [key: string]: Entity }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: Entity.fromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: BatchEntityMapQueryResponse): unknown {
+    const obj: any = {};
+    if (message.entitiesById) {
+      const entries = globalThis.Object.entries(message.entitiesById) as [string, Entity][];
+      if (entries.length > 0) {
+        obj.entitiesById = {};
+        entries.forEach(([k, v]) => {
+          setMapEntry(obj.entitiesById, k, Entity.toJSON(v));
+        });
+      }
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<BatchEntityMapQueryResponse>, I>>(base?: I): BatchEntityMapQueryResponse {
+    return BatchEntityMapQueryResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<BatchEntityMapQueryResponse>, I>>(object: I): BatchEntityMapQueryResponse {
+    const message = createBaseBatchEntityMapQueryResponse();
+    message.entitiesById = (globalThis.Object.entries(object.entitiesById ?? {}) as [string, Entity][]).reduce(
+      (acc: { [key: string]: Entity }, [key, value]: [string, Entity]) => {
+        if (value !== undefined) {
+          setMapEntry(acc, key, Entity.fromPartial(value));
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseBatchEntityMapQueryResponse_EntitiesByIdEntry(): BatchEntityMapQueryResponse_EntitiesByIdEntry {
+  return { key: "", value: undefined };
+}
+
+export const BatchEntityMapQueryResponse_EntitiesByIdEntry: MessageFns<BatchEntityMapQueryResponse_EntitiesByIdEntry> =
+  {
+    encode(
+      message: BatchEntityMapQueryResponse_EntitiesByIdEntry,
+      writer: BinaryWriter = new BinaryWriter(),
+    ): BinaryWriter {
+      if (message.key !== "") {
+        writer.uint32(10).string(message.key);
+      }
+      if (message.value !== undefined) {
+        Entity.encode(message.value, writer.uint32(18).fork()).join();
+      }
+      return writer;
+    },
+
+    decode(input: BinaryReader | Uint8Array, length?: number): BatchEntityMapQueryResponse_EntitiesByIdEntry {
+      const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+      const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+      if (previousRecursionDepth >= 100) {
+        throw new globalThis.Error("protobuf decode recursion limit exceeded");
+      }
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+      try {
+        const end = length === undefined ? reader.len : reader.pos + length;
+        const message = createBaseBatchEntityMapQueryResponse_EntitiesByIdEntry();
+        while (reader.pos < end) {
+          const tag = reader.uint32();
+          switch (tag >>> 3) {
+            case 1: {
+              if (tag !== 10) {
+                break;
+              }
+
+              message.key = reader.string();
+              continue;
+            }
+            case 2: {
+              if (tag !== 18) {
+                break;
+              }
+
+              message.value = Entity.decode(reader, reader.uint32());
+              continue;
+            }
+          }
+          if ((tag & 7) === 4 || tag === 0) {
+            break;
+          }
+          reader.skip(tag & 7);
+        }
+        message.value ??= Entity.decode(reader, 0);
+        return message;
+      } finally {
+        (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+      }
+    },
+
+    fromJSON(object: any): BatchEntityMapQueryResponse_EntitiesByIdEntry {
+      return {
+        key: isSet(object.key) ? globalThis.String(object.key) : "",
+        value: isSet(object.value) ? Entity.fromJSON(object.value) : undefined,
+      };
+    },
+
+    toJSON(message: BatchEntityMapQueryResponse_EntitiesByIdEntry): unknown {
+      const obj: any = {};
+      if (message.key !== "") {
+        obj.key = message.key;
+      }
+      if (message.value !== undefined) {
+        obj.value = Entity.toJSON(message.value);
+      }
+      return obj;
+    },
+
+    create<I extends Exact<DeepPartial<BatchEntityMapQueryResponse_EntitiesByIdEntry>, I>>(
+      base?: I,
+    ): BatchEntityMapQueryResponse_EntitiesByIdEntry {
+      return BatchEntityMapQueryResponse_EntitiesByIdEntry.fromPartial(base ?? ({} as any));
+    },
+    fromPartial<I extends Exact<DeepPartial<BatchEntityMapQueryResponse_EntitiesByIdEntry>, I>>(
+      object: I,
+    ): BatchEntityMapQueryResponse_EntitiesByIdEntry {
+      const message = createBaseBatchEntityMapQueryResponse_EntitiesByIdEntry();
+      message.key = object.key ?? "";
+      message.value = (object.value !== undefined && object.value !== null)
+        ? Entity.fromPartial(object.value)
+        : undefined;
+      return message;
+    },
+  };
+
 function createBaseGetOnlyMethodRequest(): GetOnlyMethodRequest {
   return { id: "" };
 }
@@ -790,6 +1238,11 @@ export interface EntityService<Context extends DataLoaders> {
   GetQuery(ctx: Context, id: string): Promise<Entity>;
   BatchMapQuery(ctx: Context, request: BatchMapQueryRequest): Promise<BatchMapQueryResponse>;
   GetMapQuery(ctx: Context, id: string): Promise<Entity>;
+  /** Batch methods whose fields are named in snake_case */
+  BatchEntityQuery(ctx: Context, request: BatchEntityQueryRequest): Promise<BatchEntityQueryResponse>;
+  GetEntityQuery(ctx: Context, entityId: string): Promise<Entity>;
+  BatchEntityMapQuery(ctx: Context, request: BatchEntityMapQueryRequest): Promise<BatchEntityMapQueryResponse>;
+  GetEntityMapQuery(ctx: Context, entityId: string): Promise<Entity>;
   /** Add a method that is not batchable to show it's still cached */
   GetOnlyMethod(ctx: Context, request: GetOnlyMethodRequest): Promise<GetOnlyMethodResponse>;
   /** Add a method that won't get cached */
@@ -805,6 +1258,8 @@ export class EntityServiceClientImpl<Context extends DataLoaders> implements Ent
     this.rpc = rpc;
     this.BatchQuery = this.BatchQuery.bind(this);
     this.BatchMapQuery = this.BatchMapQuery.bind(this);
+    this.BatchEntityQuery = this.BatchEntityQuery.bind(this);
+    this.BatchEntityMapQuery = this.BatchEntityMapQuery.bind(this);
     this.GetOnlyMethod = this.GetOnlyMethod.bind(this);
     this.WriteMethod = this.WriteMethod.bind(this);
   }
@@ -840,6 +1295,40 @@ export class EntityServiceClientImpl<Context extends DataLoaders> implements Ent
     const data = BatchMapQueryRequest.encode(request).finish();
     const promise = this.rpc.request(ctx, this.service, "BatchMapQuery", data);
     return promise.then((data) => BatchMapQueryResponse.decode(new BinaryReader(data)));
+  }
+
+  GetEntityQuery(ctx: Context, entityId: string): Promise<Entity> {
+    const dl = ctx.getDataLoader("batching.EntityService.BatchEntityQuery", () => {
+      return new DataLoader<string, Entity, string>((entityIds) => {
+        const request = { entityIds };
+        return this.BatchEntityQuery(ctx, request as any).then((res) => res.foundEntities);
+      }, { cacheKeyFn: hash, ...ctx.rpcDataLoaderOptions });
+    });
+    return dl.load(entityId);
+  }
+
+  BatchEntityQuery(ctx: Context, request: BatchEntityQueryRequest): Promise<BatchEntityQueryResponse> {
+    const data = BatchEntityQueryRequest.encode(request).finish();
+    const promise = this.rpc.request(ctx, this.service, "BatchEntityQuery", data);
+    return promise.then((data) => BatchEntityQueryResponse.decode(new BinaryReader(data)));
+  }
+
+  GetEntityMapQuery(ctx: Context, entityId: string): Promise<Entity> {
+    const dl = ctx.getDataLoader("batching.EntityService.BatchEntityMapQuery", () => {
+      return new DataLoader<string, Entity, string>((entityIds) => {
+        const request = { entityIds };
+        return this.BatchEntityMapQuery(ctx, request as any).then((res) => {
+          return entityIds.map((key) => res.entitiesById[key] ?? fail());
+        });
+      }, { cacheKeyFn: hash, ...ctx.rpcDataLoaderOptions });
+    });
+    return dl.load(entityId);
+  }
+
+  BatchEntityMapQuery(ctx: Context, request: BatchEntityMapQueryRequest): Promise<BatchEntityMapQueryResponse> {
+    const data = BatchEntityMapQueryRequest.encode(request).finish();
+    const promise = this.rpc.request(ctx, this.service, "BatchEntityMapQuery", data);
+    return promise.then((data) => BatchEntityMapQueryResponse.decode(new BinaryReader(data)));
   }
 
   GetOnlyMethod(ctx: Context, request: GetOnlyMethodRequest): Promise<GetOnlyMethodResponse> {

@@ -12,7 +12,7 @@ import {
   MethodDescriptorProto,
   ServiceDescriptorProto,
 } from "ts-proto-descriptors";
-import { uncapitalize } from "./case";
+import { maybeSnakeToCamel, uncapitalize } from "./case";
 import { Context } from "./context";
 import { getMemberName as getEnumMemberName } from "./enums";
 import { DateOption, EnvOption, LongOption, OneofOption, Options } from "./options";
@@ -20,6 +20,7 @@ import SourceInfo from "./sourceInfo";
 import {
   FormattedMethodDescriptor,
   fail,
+  getFieldName,
   impProto,
   impProtoMethod,
   maybePrefixPackage,
@@ -947,8 +948,12 @@ export interface BatchMethod {
   // a ${package + service + method name} key to identify this method in caches
   uniqueIdentifier: string;
   singleMethodName: string;
+  // the property name of the request field on its message, e.g. `entityIds`
   inputFieldName: string;
+  // a variable name for the request field's values, which is an identifier even if `inputFieldName` is `entity-ids`
+  inputVariableName: string;
   inputType: Code;
+  // the property name of the response field on its message
   outputFieldName: string;
   outputType: Code;
   mapType: boolean;
@@ -970,9 +975,12 @@ export function detectBatchMethod(
     const outputTypeDesc = outputType[2] as DescriptorProto;
     if (hasSingleRepeatedField(inputTypeDesc) && hasSingleRepeatedField(outputTypeDesc)) {
       const singleMethodName = methodDesc.name.replace("Batch", "Get");
-      const inputFieldName = inputTypeDesc.field[0].name;
+      // The client reads and writes these fields on the messages, so use their property names, e.g. `entityIds`
+      const inputFieldName = getFieldName(inputTypeDesc.field[0], ctx.options);
+      // With `useJsonName`, the property name can be any string, but the field name is always an identifier
+      const inputVariableName = maybeSnakeToCamel(inputTypeDesc.field[0].name, ctx.options);
       const inputType = basicTypeName(ctx, inputTypeDesc.field[0]); // e.g. repeated string -> string
-      const outputFieldName = outputTypeDesc.field[0].name;
+      const outputFieldName = getFieldName(outputTypeDesc.field[0], ctx.options);
       let outputType = basicTypeName(ctx, outputTypeDesc.field[0]); // e.g. repeated Entity -> Entity
       const mapType = detectMapType(ctx, outputTypeDesc, outputTypeDesc.field[0]);
       if (mapType) {
@@ -984,6 +992,7 @@ export function detectBatchMethod(
         uniqueIdentifier,
         singleMethodName: FormattedMethodDescriptor.formatName(singleMethodName, ctx.options),
         inputFieldName,
+        inputVariableName,
         inputType,
         outputFieldName,
         outputType,
