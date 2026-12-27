@@ -112,7 +112,7 @@ function createBaseStruct(): Struct {
 export const Struct: MessageFns<Struct> & StructWrapperFns = {
   encode(message: Struct, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
     globalThis.Object.entries(message.fields).forEach(([key, value]: [string, any | null]) => {
-      if (value !== undefined || value !== null) {
+      if (value !== undefined && value !== null) {
         Struct_FieldsEntry.encode({ key: key as any, value }, writer.uint32(10).fork()).join();
       }
     });

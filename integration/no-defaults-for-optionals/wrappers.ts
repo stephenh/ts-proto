@@ -316,6 +316,7 @@ export const WrappersMessage_BoolMapEntry: MessageFns<WrappersMessage_BoolMapEnt
         }
         reader.skip(tag & 7);
       }
+      message.value ??= BoolValue.decode(reader, 0).value ?? false;
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
