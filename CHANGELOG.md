@@ -1,3 +1,13 @@
+## [2.25.13](https://github.com/stephenh/ts-proto/compare/v2.25.12...v2.25.13) (2026-12-27)
+
+
+### Bug Fixes
+
+* compile wrapper types and FieldMask inside oneof=unions ([#1389](https://github.com/stephenh/ts-proto/issues/1389)) ([31f68e6](https://github.com/stephenh/ts-proto/commit/31f68e683b4303c6d8c5c02c42c7dc703379146e))
+* keep decoded lists and maps with usePrototypeForDefaults ([#1384](https://github.com/stephenh/ts-proto/issues/1384)) ([820d898](https://github.com/stephenh/ts-proto/commit/820d898a789152cf82f5b5506baf4dd1159bda75)), closes [#498](https://github.com/stephenh/ts-proto/issues/498) [#499](https://github.com/stephenh/ts-proto/issues/499) [#498](https://github.com/stephenh/ts-proto/issues/498)
+* keep map entries that are sent without a message value ([#1381](https://github.com/stephenh/ts-proto/issues/1381)) ([f42f680](https://github.com/stephenh/ts-proto/commit/f42f68008d8a5cbe7c5a8a0ad141da70b486e9d5))
+* make the default client compile with returnObservable=true ([#1386](https://github.com/stephenh/ts-proto/issues/1386)) ([e03ab84](https://github.com/stephenh/ts-proto/commit/e03ab84435643a89a982c37cf1ced3260ff9a221))
+
 ## [2.25.12](https://github.com/stephenh/ts-proto/compare/v2.25.11...v2.25.12) (2026-12-27)
 
 
