@@ -41,6 +41,19 @@ describe("grpc-web-abort-signal-observable", () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
+  it("errors without starting the call when the signal is already aborted", () => {
+    const { calls } = mockUnary();
+    const controller = new AbortController();
+    const reason = new Error("aborted");
+    controller.abort(reason);
+
+    const error = jest.fn();
+    client().UserSettings({}, undefined, controller.signal).subscribe({ error });
+
+    expect(error).toHaveBeenCalledWith(reason);
+    expect(calls).toHaveLength(0);
+  });
+
   it("cancels the call when unsubscribed before the response arrives", () => {
     const { close } = mockUnary();
     const controller = new AbortController();
