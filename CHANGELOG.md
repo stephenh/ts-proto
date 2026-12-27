@@ -1,3 +1,10 @@
+## [2.25.12](https://github.com/stephenh/ts-proto/compare/v2.25.11...v2.25.12) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep zero values of wrapper types with noDefaultsForOptionals ([#1388](https://github.com/stephenh/ts-proto/issues/1388)) ([3431963](https://github.com/stephenh/ts-proto/commit/34319634375a1ca6207e8f039eca6d69db57f430))
+
 ## [2.25.11](https://github.com/stephenh/ts-proto/compare/v2.25.10...v2.25.11) (2026-12-27)
 
 
