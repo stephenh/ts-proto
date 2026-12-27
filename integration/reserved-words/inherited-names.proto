@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+message Contract {
+  string name = 1;
+  string constructor = 2;
+  optional string to_string = 3;
+  repeated string value_of = 4;
+  Contract has_own_property = 5;
+}

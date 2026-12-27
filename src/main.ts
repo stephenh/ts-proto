@@ -2558,6 +2558,20 @@ function valueTypeFromJson(ctx: Context, field: FieldDescriptorProto, from: stri
   }
 }
 
+/**
+ * Every object inherits `constructor`, `toString` and a few others, so for messages with a field of such a name,
+ * `object.constructor` is set even when the field is not. Reading from a copy without a prototype avoids that.
+ */
+function dropInheritedProperties(ctx: Context, messageDesc: DescriptorProto): Code {
+  const { options, utils } = ctx;
+  const isInherited = messageDesc.field.some((field) =>
+    [getFieldName(field, options), getFieldJsonName(field, options), field.name].some((name) => name in {}),
+  );
+  return isInherited
+    ? code`object = ${utils.globalThis}.Object.assign(${utils.globalThis}.Object.create(null), object);`
+    : code``;
+}
+
 /** Whether `field` is a 64-bit wrapper type unwrapped to a `Long` or `bigint`, which JSON writes as a string. */
 function isLongValueTypeAsObject(options: Options, field: FieldDescriptorProto): boolean {
   return isLongValueType(field) && (options.forceLong === LongOption.LONG || options.forceLong === LongOption.BIGINT);
@@ -2642,6 +2656,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
   } else {
     chunks.push(code`
       ${messageMethodHead(options, fullName, "fromJSON")}(${messageDesc.field.length > 0 ? "object" : "_"}: any): ${fullName} {
+        ${dropInheritedProperties(ctx, messageDesc)}
         return {
     `);
   }
@@ -3397,6 +3412,7 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
     createBase = code`Object.create(${createBase}) as ${fullName}`;
   }
 
+  chunks.push(dropInheritedProperties(ctx, messageDesc));
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
 
   let currentSwitchTarget: string | undefined;
