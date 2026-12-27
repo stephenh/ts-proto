@@ -10,6 +10,7 @@ import {
 } from "ts-proto-descriptors";
 import { camelToSnake, capitalize, maybeSnakeToCamel, snakeToCamel } from "./case";
 import { Context } from "./context";
+import { unwrapWrapper } from "./encode";
 import { generateEnum } from "./enums";
 import { generateDecodeTransform, generateEncodeTransform } from "./generate-async-iterable";
 import { generateGenericServiceDefinition } from "./generate-generic-service-definition";
@@ -1671,7 +1672,7 @@ function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
       if (isListValueType(field) || isStructType(field) || isAnyValueType(field) || isFieldMaskType(field)) {
         return code`${getMessageMethod(ctx, field.typeName, "unwrap")}(${decodedValue})`;
       }
-      return code`${decodedValue}.value`;
+      return unwrapWrapper(ctx, field.typeName, decodedValue);
     };
     const decoder = code`${getMessageMethod(ctx, field.typeName, "decode")}(reader, reader.uint32())`;
     readSnippet = code`${unwrap(decoder)}`;

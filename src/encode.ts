@@ -54,7 +54,7 @@ export function generateEncoder(ctx: Context, typeName: string): Code {
 /** The zero of a wrapper type's `value` field, whose TypeScript type depends on `forceLong` and `env`. */
 function zeroValue(ctx: Context, typeName: string): Code {
   const wrapper = ctx.typeMap.get(typeName)![2] as DescriptorProto;
-  // `defaultValue` returns undefined with noDefaultsForOptionals, but here we always need a value to send
+  // `defaultValue` returns undefined with noDefaultsForOptionals, but here we always need a value
   const options = { ...ctx.options, noDefaultsForOptionals: false };
   return code`${defaultValue({ ...ctx, options }, wrapper.field[0])}`;
 }
@@ -83,5 +83,13 @@ export function generateDecoder(ctx: Context, typeName: string): Code {
     return code`${getMessageMethod(ctx, typeName, "unwrap")}(${decoder})`;
   }
 
-  return code`${decoder}.value`;
+  return unwrapWrapper(ctx, typeName, decoder);
+}
+
+/** Reads the value of a decoded wrapper type, such as `google.protobuf.BoolValue`. */
+export function unwrapWrapper(ctx: Context, typeName: string, decoded: Code): Code {
+  // A wrapper that holds zero is an empty message, whose `value` noDefaultsForOptionals leaves undefined
+  return ctx.options.noDefaultsForOptionals
+    ? code`${decoded}.value ?? ${zeroValue(ctx, typeName)}`
+    : code`${decoded}.value`;
 }
