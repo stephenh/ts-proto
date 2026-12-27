@@ -196,7 +196,10 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
     if (options.exportCommonSymbols) {
       chunks.push(code`export const ${nestjsPackageConstName(fileDesc, "PACKAGE_NAME")} = '${fileDesc.package}';`);
     }
-    if (options.useDate === DateOption.DATE && fileDesc.messageType.find(hasTimestampField)) {
+    if (
+      options.useDate === DateOption.DATE &&
+      (fileDesc.messageType.find(hasTimestampField) || servicesHaveField(ctx, fileDesc, isTimestamp))
+    ) {
       chunks.push(makeProtobufTimestampWrapper(options));
     }
   }
@@ -392,7 +395,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   }
 
   if (options.nestJs.length > 0) {
-    if (fileDesc.messageType.find(hasStructTypeField)) {
+    if (fileDesc.messageType.find(hasStructTypeField) || servicesHaveField(ctx, fileDesc, isStructType)) {
       chunks.push(makeProtobufStructWrapper(options));
     }
   }
@@ -594,6 +597,40 @@ function hasTimestampField(message: DescriptorProto): boolean {
 
 function hasStructTypeField(message: DescriptorProto): boolean {
   return hasField(message, isStructType);
+}
+
+/**
+ * Whether a message that one of the file's services takes or returns has a field that matches `predicate`, or
+ * contains a message that does, also when those messages are in other files.
+ *
+ * A NestJS app usually only imports the file with the service, and TypeScript drops imports that are only used as
+ * types, so the wrappers registered by the files of those messages would never run.
+ *
+ * Messages from files mapped to another module with the `M` option don't count. Those files aren't generated here,
+ * so the `google/protobuf/struct.ts` that the `Struct` wrapper imports may not be either.
+ */
+function servicesHaveField(
+  ctx: Context,
+  fileDesc: FileDescriptorProto,
+  predicate: (field: FieldDescriptorProto) => boolean,
+): boolean {
+  const seen = new Set<string>();
+  function hasFieldDeep(typeName: string): boolean {
+    // Like for the file's own messages, a `Value` field or a method that takes a `Struct` doesn't count
+    if (seen.has(typeName) || typeName.startsWith(".google.protobuf.")) {
+      return false;
+    }
+    seen.add(typeName);
+    const entry = ctx.typeMap.get(typeName);
+    if (!entry || ctx.options.M[`${entry[0]}.proto`]) {
+      return false;
+    }
+    const message = entry[2] as DescriptorProto;
+    return message.field.some((field) => predicate(field) || (isMessage(field) && hasFieldDeep(field.typeName)));
+  }
+  return fileDesc.service.some((service) =>
+    service.method.some((method) => hasFieldDeep(method.inputType) || hasFieldDeep(method.outputType)),
+  );
 }
 
 /**
