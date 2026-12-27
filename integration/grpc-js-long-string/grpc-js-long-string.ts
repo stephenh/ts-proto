@@ -28,10 +28,10 @@ export const TestService = {
     responseStream: false as const,
     requestSerialize: (value: string | undefined): Buffer =>
       Buffer.from(Int64Value.encode({ value: value ?? "0" }).finish()),
-    requestDeserialize: (value: Buffer): string | undefined => Int64Value.decode(value).value,
+    requestDeserialize: (value: Buffer): string | undefined => Int64Value.decode(value).value ?? "0",
     responseSerialize: (value: string | undefined): Buffer =>
       Buffer.from(Int64Value.encode({ value: value ?? "0" }).finish()),
-    responseDeserialize: (value: Buffer): string | undefined => Int64Value.decode(value).value,
+    responseDeserialize: (value: Buffer): string | undefined => Int64Value.decode(value).value ?? "0",
   },
   uint64: {
     path: "/simple.Test/Uint64" as const,
@@ -39,10 +39,10 @@ export const TestService = {
     responseStream: false as const,
     requestSerialize: (value: string | undefined): Buffer =>
       Buffer.from(UInt64Value.encode({ value: value ?? "0" }).finish()),
-    requestDeserialize: (value: Buffer): string | undefined => UInt64Value.decode(value).value,
+    requestDeserialize: (value: Buffer): string | undefined => UInt64Value.decode(value).value ?? "0",
     responseSerialize: (value: string | undefined): Buffer =>
       Buffer.from(UInt64Value.encode({ value: value ?? "0" }).finish()),
-    responseDeserialize: (value: Buffer): string | undefined => UInt64Value.decode(value).value,
+    responseDeserialize: (value: Buffer): string | undefined => UInt64Value.decode(value).value ?? "0",
   },
   bytes: {
     path: "/simple.Test/Bytes" as const,
@@ -50,10 +50,10 @@ export const TestService = {
     responseStream: false as const,
     requestSerialize: (value: Uint8Array | undefined): Buffer =>
       Buffer.from(BytesValue.encode({ value: value ?? new Uint8Array(0) }).finish()),
-    requestDeserialize: (value: Buffer): Uint8Array | undefined => BytesValue.decode(value).value,
+    requestDeserialize: (value: Buffer): Uint8Array | undefined => BytesValue.decode(value).value ?? new Uint8Array(0),
     responseSerialize: (value: Uint8Array | undefined): Buffer =>
       Buffer.from(BytesValue.encode({ value: value ?? new Uint8Array(0) }).finish()),
-    responseDeserialize: (value: Buffer): Uint8Array | undefined => BytesValue.decode(value).value,
+    responseDeserialize: (value: Buffer): Uint8Array | undefined => BytesValue.decode(value).value ?? new Uint8Array(0),
   },
 } as const;
 
