@@ -1,3 +1,11 @@
+## [2.25.11](https://github.com/stephenh/ts-proto/compare/v2.25.10...v2.25.11) (2026-12-27)
+
+
+### Bug Fixes
+
+* ignore inherited properties in fromJSON and fromPartial ([#1387](https://github.com/stephenh/ts-proto/issues/1387)) ([764d5b4](https://github.com/stephenh/ts-proto/commit/764d5b461a51c6ee64fe0b14d1c479c02cce18cd))
+* quote json names that are not identifiers in oneof=unions ([#1390](https://github.com/stephenh/ts-proto/issues/1390)) ([7bec217](https://github.com/stephenh/ts-proto/commit/7bec217670a1f6e0883b71fdbdf77e6795139ab9)), closes [#1389](https://github.com/stephenh/ts-proto/issues/1389)
+
 ## [2.25.10](https://github.com/stephenh/ts-proto/compare/v2.25.9...v2.25.10) (2026-12-26)
 
 
