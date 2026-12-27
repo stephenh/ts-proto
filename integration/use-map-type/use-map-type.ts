@@ -471,6 +471,7 @@ export const Maps_StrToEntityEntry: MessageFns<Maps_StrToEntityEntry> = {
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Entity.decode(reader, 0);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -813,6 +814,7 @@ export const Maps_MapOfTimestampsEntry: MessageFns<Maps_MapOfTimestampsEntry> = 
         }
         reader.skip(tag & 7);
       }
+      message.value ??= fromTimestamp(Timestamp.decode(reader, 0));
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
