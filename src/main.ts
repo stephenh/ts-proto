@@ -1538,14 +1538,14 @@ function generateOneofProperty(
       const fieldInfo = sourceInfo.lookup(Fields.message.field, f.index);
       let fieldName = getFieldName(f.field, options);
       let typeName = toTypeName(ctx, messageDesc, f.field);
-      let valueName = oneofValueName(fieldName, options);
+      let valueKey = safeAccessor(oneofValueName(fieldName, options));
       let fieldComments: Code[] = [];
       maybeAddComment(options, fieldInfo, fieldComments);
 
       const combinedComments = fieldComments.join("\n");
       return code`|${
         combinedComments ? " // " : ""
-      }\n ${combinedComments} { ${mbReadonly}$case: '${fieldName}', ${mbReadonly}${valueName}: ${typeName} }`;
+      }\n ${combinedComments} { ${mbReadonly}$case: ${JSON.stringify(fieldName)}, ${mbReadonly}${valueKey}: ${typeName} }`;
     }),
   );
 
@@ -1875,10 +1875,10 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         "message",
         maybeSnakeToCamel(messageDesc.oneofDecl[field.oneofIndex].name, options),
       );
-      const valueName = oneofValueName(fieldName, options);
+      const valueKey = safeAccessor(oneofValueName(fieldName, options));
       chunks.push(code`
         ${tagCheck}
-        ${oneofNameWithMessage} = { $case: '${fieldName}', ${valueName}: ${readSnippet} };
+        ${oneofNameWithMessage} = { $case: ${JSON.stringify(fieldName)}, ${valueKey}: ${readSnippet} };
       `);
     } else {
       chunks.push(code`
@@ -2221,9 +2221,9 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         for (const oneOfField of oneOfFieldsDict[field.oneofIndex]) {
           const writeSnippet = getEncodeWriteSnippet(ctx, oneOfField);
           const oneOfFieldName = getFieldName(oneOfField, ctx.options);
-          const valueName = oneofValueName(oneOfFieldName, ctx.options);
-          chunks.push(code`case "${oneOfFieldName}":
-            ${writeSnippet(`${oneofNameWithMessage}.${valueName}`)};
+          const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(oneOfFieldName, ctx.options));
+          chunks.push(code`case ${JSON.stringify(oneOfFieldName)}:
+            ${writeSnippet(oneOfValue)};
             break;`);
         }
         chunks.push(code`}`);
@@ -2913,15 +2913,15 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
         chunks.push(code`${fieldName}: `);
       }
 
-      const valueName = oneofValueName(fieldKey, options);
+      const valueKey = safeAccessor(oneofValueName(fieldName, options));
       const ternaryIf = isPresent(jsonProperty);
-      const ternaryThen = code`{ $case: '${fieldName}', ${valueName}: ${readSnippet(`${jsonProperty}`)}`;
+      const ternaryThen = code`{ $case: ${JSON.stringify(fieldName)}, ${valueKey}: ${readSnippet(`${jsonProperty}`)}`;
       chunks.push(code`${ternaryIf} ? ${ternaryThen}} : `);
 
       if (options.protoJsonFormat && field.name !== field.jsonName) {
         const protoJsonProperty = getPropertyAccessor("object", field.name);
         const ternaryOriginalIf = isPresent(protoJsonProperty);
-        const ternaryOriginalThen = code`{ $case: '${fieldName}', ${valueName}: ${readSnippet(`${protoJsonProperty}`)}`;
+        const ternaryOriginalThen = code`{ $case: ${JSON.stringify(fieldName)}, ${valueKey}: ${readSnippet(`${protoJsonProperty}`)}`;
         chunks.push(code`${ternaryOriginalIf} ? ${ternaryOriginalThen}} : `);
       }
 
@@ -3330,12 +3330,12 @@ function generateToJson(
         "message",
         maybeSnakeToCamel(messageDesc.oneofDecl[field.oneofIndex].name, options),
       );
-      const valueName = oneofValueName(fieldName, options);
+      const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(fieldName, options));
       chunks.push(code`
         ${
           currentIfTarget === oneofNameWithMessage ? "else " : ""
-        }if (${oneofNameWithMessage}?.$case === '${fieldName}') {
-          ${setJsonProperty(readSnippet(`${oneofNameWithMessage}.${valueName}`))}
+        }if (${oneofNameWithMessage}?.$case === ${JSON.stringify(fieldName)}) {
+          ${setJsonProperty(readSnippet(oneOfValue))}
         }
       `);
       currentIfTarget = oneofNameWithMessage;
@@ -3538,7 +3538,8 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       const oneofNameWithMessage = getPropertyAccessor("message", oneofName);
       const oneofNameWithObject = getPropertyAccessor("object", oneofName);
       const valueName = oneofValueName(fieldName, options);
-      const v = readSnippet(`${oneofNameWithObject}.${valueName}`);
+      const v = readSnippet(getPropertyAccessor(oneofNameWithObject, valueName));
+      const optionalValue = getPropertyAccessor(oneofNameWithObject, valueName, true);
 
       // If we are entering a new switch, close the previous one
       if (currentSwitchTarget !== undefined && currentSwitchTarget !== oneofNameWithObject) {
@@ -3550,12 +3551,12 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       }
       // null is a valid google.protobuf.Value (NullValue), so it still selects the oneof case.
       const isPresent = isAnyValueType(field)
-        ? code`${oneofNameWithObject}?.${valueName} !== undefined`
-        : code`${oneofNameWithObject}?.${valueName} !== undefined && ${oneofNameWithObject}?.${valueName} !== null`;
+        ? code`${optionalValue} !== undefined`
+        : code`${optionalValue} !== undefined && ${optionalValue} !== null`;
       chunks.push(code`
-        case '${fieldName}': {
+        case ${JSON.stringify(fieldName)}: {
           if (${isPresent}) {
-            ${oneofNameWithMessage} = { $case: '${fieldName}', ${valueName}: ${v} };
+            ${oneofNameWithMessage} = { $case: ${JSON.stringify(fieldName)}, ${safeAccessor(valueName)}: ${v} };
           }
           break;
         }
