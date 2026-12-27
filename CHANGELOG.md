@@ -1,3 +1,10 @@
+## [2.25.14](https://github.com/stephenh/ts-proto/compare/v2.25.13...v2.25.14) (2026-12-27)
+
+
+### Bug Fixes
+
+* call handleError when a streaming method fails ([#1385](https://github.com/stephenh/ts-proto/issues/1385)) ([de22a2b](https://github.com/stephenh/ts-proto/commit/de22a2b7fc0e597f3f66916c6077e57e9533e619))
+
 ## [2.25.13](https://github.com/stephenh/ts-proto/compare/v2.25.12...v2.25.13) (2026-12-27)
 
 
