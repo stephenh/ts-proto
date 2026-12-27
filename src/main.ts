@@ -2223,8 +2223,14 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
           const writeSnippet = getEncodeWriteSnippet(ctx, oneOfField);
           const oneOfFieldName = getFieldName(oneOfField, ctx.options);
           const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(oneOfFieldName, ctx.options));
+          // `wrap` doesn't accept the `undefined` or `null` that is part of the declared type
+          const nonNull =
+            isFieldMaskType(oneOfField) ||
+            (options.useNullAsOptional && (isStructType(oneOfField) || isListValueType(oneOfField)))
+              ? "!"
+              : "";
           chunks.push(code`case ${JSON.stringify(oneOfFieldName)}:
-            ${writeSnippet(oneOfValue)};
+            ${writeSnippet(`${oneOfValue}${nonNull}`)};
             break;`);
         }
         chunks.push(code`}`);
@@ -3347,11 +3353,13 @@ function generateToJson(
         maybeSnakeToCamel(messageDesc.oneofDecl[field.oneofIndex].name, options),
       );
       const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(fieldName, options));
+      const nonNull =
+        isFieldMaskType(field) || isBytesValueType(field) || isLongValueTypeAsObject(options, field) ? "!" : "";
       chunks.push(code`
         ${
           currentIfTarget === oneofNameWithMessage ? "else " : ""
         }if (${oneofNameWithMessage}?.$case === ${JSON.stringify(fieldName)}) {
-          ${setJsonProperty(readSnippet(oneOfValue))}
+          ${setJsonProperty(readSnippet(`${oneOfValue}${nonNull}`))}
         }
       `);
       currentIfTarget = oneofNameWithMessage;
