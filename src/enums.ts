@@ -274,7 +274,8 @@ export function generateEnumToNumber(
   return joinCode(chunks, { on: "\n" });
 }
 
-const withoutEnumPrefix = (valueName: string, enumName: string) => valueName.replace(`${camelToSnake(enumName)}_`, "");
+const withoutEnumPrefix = (valueName: string, enumName: string) =>
+  valueName.replace(new RegExp(`^${camelToSnake(enumName)}_`), "");
 
 const isNumeric = (str: string) => !isNaN(Number(str));
 
