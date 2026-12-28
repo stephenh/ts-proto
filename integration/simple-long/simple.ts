@@ -236,6 +236,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
       const message = createBaseSimpleWithMap();
+      const $entry4Keys = new Map<string, Long>();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -268,7 +269,10 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry4 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
-              message.longLookup.set(entry4.key, entry4.value);
+              const id = entry4.key.toString();
+              const key = $entry4Keys.get(id) ?? entry4.key;
+              $entry4Keys.set(id, key);
+              message.longLookup.set(key, entry4.value);
             }
             continue;
           }
@@ -278,7 +282,6 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
         }
         reader.skip(tag & 7);
       }
-      dedupeLongMap(message.longLookup);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -1010,23 +1013,6 @@ function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void 
     globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
   } else {
     map[key] = value;
-  }
-}
-
-function dedupeLongMap<T>(map: Map<Long, T>): void {
-  if (map.size < 2) {
-    return;
-  }
-  const keysByValue = new Map<string, Long>();
-  for (const [key, value] of map) {
-    const id = key.toString();
-    const existing = keysByValue.get(id);
-    if (existing === undefined) {
-      keysByValue.set(id, key);
-    } else {
-      map.set(existing, value);
-      map.delete(key);
-    }
   }
 }
 

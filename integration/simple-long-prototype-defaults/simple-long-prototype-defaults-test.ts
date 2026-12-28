@@ -5,7 +5,7 @@ describe("simple-long-prototype-defaults", () => {
     const decoded = SimpleWithMap.decode(new Uint8Array());
 
     expect(Object.keys(decoded)).toEqual([]);
-    expect(decoded.longLookup.size).toBe(0);
+    expect(decoded.longLookup!.size).toBe(0);
   });
 
   it("keeps the last value of a duplicate Long key on the message", () => {
@@ -14,6 +14,6 @@ describe("simple-long-prototype-defaults", () => {
     const decoded = SimpleWithMap.decode(new Uint8Array([...first, ...second]));
 
     expect(Object.keys(decoded)).toEqual(["longLookup"]);
-    expect([...decoded.longLookup].map(String)).toEqual(["1,20"]);
+    expect([...decoded.longLookup!].map(String)).toEqual(["1,20"]);
   });
 });

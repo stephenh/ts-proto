@@ -10,7 +10,7 @@ export const protobufPackage = "simple";
 export const protobufFileName = "simple.proto";
 
 export interface SimpleWithMap {
-  longLookup: Map<Long, Long>;
+  longLookup?: Map<Long, Long> | null;
 }
 
 export interface SimpleWithMap_LongLookupEntry {
@@ -33,6 +33,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
       const message = Object.create(createBaseSimpleWithMap()) as SimpleWithMap;
+      const $entry1Keys = new Map<string, Long>();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -42,11 +43,15 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
             }
 
             const entry1 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
-            if (entry1.value !== undefined) {
+            if (entry1.value !== undefined && entry1.value !== null) {
               if (!globalThis.Object.prototype.hasOwnProperty.call(message, "longLookup")) {
                 message.longLookup = new Map();
               }
-              message.longLookup.set(entry1.key, entry1.value);
+
+              const id = entry1.key.toString();
+              const key = $entry1Keys.get(id) ?? entry1.key;
+              $entry1Keys.set(id, key);
+              message.longLookup!.set(key, entry1.value);
             }
             continue;
           }
@@ -56,7 +61,6 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
         }
         reader.skip(tag & 7);
       }
-      dedupeLongMap(message.longLookup);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -110,23 +114,6 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
     }
   },
 };
-
-function dedupeLongMap<T>(map: Map<Long, T>): void {
-  if (map.size < 2) {
-    return;
-  }
-  const keysByValue = new Map<string, Long>();
-  for (const [key, value] of map) {
-    const id = key.toString();
-    const existing = keysByValue.get(id);
-    if (existing === undefined) {
-      keysByValue.set(id, key);
-    } else {
-      map.set(existing, value);
-      map.delete(key);
-    }
-  }
-}
 
 export interface MessageFns<T> {
   decode(input: BinaryReader | Uint8Array, length?: number): T;

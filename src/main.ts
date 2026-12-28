@@ -549,7 +549,7 @@ export function makeUtils(options: Options): Utils {
     ...makeTimestampMethods(options, longs, bytes),
     ...longs,
     ...makeComparisonUtils(),
-    ...makeMapUtils(bytes, longs),
+    ...makeMapUtils(bytes),
     ...makeNiceGrpcServerStreamingMethodResult(options),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
@@ -1385,7 +1385,7 @@ function makeComparisonUtils() {
   return { isObject, isSet };
 }
 
-function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>, longs: ReturnType<typeof makeLongUtils>) {
+function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
   // Assigning to `__proto__` replaces the prototype of the object instead of adding an entry.
   const setMapEntry = conditionalOutput(
     "setMapEntry",
@@ -1400,31 +1400,7 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>, longs: ReturnType
     `,
   );
 
-  // A JavaScript Map compares Long keys by identity, so decode inserts one entry per equal key on the wire. One
-  // string-keyed pass collapses them to the last value in linear time.
-  const dedupeLongMap = conditionalOutput(
-    "dedupeLongMap",
-    code`
-      function dedupeLongMap<T>(map: Map<${longs.Long}, T>): void {
-        if (map.size < 2) {
-          return;
-        }
-        const keysByValue = new Map<string, ${longs.Long}>();
-        for (const [key, value] of map) {
-          const id = key.toString();
-          const existing = keysByValue.get(id);
-          if (existing === undefined) {
-            keysByValue.set(id, key);
-          } else {
-            map.set(existing, value);
-            map.delete(key);
-          }
-        }
-      }
-    `,
-  );
-
-  return { setMapEntry, dedupeLongMap };
+  return { setMapEntry };
 }
 
 function makeNiceGrpcServerStreamingMethodResult(options: Options) {
@@ -1772,7 +1748,14 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
 
-  const postDecodeSnippets: Code[] = [];
+  // A JavaScript Map compares Long keys by identity, so decode has to reuse the first Long of each key value.
+  // The `$` keeps the name apart from the message names, which decode refers to.
+  const longMapKeysName = (field: FieldDescriptorProto) => `$entry${field.number}Keys`;
+  messageDesc.field
+    .filter((field) => shouldDedupeLongMapKeys(ctx, messageDesc, field))
+    .forEach((field) => {
+      chunks.push(code`const ${longMapKeysName(field)} = new Map<string, ${utils.Long}>();`);
+    });
 
   // start the tag loop
   chunks.push(code`
@@ -1819,18 +1802,16 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
         let valueSetterSnippet: Code;
         if (generateMapType) {
-          valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          const map = `${messageProperty}${maybeNonNullAssertion}`;
           if (shouldDedupeLongMapKeys(ctx, messageDesc, field)) {
-            const isOptional = isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax);
-            postDecodeSnippets.push(
-              isOptional
-                ? code`
-                  if (${messageProperty} !== undefined) {
-                    ${ctx.utils.dedupeLongMap}(${messageProperty});
-                  }
-                `
-                : code`${ctx.utils.dedupeLongMap}(${messageProperty});`,
-            );
+            const keys = longMapKeysName(field);
+            valueSetterSnippet = code`
+              const id = ${varName}.key.toString();
+              const key = ${keys}.get(id) ?? ${varName}.key;
+              ${keys}.set(id, key);
+              ${map}.set(key, ${varName}.value)`;
+          } else {
+            valueSetterSnippet = code`${map}.set(${varName}.key, ${varName}.value)`;
           }
         } else {
           valueSetterSnippet = setMapEntry(
@@ -1976,7 +1957,6 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   // and then wrap up the while/return
   chunks.push(code`}`);
-  chunks.push(...postDecodeSnippets);
   // A map entry can leave out a value that is an empty message. An empty `google.protobuf.Value` is undefined,
   // and a `mongodb.ObjectId` cannot be empty.
   const valueField = messageDesc.options?.mapEntry ? messageDesc.field.find((f) => f.number === 2) : undefined;

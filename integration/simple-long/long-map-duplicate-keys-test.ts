@@ -39,6 +39,15 @@ describe("longLookup duplicate keys", () => {
     expect(decoded.longLookup.size).toBe(2);
   });
 
+  it("keeps the last value when only some of the duplicate zero keys are on the wire", () => {
+    const first = [34, 2, 16, 10]; // no key: 10
+    const second = [34, 4, 8, 0, 16, 20]; // 0: 20
+    const third = [34, 2, 16, 30]; // no key: 30
+    const decoded = SimpleWithMap.decode(new Uint8Array([...first, ...second, ...third]));
+
+    expect([...decoded.longLookup].map(String)).toEqual(["0,30"]);
+  });
+
   it("keeps every entry when a map has many distinct keys", () => {
     const entries = Array.from({ length: 1000 }, (_, i) => [i + 1, i + 10] as [number, number]);
     const decoded = SimpleWithMap.decode(encodeLongLookup(entries));

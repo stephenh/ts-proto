@@ -50,6 +50,7 @@ export const MapBigInt: MessageFns<MapBigInt> = {
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
       const message = createBaseMapBigInt();
+      const $entry1Keys = new Map<string, Long>();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -63,7 +64,11 @@ export const MapBigInt: MessageFns<MapBigInt> = {
               if (message.map === undefined) {
                 message.map = new Map();
               }
-              message.map!.set(entry1.key, entry1.value);
+
+              const id = entry1.key.toString();
+              const key = $entry1Keys.get(id) ?? entry1.key;
+              $entry1Keys.set(id, key);
+              message.map!.set(key, entry1.value);
             }
             continue;
           }
@@ -84,9 +89,6 @@ export const MapBigInt: MessageFns<MapBigInt> = {
         } else {
           list.push(buf);
         }
-      }
-      if (message.map !== undefined) {
-        dedupeLongMap(message.map);
       }
       return message;
     } finally {
@@ -291,23 +293,6 @@ function isObject(value: any): boolean {
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;
-}
-
-function dedupeLongMap<T>(map: Map<Long, T>): void {
-  if (map.size < 2) {
-    return;
-  }
-  const keysByValue = new Map<string, Long>();
-  for (const [key, value] of map) {
-    const id = key.toString();
-    const existing = keysByValue.get(id);
-    if (existing === undefined) {
-      keysByValue.set(id, key);
-    } else {
-      map.set(existing, value);
-      map.delete(key);
-    }
-  }
 }
 
 export interface MessageFns<T> {
