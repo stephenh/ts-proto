@@ -1405,23 +1405,21 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>, longs: ReturnType
   const dedupeLongMap = conditionalOutput(
     "dedupeLongMap",
     code`
-      function dedupeLongMap<T>(map: Map<${longs.Long}, T>): Map<${longs.Long}, T> {
+      function dedupeLongMap<T>(map: Map<${longs.Long}, T>): void {
         if (map.size < 2) {
-          return map;
+          return;
         }
         const keysByValue = new Map<string, ${longs.Long}>();
-        const deduped = new Map<${longs.Long}, T>();
         for (const [key, value] of map) {
           const id = key.toString();
           const existing = keysByValue.get(id);
           if (existing === undefined) {
             keysByValue.set(id, key);
-            deduped.set(key, value);
           } else {
-            deduped.set(existing, value);
+            map.set(existing, value);
+            map.delete(key);
           }
         }
-        return deduped;
       }
     `,
   );
@@ -1828,10 +1826,10 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
               isOptional
                 ? code`
                   if (${messageProperty} !== undefined) {
-                    ${messageProperty} = ${ctx.utils.dedupeLongMap}(${messageProperty});
+                    ${ctx.utils.dedupeLongMap}(${messageProperty});
                   }
                 `
-                : code`${messageProperty} = ${ctx.utils.dedupeLongMap}(${messageProperty});`,
+                : code`${ctx.utils.dedupeLongMap}(${messageProperty});`,
             );
           }
         } else {
