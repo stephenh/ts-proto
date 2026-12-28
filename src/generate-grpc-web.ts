@@ -1,6 +1,6 @@
 import { MethodDescriptorProto, FileDescriptorProto, ServiceDescriptorProto } from "ts-proto-descriptors";
 import { getMessageMethod, rawRequestType, requestType, responsePromiseOrObservable, observableType } from "./types";
-import { Code, code, imp, joinCode } from "ts-poet";
+import { Code, code, def, imp, joinCode } from "ts-poet";
 import { Context } from "./context";
 import { assertInstanceOf, FormattedMethodDescriptor, maybePrefixPackage } from "./utils";
 
@@ -19,7 +19,7 @@ export function generateGrpcClientImpl(
 
   // Define the FooServiceImpl class
   chunks.push(code`
-    export class ${serviceDesc.name}ClientImpl implements ${serviceDesc.name} {
+    export class ${def(`${serviceDesc.name}ClientImpl`)} implements ${serviceDesc.name} {
   `);
 
   // Create the constructor(rpc: Rpc)
@@ -89,7 +89,7 @@ function generateRpcMethod(ctx: Context, serviceDesc: ServiceDescriptorProto, me
 /** Creates the service descriptor that grpc-web needs at runtime. */
 export function generateGrpcServiceDesc(fileDesc: FileDescriptorProto, serviceDesc: ServiceDescriptorProto): Code {
   return code`
-    export const ${serviceDesc.name}Desc = {
+    export const ${def(`${serviceDesc.name}Desc`)} = {
       serviceName: "${maybePrefixPackage(fileDesc, serviceDesc.name)}",
     };
   `;
@@ -139,7 +139,7 @@ export function generateGrpcMethodDesc(
   }`;
 
   return code`
-    export const ${methodDescName(serviceDesc, methodDesc)}: UnaryMethodDefinitionish = {
+    export const ${def(methodDescName(serviceDesc, methodDesc))}: UnaryMethodDefinitionish = {
       methodName: "${methodDesc.name}",
       service: ${serviceDesc.name}Desc,
       requestStream: false,
