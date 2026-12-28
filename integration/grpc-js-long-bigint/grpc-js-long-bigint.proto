@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+import "google/protobuf/wrappers.proto";
+
+package simple;
+
+service Test {
+  rpc Int64(google.protobuf.Int64Value) returns (google.protobuf.Int64Value);
+  rpc Uint64(google.protobuf.UInt64Value) returns (google.protobuf.UInt64Value);
+  rpc Bytes(google.protobuf.BytesValue) returns (google.protobuf.BytesValue);
+}

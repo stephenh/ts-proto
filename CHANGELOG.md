@@ -1,3 +1,73 @@
+## [2.25.14](https://github.com/stephenh/ts-proto/compare/v2.25.13...v2.25.14) (2026-12-27)
+
+
+### Bug Fixes
+
+* call handleError when a streaming method fails ([#1385](https://github.com/stephenh/ts-proto/issues/1385)) ([de22a2b](https://github.com/stephenh/ts-proto/commit/de22a2b7fc0e597f3f66916c6077e57e9533e619))
+
+## [2.25.13](https://github.com/stephenh/ts-proto/compare/v2.25.12...v2.25.13) (2026-12-27)
+
+
+### Bug Fixes
+
+* compile wrapper types and FieldMask inside oneof=unions ([#1389](https://github.com/stephenh/ts-proto/issues/1389)) ([31f68e6](https://github.com/stephenh/ts-proto/commit/31f68e683b4303c6d8c5c02c42c7dc703379146e))
+* keep decoded lists and maps with usePrototypeForDefaults ([#1384](https://github.com/stephenh/ts-proto/issues/1384)) ([820d898](https://github.com/stephenh/ts-proto/commit/820d898a789152cf82f5b5506baf4dd1159bda75)), closes [#498](https://github.com/stephenh/ts-proto/issues/498) [#499](https://github.com/stephenh/ts-proto/issues/499) [#498](https://github.com/stephenh/ts-proto/issues/498)
+* keep map entries that are sent without a message value ([#1381](https://github.com/stephenh/ts-proto/issues/1381)) ([f42f680](https://github.com/stephenh/ts-proto/commit/f42f68008d8a5cbe7c5a8a0ad141da70b486e9d5))
+* make the default client compile with returnObservable=true ([#1386](https://github.com/stephenh/ts-proto/issues/1386)) ([e03ab84](https://github.com/stephenh/ts-proto/commit/e03ab84435643a89a982c37cf1ced3260ff9a221))
+
+## [2.25.12](https://github.com/stephenh/ts-proto/compare/v2.25.11...v2.25.12) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep zero values of wrapper types with noDefaultsForOptionals ([#1388](https://github.com/stephenh/ts-proto/issues/1388)) ([3431963](https://github.com/stephenh/ts-proto/commit/34319634375a1ca6207e8f039eca6d69db57f430))
+
+## [2.25.11](https://github.com/stephenh/ts-proto/compare/v2.25.10...v2.25.11) (2026-12-27)
+
+
+### Bug Fixes
+
+* ignore inherited properties in fromJSON and fromPartial ([#1387](https://github.com/stephenh/ts-proto/issues/1387)) ([764d5b4](https://github.com/stephenh/ts-proto/commit/764d5b461a51c6ee64fe0b14d1c479c02cce18cd))
+* quote json names that are not identifiers in oneof=unions ([#1390](https://github.com/stephenh/ts-proto/issues/1390)) ([7bec217](https://github.com/stephenh/ts-proto/commit/7bec217670a1f6e0883b71fdbdf77e6795139ab9)), closes [#1389](https://github.com/stephenh/ts-proto/issues/1389)
+
+## [2.25.10](https://github.com/stephenh/ts-proto/compare/v2.25.9...v2.25.10) (2026-12-26)
+
+
+### Bug Fixes
+
+* accept a BinaryReader from another copy of @bufbuild/protobuf ([#1378](https://github.com/stephenh/ts-proto/issues/1378)) ([01c7666](https://github.com/stephenh/ts-proto/commit/01c76661d258825b68dfaeacb23e5e7193e8b194)), closes [#687](https://github.com/stephenh/ts-proto/issues/687)
+* encode 64-bit and bytes wrapper RPC arguments in grpc-js ([#1379](https://github.com/stephenh/ts-proto/issues/1379)) ([3bd7031](https://github.com/stephenh/ts-proto/commit/3bd7031d5958e2f05e45c4b0e49484563a028d43)), closes [#537](https://github.com/stephenh/ts-proto/issues/537)
+
+## [2.25.9](https://github.com/stephenh/ts-proto/compare/v2.25.8...v2.25.9) (2026-12-26)
+
+
+### Bug Fixes
+
+* read 64-bit JSON values in exponent notation in fromJSON ([#1360](https://github.com/stephenh/ts-proto/issues/1360)) ([0b60a84](https://github.com/stephenh/ts-proto/commit/0b60a84450a3531a63e728e1c8c8d382b631a62c)), closes [#1355](https://github.com/stephenh/ts-proto/issues/1355)
+
+## [2.25.8](https://github.com/stephenh/ts-proto/compare/v2.25.7...v2.25.8) (2026-12-26)
+
+
+### Bug Fixes
+
+* default missing Duration components to zero in string JSON ([#1383](https://github.com/stephenh/ts-proto/issues/1383)) ([3eb3845](https://github.com/stephenh/ts-proto/commit/3eb38451c68a5ec57dd0126a71f2a2fee29d3697))
+* make extensions of a message type compile by default ([#1382](https://github.com/stephenh/ts-proto/issues/1382)) ([0ac23af](https://github.com/stephenh/ts-proto/commit/0ac23af980f0e17ad83224e5843d9e7ebca7beb4)), closes [#831](https://github.com/stephenh/ts-proto/issues/831)
+
+## [2.25.7](https://github.com/stephenh/ts-proto/compare/v2.25.6...v2.25.7) (2026-12-24)
+
+
+### Bug Fixes
+
+* make the grpc-web client work with outputPartialMethods=false ([#1369](https://github.com/stephenh/ts-proto/issues/1369)) ([3656e21](https://github.com/stephenh/ts-proto/commit/3656e21b179fc19d9f3a3b616e85cc750f31bf8f)), closes [#604](https://github.com/stephenh/ts-proto/issues/604)
+
+## [2.25.6](https://github.com/stephenh/ts-proto/compare/v2.25.5...v2.25.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* decode URL-safe base64 bytes in browser fromJSON ([#1371](https://github.com/stephenh/ts-proto/issues/1371)) ([4ef6203](https://github.com/stephenh/ts-proto/commit/4ef6203b7f2504621c7dff9ef25fa2a3a2c03727)), closes [#1367](https://github.com/stephenh/ts-proto/issues/1367)
+* emit valid types for repeated FieldMask with useReadonlyTypes ([#1372](https://github.com/stephenh/ts-proto/issues/1372)) ([15a29b4](https://github.com/stephenh/ts-proto/commit/15a29b462c047e6ba63c7cbb077a89848e3cb505))
+
 ## [2.25.5](https://github.com/stephenh/ts-proto/compare/v2.25.4...v2.25.5) (2026-12-22)
 
 

@@ -1,0 +1,1 @@
+oneof=unions,forceLong=bigint,useNullAsOptional=true

@@ -25,6 +25,7 @@ export interface Entity {
     readonly $case: "theIntValue";
     readonly theIntValue: number;
   } | undefined;
+  readonly fieldMaskArray: readonly (readonly string[])[];
 }
 
 export interface SubEntity {
@@ -44,6 +45,7 @@ function createBaseEntity(): Entity {
     listValue: undefined,
     structValue: undefined,
     oneOfValue: undefined,
+    fieldMaskArray: [],
   };
 }
 
@@ -91,11 +93,14 @@ export const Entity: MessageFns<Entity> = {
         writer.uint32(96).int32(message.oneOfValue.theIntValue);
         break;
     }
+    for (const v of message.fieldMaskArray) {
+      FieldMask.encode(FieldMask.wrap(v!), writer.uint32(106).fork()).join();
+    }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Entity {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -213,6 +218,14 @@ export const Entity: MessageFns<Entity> = {
             message.oneOfValue = { $case: "theIntValue", theIntValue: reader.int32() };
             continue;
           }
+          case 13: {
+            if (tag !== 106) {
+              break;
+            }
+
+            message.fieldMaskArray.push(FieldMask.unwrap(FieldMask.decode(reader, reader.uint32())));
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -246,6 +259,9 @@ export const Entity: MessageFns<Entity> = {
         : isSet(object.theIntValue)
         ? { $case: "theIntValue", theIntValue: globalThis.Number(object.theIntValue) }
         : undefined,
+      fieldMaskArray: globalThis.Array.isArray(object?.fieldMaskArray)
+        ? object.fieldMaskArray.map((e: any) => FieldMask.unwrap(FieldMask.fromJSON(e)))
+        : [],
     };
   },
 
@@ -286,6 +302,9 @@ export const Entity: MessageFns<Entity> = {
     } else if (message.oneOfValue?.$case === "theIntValue") {
       obj.theIntValue = Math.round(message.oneOfValue.theIntValue);
     }
+    if (message.fieldMaskArray?.length) {
+      obj.fieldMaskArray = message.fieldMaskArray.map((e) => FieldMask.toJSON(FieldMask.wrap(e)));
+    }
     return obj;
   },
 
@@ -320,6 +339,7 @@ export const Entity: MessageFns<Entity> = {
         break;
       }
     }
+    message.fieldMaskArray = object.fieldMaskArray?.map((e) => e) || [];
     return message;
   },
 };
@@ -337,7 +357,7 @@ export const SubEntity: MessageFns<SubEntity> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SubEntity {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

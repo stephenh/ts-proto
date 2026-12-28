@@ -16,6 +16,18 @@ describe('bytes-as-base64', () => {
     }
   });
 
+  it('fromJSON can decode bytes from URL-safe base64', () => {
+    const urlSafeData: TestData[] = [
+      ['-_8=', Uint8Array.from([0xFB, 0xFF])],
+      ['-_8', Uint8Array.from([0xFB, 0xFF])],
+      ['--__', Uint8Array.from([0xFB, 0xEF, 0xFF])],
+    ];
+    for (const entry of urlSafeData) {
+      const message = Message.fromJSON({ data: entry[0] });
+      expect(message).toEqual({ data: entry[1] });
+    }
+  });
+
   it('toJSON can encode bytes as base64', () => {
     for (const entry of testData) {
       const message = Message.toJSON({ data: entry[1] });

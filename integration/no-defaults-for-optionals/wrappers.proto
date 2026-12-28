@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package omit;
+
+import "google/protobuf/wrappers.proto";
+
+message WrappersMessage {
+    google.protobuf.BoolValue bool_value = 1;
+    google.protobuf.Int32Value int_value = 2;
+    google.protobuf.Int64Value long_value = 3;
+    google.protobuf.StringValue string_value = 4;
+    google.protobuf.BytesValue bytes_value = 5;
+    repeated google.protobuf.Int32Value int_values = 6;
+    map<string, google.protobuf.BoolValue> bool_map = 7;
+}

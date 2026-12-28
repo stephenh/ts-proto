@@ -111,7 +111,7 @@ export const DoubleValue: MessageFns<DoubleValue> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): DoubleValue {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -178,7 +178,7 @@ export const FloatValue: MessageFns<FloatValue> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): FloatValue {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -245,7 +245,7 @@ export const Int64Value: MessageFns<Int64Value> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Int64Value {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -278,7 +278,7 @@ export const Int64Value: MessageFns<Int64Value> = {
   },
 
   fromJSON(object: any): Int64Value {
-    return { value: isSet(object.value) ? globalThis.String(object.value) : "0" };
+    return { value: isSet(object.value) ? globalThis.String(int64FromJson(object.value)) : "0" };
   },
 
   toJSON(message: Int64Value): unknown {
@@ -312,7 +312,7 @@ export const UInt64Value: MessageFns<UInt64Value> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): UInt64Value {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -345,7 +345,7 @@ export const UInt64Value: MessageFns<UInt64Value> = {
   },
 
   fromJSON(object: any): UInt64Value {
-    return { value: isSet(object.value) ? globalThis.String(object.value) : "0" };
+    return { value: isSet(object.value) ? globalThis.String(int64FromJson(object.value)) : "0" };
   },
 
   toJSON(message: UInt64Value): unknown {
@@ -379,7 +379,7 @@ export const Int32Value: MessageFns<Int32Value> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Int32Value {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -446,7 +446,7 @@ export const UInt32Value: MessageFns<UInt32Value> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): UInt32Value {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -513,7 +513,7 @@ export const BoolValue: MessageFns<BoolValue> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): BoolValue {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -580,7 +580,7 @@ export const StringValue: MessageFns<StringValue> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): StringValue {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -647,7 +647,7 @@ export const BytesValue: MessageFns<BytesValue> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): BytesValue {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -705,7 +705,7 @@ function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
-    const bin = globalThis.atob(b64);
+    const bin = globalThis.atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
     const arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; ++i) {
       arr[i] = bin.charCodeAt(i);
@@ -744,6 +744,34 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
+}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

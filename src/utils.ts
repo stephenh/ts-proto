@@ -333,9 +333,6 @@ export function oneofValueName(fieldName: string, options: Pick<Options, "oneof"
   return options.oneof === OneofOption.UNIONS ? fieldName : "value";
 }
 
-export function withOrMaybeCheckIsNotNull(options: Pick<Options, "useNullAsOptional">, typeName: string) {
-  return maybeCheckIsNotNull(options, typeName, "||");
-}
 export function withOrMaybeCheckIsNull(options: Pick<Options, "useNullAsOptional">, typeName: string) {
   return maybeCheckIsNull(options, typeName, "||");
 }

@@ -18,6 +18,7 @@ message Entity {
     string theStringValue = 11;
     int32 theIntValue = 12;
   }
+  repeated google.protobuf.FieldMask fieldMaskArray = 13;
 }
 
 message SubEntity {

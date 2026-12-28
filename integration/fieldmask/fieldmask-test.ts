@@ -71,4 +71,9 @@ describe("fieldmask", () => {
 
     expect(FieldMaskMessage.toJSON(decoded)).toEqual(json);
   });
+
+  it("decodes map entries without a value to an empty mask", () => {
+    const decoded = FieldMaskMessage.decode(Uint8Array.from([18, 3, 10, 1, 97])); // key "a"
+    expect(decoded.masks).toEqual({ a: [] });
+  });
 });

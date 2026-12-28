@@ -24,7 +24,7 @@ export function otherEncode(message: Other, writer: BinaryWriter = new BinaryWri
 }
 
 export function otherDecode(input: BinaryReader | Uint8Array, length?: number): Other {
-  const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+  const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
   const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
   if (previousRecursionDepth >= 100) {
     throw new globalThis.Error("protobuf decode recursion limit exceeded");

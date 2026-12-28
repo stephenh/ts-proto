@@ -775,7 +775,9 @@ export function toTypeName(
       return finalize(code`{ [key: ${keyType} ]: ${valueType} }`, ensureOptional);
     }
     if (ctx.options.useReadonlyTypes) {
-      return finalize(code`readonly ${type}[]`, ensureOptional);
+      // FieldMask is itself a `readonly string[]`, and `readonly readonly string[][]` doesn't parse
+      const item = field.typeName === ".google.protobuf.FieldMask" ? code`(${type})` : type;
+      return finalize(code`readonly ${item}[]`, ensureOptional);
     }
     return finalize(code`${type}[]`, ensureOptional);
   }
@@ -797,10 +799,14 @@ export function toTypeName(
   // When oneof=unions, we generate a single property for the entire `oneof`
   // clause, spelling each option out inside a large type union. No need for
   // union with `undefined` here, either.
+  //
+  // Extensions are not properties, and `getExtension` already returns
+  // `undefined` for one that is not set, so they need no union.
   const { options } = ctx;
   return finalize(
     type,
     (!isWithinOneOf(field) &&
+      !field.extendee &&
       isMessage(field) &&
       (options.useOptionals === false || options.useOptionals === "none")) ||
       (isWithinOneOf(field) && options.oneof === OneofOption.PROPERTIES) ||

@@ -57,8 +57,9 @@ export function generateService(
     }
 
     // the grpc-web clients auto-`fromPartial` the input before handing off to grpc-web's
-    // serde runtime, so it's okay to accept partial results from the client
-    const partialInput = options.outputClientImpl === "grpc-web";
+    // serde runtime, so it's okay to accept partial results from the client (unless
+    // `fromPartial` is turned off)
+    const partialInput = options.outputClientImpl === "grpc-web" && options.outputPartialMethods;
     const inputType = requestType(ctx, methodDesc, partialInput);
     params.push(code`request: ${inputType}`);
 
@@ -125,11 +126,16 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
 
   let errorHandler;
   if (options.rpcErrorHandler) {
+    // An error that is thrown inside of `catchError` is passed on to the subscriber
+    const reject = (error: Code | string) =>
+      options.returnObservable || methodDesc.serverStreaming
+        ? code`throw ${error};`
+        : code`return Promise.reject(${error});`;
     errorHandler = code`
       if (this.rpc.handleError) {
-        return Promise.reject(this.rpc.handleError(this.service, "${methodDesc.name}", error));
+        ${reject(code`this.rpc.handleError(this.service, "${methodDesc.name}", error)`)}
       }
-      return Promise.reject(error);
+      ${reject("error")}
     `;
   }
 
@@ -224,8 +230,8 @@ function createDefaultServiceReturn(
       return code`${getMessageMethod(ctx, methodDesc.outputType, "decodeTransform")}(result)`;
     } else {
       if (errorHandler) {
-        const tc = arrowFunction("data", tryCatchBlock(decode, code`throw error`), !options.rpcAfterResponse);
-        return code`result.pipe(${imp("map@rxjs/operators")}(${tc}))`;
+        const catchError = code`${imp("catchError@rxjs/operators")}(${arrowFunction("error", errorHandler, false)})`;
+        return code`result.pipe(${imp("map@rxjs/operators")}(${returnStatement}), ${catchError})`;
       }
       return code`result.pipe(${imp("map@rxjs/operators")}(${returnStatement}))`;
     }
@@ -430,7 +436,9 @@ export function generateRpcType(ctx: Context, hasStreamingMethods: boolean): Cod
   // Use the import itself, so it is added even if no method of the service refers to it.
   const maybeMetadataParam = options.metadataType || options.addGrpcMetadata ? code`metadata?: ${metadata},` : "";
   const maybeAbortSignalParam = options.useAbortSignal ? "abortSignal?: AbortSignal," : "";
-  const methods = [[code`request`, code`Uint8Array`, code`Promise<Uint8Array>`]];
+  // With `returnObservable`, the client methods expect an observable from the methods with a single response too.
+  const singleResponse = code`${options.returnObservable ? observableType(ctx, true) : "Promise"}<Uint8Array>`;
+  const methods = [[code`request`, code`Uint8Array`, singleResponse]];
   const additionalMethods = [];
   if (options.rpcBeforeRequest) {
     additionalMethods.push(
@@ -450,7 +458,7 @@ export function generateRpcType(ctx: Context, hasStreamingMethods: boolean): Cod
 
   if (hasStreamingMethods) {
     const observable = observableType(ctx, true);
-    methods.push([code`clientStreamingRequest`, code`${observable}<Uint8Array>`, code`Promise<Uint8Array>`]);
+    methods.push([code`clientStreamingRequest`, code`${observable}<Uint8Array>`, singleResponse]);
     methods.push([code`serverStreamingRequest`, code`Uint8Array`, code`${observable}<Uint8Array>`]);
     methods.push([
       code`bidirectionalStreamingRequest`,

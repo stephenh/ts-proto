@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+message Update {
+  oneof change {
+    google.protobuf.FieldMask mask = 1;
+    google.protobuf.BytesValue data = 2;
+    google.protobuf.Int64Value total = 3;
+    google.protobuf.UInt64Value size = 4;
+    google.protobuf.StringValue name = 5;
+    google.protobuf.Struct attributes = 6;
+    google.protobuf.ListValue items = 7;
+  }
+}

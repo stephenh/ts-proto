@@ -1,6 +1,8 @@
 import { BinaryReader } from "@bufbuild/protobuf/wire";
+import { Reader as PbReader } from "protobufjs/minimal";
 import {
   protobufPackage,
+  Child,
   Child_Type,
   Nested,
   Nested_InnerEnum,
@@ -172,6 +174,33 @@ describe("simple", () => {
     expect(s2).toEqual(s1);
   });
 
+  it("can decode with a reader from another copy of @bufbuild/protobuf", () => {
+    let OtherBinaryReader = BinaryReader;
+    jest.isolateModules(() => {
+      OtherBinaryReader = require("@bufbuild/protobuf/wire").BinaryReader;
+    });
+    const simple = Simple.fromPartial({ name: "asdf", child: { name: "child", type: Child_Type.GOOD }, coins: [2, 4] });
+    const reader = new OtherBinaryReader(Simple.encode(simple).finish());
+    expect(reader).not.toBeInstanceOf(BinaryReader);
+    expect(Simple.decode(reader)).toEqual(simple);
+  });
+
+  it("throws when decoding something other than bytes or a BinaryReader", () => {
+    const child: Child = { name: "child", type: Child_Type.GOOD };
+    const bytes = Child.encode(child).finish();
+    const inputs: any[] = [
+      bytes.buffer,
+      Array.from(bytes),
+      Buffer.from(bytes).toJSON(),
+      // Without the call to finish()
+      Child.encode(child),
+      PbReader.create(bytes),
+    ];
+    for (const input of inputs) {
+      expect(() => Child.decode(input)).toThrow(TypeError);
+    }
+  });
+
   it("observes how pbjs handles null", () => {
     // the ISimple types are in theory only useful for construction
     const s1 = PbSimple.fromObject({ name: null, age: 1 });
@@ -312,6 +341,22 @@ describe("simple", () => {
       mapOfStringValues: {},
       boolLookup: new Map(),
     });
+  });
+
+  it("decodes map entries without a value to the default value", () => {
+    const message = SimpleWithMap.decode(
+      Uint8Array.from([
+        ...[10, 2, 8, 1], // entitiesById: key 1
+        ...[10, 0], // entitiesById: neither key nor value
+        ...[26, 2, 8, 1], // intLookup: key 1
+        ...[34, 3, 10, 1, 97], // mapOfTimestamps: key "a"
+        ...[50, 3, 10, 1, 97], // mapOfStringValues: key "a"
+      ]),
+    );
+    expect(message.entitiesById).toEqual({ 0: { id: 0 }, 1: { id: 0 } });
+    expect(message.intLookup).toEqual({ 1: 0 });
+    expect(message.mapOfTimestamps).toEqual({ a: new Date(0) });
+    expect(message.mapOfStringValues).toEqual({ a: "" });
   });
 
   it("has fromPartial", () => {

@@ -265,7 +265,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): OptionalsTest {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -672,9 +672,9 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? object.rep_state.map((e: any) => stateEnumFromJSON(e))
         : [],
       repLong: globalThis.Array.isArray(object?.repLong)
-        ? object.repLong.map((e: any) => Long.fromValue(e))
+        ? object.repLong.map((e: any) => Long.fromValue(int64FromJson(e)))
         : globalThis.Array.isArray(object?.rep_long)
-        ? object.rep_long.map((e: any) => Long.fromValue(e))
+        ? object.rep_long.map((e: any) => Long.fromValue(int64FromJson(e)))
         : [],
       repTruth: globalThis.Array.isArray(object?.repTruth)
         ? object.repTruth.map((e: any) => globalThis.Boolean(e))
@@ -712,9 +712,9 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? stateEnumFromJSON(object.opt_state)
         : 0,
       optLong: isSet(object.optLong)
-        ? Long.fromValue(object.optLong)
+        ? Long.fromValue(int64FromJson(object.optLong))
         : isSet(object.opt_long)
-        ? Long.fromValue(object.opt_long)
+        ? Long.fromValue(int64FromJson(object.opt_long))
         : Long.ZERO,
       optTruth: isSet(object.optTruth)
         ? globalThis.Boolean(object.optTruth)
@@ -752,9 +752,9 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? stateEnumFromJSON(object.req_state)
         : 0,
       reqLong: isSet(object.reqLong)
-        ? Long.fromValue(object.reqLong)
+        ? Long.fromValue(int64FromJson(object.reqLong))
         : isSet(object.req_long)
-        ? Long.fromValue(object.req_long)
+        ? Long.fromValue(int64FromJson(object.req_long))
         : Long.ZERO,
       reqTruth: isSet(object.reqTruth)
         ? globalThis.Boolean(object.reqTruth)
@@ -787,9 +787,9 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? stateEnumFromJSON(object.req_defval_state)
         : 2,
       reqDefvalLong: isSet(object.reqDefvalLong)
-        ? Long.fromValue(object.reqDefvalLong)
+        ? Long.fromValue(int64FromJson(object.reqDefvalLong))
         : isSet(object.req_defval_long)
-        ? Long.fromValue(object.req_defval_long)
+        ? Long.fromValue(int64FromJson(object.req_defval_long))
         : Long.fromNumber(7812378193),
       reqDefvalTruth: isSet(object.reqDefvalTruth)
         ? globalThis.Boolean(object.reqDefvalTruth)
@@ -822,9 +822,9 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? stateEnumFromJSON(object.opt_defval_state)
         : 2,
       optDefvalLong: isSet(object.optDefvalLong)
-        ? Long.fromValue(object.optDefvalLong)
+        ? Long.fromValue(int64FromJson(object.optDefvalLong))
         : isSet(object.opt_defval_long)
-        ? Long.fromValue(object.opt_defval_long)
+        ? Long.fromValue(int64FromJson(object.opt_defval_long))
         : Long.fromNumber(7812378193),
       optDefvalTruth: isSet(object.optDefvalTruth)
         ? globalThis.Boolean(object.optDefvalTruth)
@@ -1075,7 +1075,7 @@ export const OptionalsTest_TranslationsEntry: MessageFns<OptionalsTest_Translati
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): OptionalsTest_TranslationsEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1156,7 +1156,7 @@ export const Child: MessageFns<Child> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Child {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1202,7 +1202,7 @@ function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
-    const bin = globalThis.atob(b64);
+    const bin = globalThis.atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
     const arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; ++i) {
       arr[i] = bin.charCodeAt(i);
@@ -1241,6 +1241,34 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
+
+function int64FromJson<T>(value: T): T | string {
+  if (typeof value !== "string") {
+    return value;
+  }
+  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
+  if (!match || (match[3] === undefined && match[4] === undefined)) {
+    return value;
+  }
+  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
+  const digits = whole + fraction;
+  const pointAt = whole.length + globalThis.Number(exponent);
+  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
+  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
+  if (/[1-9]/.test(fractionDigits)) {
+    return value;
+  }
+  const significant = integerDigits.replace(/^0+/, "");
+  if (significant === "") {
+    return "0";
+  }
+  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
+  if (significant.length + trailingZeros > 20) {
+    return value;
+  }
+  return sign + significant + "0".repeat(trailingZeros);
+}
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;

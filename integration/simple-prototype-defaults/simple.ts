@@ -375,7 +375,7 @@ export const Simple: MessageFns<Simple> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Simple {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -432,17 +432,26 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "grandChildren")) {
+              message.grandChildren = [];
+            }
             message.grandChildren.push(Child.decode(reader, reader.uint32()));
             continue;
           }
           case 6: {
             if (tag === 48) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "coins")) {
+                message.coins = [];
+              }
               message.coins.push(reader.int32());
 
               continue;
             }
 
             if (tag === 50) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "coins")) {
+                message.coins = [];
+              }
               const end2 = reader.uint32() + reader.pos;
               while (reader.pos < end2) {
                 message.coins.push(reader.int32());
@@ -458,17 +467,26 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "snacks")) {
+              message.snacks = [];
+            }
             message.snacks.push(reader.string());
             continue;
           }
           case 8: {
             if (tag === 64) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "oldStates")) {
+                message.oldStates = [];
+              }
               message.oldStates.push(reader.int32() as any);
 
               continue;
             }
 
             if (tag === 66) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "oldStates")) {
+                message.oldStates = [];
+              }
               const end2 = reader.uint32() + reader.pos;
               while (reader.pos < end2) {
                 message.oldStates.push(reader.int32() as any);
@@ -492,6 +510,9 @@ export const Simple: MessageFns<Simple> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "blobs")) {
+              message.blobs = [];
+            }
             message.blobs.push(reader.bytes());
             continue;
           }
@@ -641,7 +662,7 @@ export const Child: MessageFns<Child> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Child {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -729,7 +750,7 @@ export const Nested: MessageFns<Nested> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Nested {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -829,7 +850,7 @@ export const Nested_InnerMessage: MessageFns<Nested_InnerMessage> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Nested_InnerMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -913,7 +934,7 @@ export const Nested_InnerMessage_DeepMessage: MessageFns<Nested_InnerMessage_Dee
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Nested_InnerMessage_DeepMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -985,7 +1006,7 @@ export const OneOfMessage: MessageFns<OneOfMessage> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): OneOfMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1082,7 +1103,7 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithWrappers {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1123,6 +1144,9 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "coins")) {
+              message.coins = [];
+            }
             message.coins.push(Int32Value.decode(reader, reader.uint32()).value);
             continue;
           }
@@ -1131,6 +1155,9 @@ export const SimpleWithWrappers: MessageFns<SimpleWithWrappers> = {
               break;
             }
 
+            if (!globalThis.Object.prototype.hasOwnProperty.call(message, "snacks")) {
+              message.snacks = [];
+            }
             message.snacks.push(StringValue.decode(reader, reader.uint32()).value);
             continue;
           }
@@ -1216,7 +1243,7 @@ export const Entity: MessageFns<Entity> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Entity {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1311,7 +1338,7 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1330,6 +1357,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry1 = SimpleWithMap_EntitiesByIdEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "entitiesById")) {
+                message.entitiesById = {};
+              }
               message.entitiesById[entry1.key] = entry1.value;
             }
             continue;
@@ -1341,6 +1371,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry2 = SimpleWithMap_NameLookupEntry.decode(reader, reader.uint32());
             if (entry2.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "nameLookup")) {
+                message.nameLookup = {};
+              }
               setMapEntry(message.nameLookup, entry2.key, entry2.value);
             }
             continue;
@@ -1352,6 +1385,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry3 = SimpleWithMap_IntLookupEntry.decode(reader, reader.uint32());
             if (entry3.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "intLookup")) {
+                message.intLookup = {};
+              }
               message.intLookup[entry3.key] = entry3.value;
             }
             continue;
@@ -1363,6 +1399,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry4 = SimpleWithMap_MapOfTimestampsEntry.decode(reader, reader.uint32());
             if (entry4.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "mapOfTimestamps")) {
+                message.mapOfTimestamps = {};
+              }
               setMapEntry(message.mapOfTimestamps, entry4.key, entry4.value);
             }
             continue;
@@ -1374,6 +1413,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry5 = SimpleWithMap_MapOfBytesEntry.decode(reader, reader.uint32());
             if (entry5.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "mapOfBytes")) {
+                message.mapOfBytes = {};
+              }
               setMapEntry(message.mapOfBytes, entry5.key, entry5.value);
             }
             continue;
@@ -1385,6 +1427,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry6 = SimpleWithMap_MapOfStringValuesEntry.decode(reader, reader.uint32());
             if (entry6.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "mapOfStringValues")) {
+                message.mapOfStringValues = {};
+              }
               setMapEntry(message.mapOfStringValues, entry6.key, entry6.value);
             }
             continue;
@@ -1396,6 +1441,9 @@ export const SimpleWithMap: MessageFns<SimpleWithMap> = {
 
             const entry7 = SimpleWithMap_LongLookupEntry.decode(reader, reader.uint32());
             if (entry7.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "longLookup")) {
+                message.longLookup = {};
+              }
               message.longLookup[entry7.key] = entry7.value;
             }
             continue;
@@ -1672,7 +1720,7 @@ export const SimpleWithMap_EntitiesByIdEntry: MessageFns<SimpleWithMap_EntitiesB
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_EntitiesByIdEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1706,6 +1754,7 @@ export const SimpleWithMap_EntitiesByIdEntry: MessageFns<SimpleWithMap_EntitiesB
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Entity.decode(reader, 0);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -1761,7 +1810,7 @@ export const SimpleWithMap_NameLookupEntry: MessageFns<SimpleWithMap_NameLookupE
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_NameLookupEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1848,7 +1897,7 @@ export const SimpleWithMap_IntLookupEntry: MessageFns<SimpleWithMap_IntLookupEnt
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_IntLookupEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1933,7 +1982,7 @@ export const SimpleWithMap_MapOfTimestampsEntry: MessageFns<SimpleWithMap_MapOfT
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_MapOfTimestampsEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -1969,6 +2018,7 @@ export const SimpleWithMap_MapOfTimestampsEntry: MessageFns<SimpleWithMap_MapOfT
         }
         reader.skip(tag & 7);
       }
+      message.value ??= fromTimestamp(Timestamp.decode(reader, 0));
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -2024,7 +2074,7 @@ export const SimpleWithMap_MapOfBytesEntry: MessageFns<SimpleWithMap_MapOfBytesE
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_MapOfBytesEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2111,7 +2161,7 @@ export const SimpleWithMap_MapOfStringValuesEntry: MessageFns<SimpleWithMap_MapO
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_MapOfStringValuesEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2147,6 +2197,7 @@ export const SimpleWithMap_MapOfStringValuesEntry: MessageFns<SimpleWithMap_MapO
         }
         reader.skip(tag & 7);
       }
+      message.value ??= StringValue.decode(reader, 0).value;
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -2204,7 +2255,7 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMap_LongLookupEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2288,7 +2339,7 @@ export const SimpleWithSnakeCaseMap: MessageFns<SimpleWithSnakeCaseMap> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithSnakeCaseMap {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2307,6 +2358,9 @@ export const SimpleWithSnakeCaseMap: MessageFns<SimpleWithSnakeCaseMap> = {
 
             const entry1 = SimpleWithSnakeCaseMap_EntitiesByIdEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "entitiesById")) {
+                message.entitiesById = {};
+              }
               message.entitiesById[entry1.key] = entry1.value;
             }
             continue;
@@ -2403,7 +2457,7 @@ export const SimpleWithSnakeCaseMap_EntitiesByIdEntry: MessageFns<SimpleWithSnak
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithSnakeCaseMap_EntitiesByIdEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2439,6 +2493,7 @@ export const SimpleWithSnakeCaseMap_EntitiesByIdEntry: MessageFns<SimpleWithSnak
         }
         reader.skip(tag & 7);
       }
+      message.value ??= Entity.decode(reader, 0);
       return message;
     } finally {
       (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
@@ -2495,7 +2550,7 @@ export const SimpleWithMapOfEnums: MessageFns<SimpleWithMapOfEnums> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMapOfEnums {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2514,6 +2569,9 @@ export const SimpleWithMapOfEnums: MessageFns<SimpleWithMapOfEnums> = {
 
             const entry1 = SimpleWithMapOfEnums_EnumsByIdEntry.decode(reader, reader.uint32());
             if (entry1.value !== undefined) {
+              if (!globalThis.Object.prototype.hasOwnProperty.call(message, "enumsById")) {
+                message.enumsById = {};
+              }
               message.enumsById[entry1.key] = entry1.value;
             }
             continue;
@@ -2610,7 +2668,7 @@ export const SimpleWithMapOfEnums_EnumsByIdEntry: MessageFns<SimpleWithMapOfEnum
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleWithMapOfEnums_EnumsByIdEntry {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2700,7 +2758,7 @@ export const PingRequest: MessageFns<PingRequest> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PingRequest {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2767,7 +2825,7 @@ export const PingResponse: MessageFns<PingResponse> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): PingResponse {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -2880,7 +2938,7 @@ export const Numbers: MessageFns<Numbers> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Numbers {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -3118,7 +3176,7 @@ export const SimpleButOptional: MessageFns<SimpleButOptional> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): SimpleButOptional {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -3270,7 +3328,7 @@ export const Empty: MessageFns<Empty> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Empty {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -3340,7 +3398,7 @@ function bytesFromBase64(b64: string): Uint8Array {
   if ((globalThis as any).Buffer) {
     return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
   } else {
-    const bin = globalThis.atob(b64);
+    const bin = globalThis.atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
     const arr = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; ++i) {
       arr[i] = bin.charCodeAt(i);

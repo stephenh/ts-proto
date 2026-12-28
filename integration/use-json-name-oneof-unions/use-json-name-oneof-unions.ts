@@ -22,6 +22,7 @@ export interface RoomMessage {
     | { $case: "join"; join: JoinRoomAction }
     | { $case: "leaveReason"; leaveReason: string }
     | { $case: "kick_reason"; kick_reason: string }
+    | { $case: "ban-reason"; "ban-reason": string }
     | undefined;
 }
 
@@ -38,7 +39,7 @@ export const CreateRoomAction: MessageFns<CreateRoomAction> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): CreateRoomAction {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -105,7 +106,7 @@ export const JoinRoomAction: MessageFns<JoinRoomAction> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): JoinRoomAction {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -184,12 +185,15 @@ export const RoomMessage: MessageFns<RoomMessage> = {
       case "kick_reason":
         writer.uint32(34).string(message.action.kick_reason);
         break;
+      case "ban-reason":
+        writer.uint32(42).string(message.action["ban-reason"]);
+        break;
     }
     return writer;
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): RoomMessage {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -233,6 +237,14 @@ export const RoomMessage: MessageFns<RoomMessage> = {
             message.action = { $case: "kick_reason", kick_reason: reader.string() };
             continue;
           }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.action = { $case: "ban-reason", "ban-reason": reader.string() };
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -257,6 +269,10 @@ export const RoomMessage: MessageFns<RoomMessage> = {
         ? { $case: "leaveReason", leaveReason: globalThis.String(object.leave_reason) }
         : isSet(object.kick_reason)
         ? { $case: "kick_reason", kick_reason: globalThis.String(object.kick_reason) }
+        : isSet(object["ban-reason"])
+        ? { $case: "ban-reason", "ban-reason": globalThis.String(object["ban-reason"]) }
+        : isSet(object.ban_reason)
+        ? { $case: "ban-reason", "ban-reason": globalThis.String(object.ban_reason) }
         : undefined,
     };
   },
@@ -271,6 +287,8 @@ export const RoomMessage: MessageFns<RoomMessage> = {
       obj.leaveReason = message.action.leaveReason;
     } else if (message.action?.$case === "kick_reason") {
       obj.kick_reason = message.action.kick_reason;
+    } else if (message.action?.$case === "ban-reason") {
+      obj["ban-reason"] = message.action["ban-reason"];
     }
     return obj;
   },
@@ -302,6 +320,12 @@ export const RoomMessage: MessageFns<RoomMessage> = {
       case "kick_reason": {
         if (object.action?.kick_reason !== undefined && object.action?.kick_reason !== null) {
           message.action = { $case: "kick_reason", kick_reason: object.action.kick_reason };
+        }
+        break;
+      }
+      case "ban-reason": {
+        if (object.action?.["ban-reason"] !== undefined && object.action?.["ban-reason"] !== null) {
+          message.action = { $case: "ban-reason", "ban-reason": object.action["ban-reason"] };
         }
         break;
       }

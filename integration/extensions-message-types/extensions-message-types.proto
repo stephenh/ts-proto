@@ -1,0 +1,25 @@
+syntax = "proto2";
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+message Extendable {
+  extensions 4 to max;
+}
+
+message Rule {
+  optional string get = 1;
+
+  extend Extendable {
+    optional Rule nested = 4;
+  }
+}
+
+extend Extendable {
+  optional Rule rule = 5;
+  optional group Group = 6 {
+    optional string name = 1;
+  }
+  optional google.protobuf.Timestamp timestamp = 7;
+  optional google.protobuf.FieldMask field_mask = 8;
+}

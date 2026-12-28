@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package rpx;
+
+service DashState {
+  rpc UserSettings(UserSettingsRequest) returns (UserSettingsState);
+  rpc ActiveUserSettingsStream(UserSettingsRequest) returns (stream UserSettingsState);
+  // not supported in grpc-web, but should still compile
+  rpc ChangeUserSettingsStream(stream UserSettingsRequest) returns (stream UserSettingsState);
+}
+
+message UserSettingsRequest {
+  string user_id = 1;
+  repeated string keys = 2;
+}
+
+message UserSettingsState {
+  string email = 1;
+}

@@ -192,7 +192,7 @@ export const Version: MessageFns<Version> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): Version {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -287,7 +287,7 @@ export const CodeGeneratorRequest: MessageFns<CodeGeneratorRequest> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): CodeGeneratorRequest {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -379,7 +379,7 @@ export const CodeGeneratorResponse: MessageFns<CodeGeneratorResponse> = {
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): CodeGeneratorResponse {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");
@@ -466,7 +466,7 @@ export const CodeGeneratorResponse_File: MessageFns<CodeGeneratorResponse_File> 
   },
 
   decode(input: BinaryReader | Uint8Array, length?: number): CodeGeneratorResponse_File {
-    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
     const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
     if (previousRecursionDepth >= 100) {
       throw new globalThis.Error("protobuf decode recursion limit exceeded");

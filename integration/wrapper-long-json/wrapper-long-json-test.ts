@@ -48,6 +48,17 @@ describe("64-bit wrapper types with forceLong=long", () => {
     expect(Wrappers.toJSON(message)).toEqual({ uint64: max, uint64Map: { a: max } });
   });
 
+  it("decodes map entries without a value to zero", () => {
+    const message = Wrappers.decode(
+      Uint8Array.from([
+        ...[26, 3, 10, 1, 97], // int64Map: key "a"
+        ...[34, 3, 10, 1, 97], // uint64Map: key "a"
+      ]),
+    );
+    expect(message.int64Map).toEqual({ a: Long.ZERO });
+    expect(message.uint64Map).toEqual({ a: Long.UZERO });
+  });
+
   it("round-trips through JSON.stringify and the binary format", () => {
     const json = {
       int64: "-123",
