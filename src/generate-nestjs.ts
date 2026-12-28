@@ -107,13 +107,13 @@ export function generateNestjsServiceController(
 /**
  * The type of a single message that a method takes or returns.
  *
- * A `Struct` is a plain object, because both the protobufjs wrapper that we register for `protoPath` and the grpc-js
- * service definitions convert it. It's never partial, because a plain object has no fields that could be missing.
+ * With `packageDefinition`, the grpc-js service definitions convert a `Struct` to and from a plain object, so that's
+ * what controllers and clients see. It's never partial, because a plain object has no fields that could be missing.
  */
 function methodMessageType(ctx: Context, protoType: string, partial: boolean = false): Code {
-  const plainType = isStructTypeName(protoType) ? valueTypeName(ctx, protoType) : undefined;
-  if (plainType) {
-    return plainType;
+  if (ctx.options.outputServices.includes(ServiceOption.GRPC) && isStructTypeName(protoType)) {
+    const plainType = valueTypeName(ctx, protoType);
+    if (plainType) return plainType;
   }
   const typeName = messageToTypeName(ctx, protoType, { keepValueType: true });
   return partial ? code`${ctx.utils.DeepPartial}<${typeName}>` : typeName;

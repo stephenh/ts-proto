@@ -41,8 +41,4 @@ export class HeroController implements HeroServiceController {
 
     return villain$.asObservable();
   }
-
-  describeHero(request: { [key: string]: any }): { [key: string]: any } {
-    return { ...request, weapon: { ...request["weapon"], damage: 10 } };
-  }
 }
