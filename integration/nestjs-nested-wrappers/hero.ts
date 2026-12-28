@@ -29,7 +29,9 @@ export const HERO_PACKAGE_NAME = "hero";
 
 wrappers[".google.protobuf.Timestamp"] = {
   fromObject(value: Date) {
-    return { seconds: value.getTime() / 1000, nanos: (value.getTime() % 1000) * 1e6 };
+    const seconds = Math.floor(value.getTime() / 1000);
+    // nanos must not be negative, also before 1970
+    return { seconds, nanos: (value.getTime() - seconds * 1000) * 1e6 };
   },
   toObject(message: { seconds: number; nanos: number }) {
     return new Date(message.seconds * 1000 + message.nanos / 1e6);
