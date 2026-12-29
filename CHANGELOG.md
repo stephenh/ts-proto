@@ -1,3 +1,10 @@
+## [2.25.22](https://github.com/stephenh/ts-proto/compare/v2.25.21...v2.25.22) (2026-12-29)
+
+
+### Bug Fixes
+
+* decode google.protobuf.Value with useNullAsOptional ([#1374](https://github.com/stephenh/ts-proto/issues/1374)) ([9d6a5e1](https://github.com/stephenh/ts-proto/commit/9d6a5e1347d3a83adedf5662491e10a6f15041f7)), closes [#1373](https://github.com/stephenh/ts-proto/issues/1373)
+
 ## [2.25.21](https://github.com/stephenh/ts-proto/compare/v2.25.20...v2.25.21) (2026-12-29)
 
 
