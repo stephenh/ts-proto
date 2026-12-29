@@ -1,3 +1,11 @@
+## [2.25.19](https://github.com/stephenh/ts-proto/compare/v2.25.18...v2.25.19) (2026-12-29)
+
+
+### Bug Fixes
+
+* don't write negative nanos for dates before 1970 in the NestJS Timestamp wrapper ([#1392](https://github.com/stephenh/ts-proto/issues/1392)) ([2f5576e](https://github.com/stephenh/ts-proto/commit/2f5576e92812c68c1d3e73f6a76b9fcb962ebea3))
+* keep last value for duplicate int64 map keys ([#1370](https://github.com/stephenh/ts-proto/issues/1370)) ([709104b](https://github.com/stephenh/ts-proto/commit/709104b6778c7f6e286ca7021baafa7ce412852d)), closes [#1368](https://github.com/stephenh/ts-proto/issues/1368)
+
 ## [2.25.18](https://github.com/stephenh/ts-proto/compare/v2.25.17...v2.25.18) (2026-12-29)
 
 
