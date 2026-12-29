@@ -1,3 +1,10 @@
+## [2.25.18](https://github.com/stephenh/ts-proto/compare/v2.25.17...v2.25.18) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep NestJS Timestamp and Struct fields from other proto files ([#1394](https://github.com/stephenh/ts-proto/issues/1394)) ([a0d1aef](https://github.com/stephenh/ts-proto/commit/a0d1aef849cdc264ba0098b8ddc09a2a156f8836)), closes [#1377](https://github.com/stephenh/ts-proto/issues/1377)
+
 ## [2.25.17](https://github.com/stephenh/ts-proto/compare/v2.25.16...v2.25.17) (2026-12-29)
 
 
