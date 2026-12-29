@@ -1,3 +1,10 @@
+## [2.25.17](https://github.com/stephenh/ts-proto/compare/v2.25.16...v2.25.17) (2026-12-29)
+
+
+### Bug Fixes
+
+* only strip the enum name from the start of members with removeEnumPrefix ([#1393](https://github.com/stephenh/ts-proto/issues/1393)) ([6c1a237](https://github.com/stephenh/ts-proto/commit/6c1a237a26508e4d0ec54d5dae904c6e7d9b7965))
+
 ## [2.25.16](https://github.com/stephenh/ts-proto/compare/v2.25.15...v2.25.16) (2026-12-29)
 
 
