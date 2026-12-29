@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package nulloptionalsall;
+
+enum Status {
+  UNKNOWN = 0;
+  ACTIVE = 1;
+}
+
+message Item {
+  string name = 1;
+}
+
+message Lists {
+  repeated string names = 1;
+  repeated int32 counts = 2;
+  repeated Status statuses = 3;
+  repeated Item items = 4;
+  map<string, string> labels = 5;
+}
