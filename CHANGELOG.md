@@ -1,3 +1,11 @@
+## [2.25.21](https://github.com/stephenh/ts-proto/compare/v2.25.20...v2.25.21) (2026-12-29)
+
+
+### Bug Fixes
+
+* encode null repeated fields with useNullAsOptional ([#1376](https://github.com/stephenh/ts-proto/issues/1376)) ([10b4d3a](https://github.com/stephenh/ts-proto/commit/10b4d3a54ce9668f78da8f47d83fbba658216c39)), closes [#1026](https://github.com/stephenh/ts-proto/issues/1026)
+* use the protobuf JSON of wrapper types and Struct inside Any ([#1380](https://github.com/stephenh/ts-proto/issues/1380)) ([ed54c6e](https://github.com/stephenh/ts-proto/commit/ed54c6e4993b930f1b7ede8311f0d6bdb543231f)), closes [#528](https://github.com/stephenh/ts-proto/issues/528)
+
 ## [2.25.20](https://github.com/stephenh/ts-proto/compare/v2.25.19...v2.25.20) (2026-12-29)
 
 
