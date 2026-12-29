@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+import "models.proto";
+
+package hero;
+
+service HeroService {
+    rpc GetHero (GetHeroRequest) returns (GetHeroResponse) {}
+}
+
+message GetHeroRequest {
+    int32 id = 1;
+}
+
+message GetHeroResponse {
+    Hero hero = 1;
+}
