@@ -1,3 +1,10 @@
+## [2.25.16](https://github.com/stephenh/ts-proto/compare/v2.25.15...v2.25.16) (2026-12-29)
+
+
+### Bug Fixes
+
+* forward metadata to the Rpc when metadataType is set ([#1395](https://github.com/stephenh/ts-proto/issues/1395)) ([59c4783](https://github.com/stephenh/ts-proto/commit/59c4783f5510af9a59e9183a20ee31fc61f2ae03)), closes [#761](https://github.com/stephenh/ts-proto/issues/761)
+
 ## [2.25.15](https://github.com/stephenh/ts-proto/compare/v2.25.14...v2.25.15) (2026-12-29)
 
 
