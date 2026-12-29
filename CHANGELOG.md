@@ -1,3 +1,11 @@
+## [2.25.15](https://github.com/stephenh/ts-proto/compare/v2.25.14...v2.25.15) (2026-12-29)
+
+
+### Bug Fixes
+
+* compare string enums with their default in encode and toJSON ([#1396](https://github.com/stephenh/ts-proto/issues/1396)) ([3955c7f](https://github.com/stephenh/ts-proto/commit/3955c7fa5e28100631f7b555b558baa2a784d3d1)), closes [#1007](https://github.com/stephenh/ts-proto/issues/1007)
+* respect already aborted signals in the grpc-web client ([#1397](https://github.com/stephenh/ts-proto/issues/1397)) ([791bc36](https://github.com/stephenh/ts-proto/commit/791bc36c5a9ecf6b42dbb9bfdd3fbcad84cce19b))
+
 ## [2.25.14](https://github.com/stephenh/ts-proto/compare/v2.25.13...v2.25.14) (2026-12-27)
 
 
