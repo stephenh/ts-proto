@@ -10,6 +10,7 @@ import {
 } from "ts-proto-descriptors";
 import { camelToSnake, capitalize, maybeSnakeToCamel, snakeToCamel } from "./case";
 import { Context } from "./context";
+import { unwrapWrapper } from "./encode";
 import { generateEnum } from "./enums";
 import { generateDecodeTransform, generateEncodeTransform } from "./generate-async-iterable";
 import { generateGenericServiceDefinition } from "./generate-generic-service-definition";
@@ -98,6 +99,7 @@ import {
   notDefaultCheck,
   packedField,
   packedType,
+  shouldDedupeLongMapKeys,
   shouldGenerateJSMapType,
   toReaderCall,
   toTypeName,
@@ -121,7 +123,6 @@ import {
   oneofValueName,
   safeAccessor,
   withAndMaybeCheckIsNotNull,
-  withOrMaybeCheckIsNotNull,
   withOrMaybeCheckIsNull,
   wrapTypeName,
 } from "./utils";
@@ -196,7 +197,10 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
     if (options.exportCommonSymbols) {
       chunks.push(code`export const ${nestjsPackageConstName(fileDesc, "PACKAGE_NAME")} = '${fileDesc.package}';`);
     }
-    if (options.useDate === DateOption.DATE && fileDesc.messageType.find(hasTimestampField)) {
+    if (
+      options.useDate === DateOption.DATE &&
+      (fileDesc.messageType.find(hasTimestampField) || servicesHaveField(ctx, fileDesc, isTimestamp))
+    ) {
       chunks.push(makeProtobufTimestampWrapper(options));
     }
   }
@@ -392,7 +396,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   }
 
   if (options.nestJs.length > 0) {
-    if (fileDesc.messageType.find(hasStructTypeField)) {
+    if (fileDesc.messageType.find(hasStructTypeField) || servicesHaveField(ctx, fileDesc, isStructType)) {
       chunks.push(makeProtobufStructWrapper(options));
     }
   }
@@ -571,11 +575,8 @@ function makeProtobufTimestampWrapper(options: Options) {
   const wrappers = protobufjsWrappers(options);
   return code`
       ${wrappers}['.google.protobuf.Timestamp'] = {
-        fromObject(value: Date) {
-          return {
-            seconds: value.getTime() / 1000,
-            nanos: (value.getTime() % 1000) * 1e6,
-          };
+        fromObject(date: Date) {
+          ${dateToTimestamp()}
         },
         toObject(message: { seconds: number; nanos: number }) {
           return new Date(message.seconds * 1000 + message.nanos / 1e6);
@@ -595,6 +596,40 @@ function hasTimestampField(message: DescriptorProto): boolean {
 
 function hasStructTypeField(message: DescriptorProto): boolean {
   return hasField(message, isStructType);
+}
+
+/**
+ * Whether a message that one of the file's services takes or returns has a field that matches `predicate`, or
+ * contains a message that does, also when those messages are in other files.
+ *
+ * A NestJS app usually only imports the file with the service, and TypeScript drops imports that are only used as
+ * types, so the wrappers registered by the files of those messages would never run.
+ *
+ * Messages from files mapped to another module with the `M` option don't count. Those files aren't generated here,
+ * so the `google/protobuf/struct.ts` that the `Struct` wrapper imports may not be either.
+ */
+function servicesHaveField(
+  ctx: Context,
+  fileDesc: FileDescriptorProto,
+  predicate: (field: FieldDescriptorProto) => boolean,
+): boolean {
+  const seen = new Set<string>();
+  function hasFieldDeep(typeName: string): boolean {
+    // Like for the file's own messages, a `Value` field or a method that takes a `Struct` doesn't count
+    if (seen.has(typeName) || typeName.startsWith(".google.protobuf.")) {
+      return false;
+    }
+    seen.add(typeName);
+    const entry = ctx.typeMap.get(typeName);
+    if (!entry || ctx.options.M[`${entry[0]}.proto`]) {
+      return false;
+    }
+    const message = entry[2] as DescriptorProto;
+    return message.field.some((field) => predicate(field) || (isMessage(field) && hasFieldDeep(field.typeName)));
+  }
+  return fileDesc.service.some((service) =>
+    service.method.some((method) => hasFieldDeep(method.inputType) || hasFieldDeep(method.outputType)),
+  );
 }
 
 /**
@@ -1097,6 +1132,22 @@ function makeObjectIdMethods() {
   return { fromJsonObjectId, fromProtoObjectId, toProtoObjectId };
 }
 
+const dateSeconds = "Math.floor(date.getTime() / 1_000)";
+
+/**
+ * Emit code that returns a Timestamp from the caller's `date` variable.
+ * The protobufjs wrapper uses numeric seconds and omits `$type`. ts-proto supplies both expressions to honor its options.
+ */
+function dateToTimestamp(seconds: string | Code = dateSeconds, maybeTypeField = ""): Code {
+  // Timestamp counts nanos from the start of the second. JavaScript's % can return a negative remainder.
+  // Add 1,000 ms, then use % again so whole seconds still give zero nanos.
+  // I.e. -500 ms becomes -1 second plus 500,000,000 nanos.
+  return code`const seconds = ${seconds};
+    const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
+    return { ${maybeTypeField} seconds, nanos };
+  `;
+}
+
 function makeTimestampMethods(
   options: Options,
   longs: ReturnType<typeof makeLongUtils>,
@@ -1110,7 +1161,7 @@ function makeTimestampMethods(
   );
   const NanoDate = imp("NanoDate=nano-date");
 
-  let seconds: string | Code = "Math.floor(date.getTime() / 1_000)";
+  let seconds: string | Code = dateSeconds;
   let toNumberCode: string | Code = "t.seconds";
   const makeToNumberCode = (methodCall: string) =>
     `t.seconds${options.useOptionals === "all" || options.noDefaultsForOptionals ? "?" : ""}.${methodCall}`;
@@ -1134,9 +1185,7 @@ function makeTimestampMethods(
       ? code`
           function toTimestamp(dateStr: string): ${Timestamp} {
             const date = new ${bytes.globalThis}.Date(dateStr);
-            const seconds = ${seconds};
-            const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
-            return { ${maybeTypeField} seconds, nanos };
+            ${dateToTimestamp(seconds, maybeTypeField)}
           }
         `
       : options.useDate === DateOption.STRING_NANO
@@ -1171,9 +1220,7 @@ function makeTimestampMethods(
           `
           : code`
           function toTimestamp(date: Date): ${Timestamp} {
-            const seconds = ${seconds};
-            const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
-            return { ${maybeTypeField} seconds, nanos };
+            ${dateToTimestamp(seconds, maybeTypeField)}
           }
         `,
   );
@@ -1575,14 +1622,14 @@ function generateOneofProperty(
       const fieldInfo = sourceInfo.lookup(Fields.message.field, f.index);
       let fieldName = getFieldName(f.field, options);
       let typeName = toTypeName(ctx, messageDesc, f.field);
-      let valueName = oneofValueName(fieldName, options);
+      let valueKey = safeAccessor(oneofValueName(fieldName, options));
       let fieldComments: Code[] = [];
       maybeAddComment(options, fieldInfo, fieldComments);
 
       const combinedComments = fieldComments.join("\n");
       return code`|${
         combinedComments ? " // " : ""
-      }\n ${combinedComments} { ${mbReadonly}$case: '${fieldName}', ${mbReadonly}${valueName}: ${typeName} }`;
+      }\n ${combinedComments} { ${mbReadonly}$case: ${JSON.stringify(fieldName)}, ${mbReadonly}${valueKey}: ${typeName} }`;
     }),
   );
 
@@ -1657,7 +1704,7 @@ function generateBaseInstanceFactory(
   `;
 }
 
-function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
+function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto, length = "reader.uint32()") {
   const { options, utils } = ctx;
 
   let readSnippet: Code;
@@ -1708,9 +1755,9 @@ function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
       if (isListValueType(field) || isStructType(field) || isAnyValueType(field) || isFieldMaskType(field)) {
         return code`${getMessageMethod(ctx, field.typeName, "unwrap")}(${decodedValue})`;
       }
-      return code`${decodedValue}.value`;
+      return unwrapWrapper(ctx, field.typeName, decodedValue);
     };
-    const decoder = code`${getMessageMethod(ctx, field.typeName, "decode")}(reader, reader.uint32())`;
+    const decoder = code`${getMessageMethod(ctx, field.typeName, "decode")}(reader, ${length})`;
     readSnippet = code`${unwrap(decoder)}`;
   } else if (
     isTimestamp(field) &&
@@ -1720,17 +1767,17 @@ function getDecodeReadSnippet(ctx: Context, field: FieldDescriptorProto) {
       options.useDate === DateOption.TEMPORAL)
   ) {
     const decode = getMessageMethod(ctx, field.typeName, "decode");
-    readSnippet = code`${utils.fromTimestamp}(${decode}(reader, reader.uint32()))`;
+    readSnippet = code`${utils.fromTimestamp}(${decode}(reader, ${length}))`;
   } else if (isObjectId(field) && options.useMongoObjectId) {
     const type = basicTypeName(ctx, field, { keepValueType: true });
-    readSnippet = code`${utils.fromProtoObjectId}(${type}.decode(reader, reader.uint32()))`;
+    readSnippet = code`${utils.fromProtoObjectId}(${type}.decode(reader, ${length}))`;
   } else if (isMessage(field)) {
     const decode = getMessageMethod(ctx, field.typeName, "decode");
 
     if (field.type == FieldDescriptorProto_Type.TYPE_GROUP) {
       readSnippet = code`${decode}(reader)`;
     } else {
-      readSnippet = code`${decode}(reader, reader.uint32())`;
+      readSnippet = code`${decode}(reader, ${length})`;
     }
   } else {
     throw new Error(`Unhandled field ${field}`);
@@ -1754,7 +1801,7 @@ function generateEmptyDecode(ctx: Context, fullName: string): Code {
 
 /** Creates a function to decode a message by loop overing the tags. */
 function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorProto): Code {
-  const { options, currentFile } = ctx;
+  const { options, utils, currentFile } = ctx;
   const chunks: Code[] = [];
 
   let createBase = code`createBase${fullName}()`;
@@ -1783,6 +1830,15 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
   `);
 
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
+
+  // A JavaScript Map compares Long keys by identity, so decode has to reuse the first Long of each key value.
+  // The `$` keeps the name apart from the message names, which decode refers to.
+  const longMapKeysName = (field: FieldDescriptorProto) => `$entry${field.number}Keys`;
+  messageDesc.field
+    .filter((field) => shouldDedupeLongMapKeys(ctx, messageDesc, field))
+    .forEach((field) => {
+      chunks.push(code`const ${longMapKeysName(field)} = new Map<string, ${utils.Long}>();`);
+    });
 
   // start the tag loop
   chunks.push(code`
@@ -1813,6 +1869,12 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
       isOptionalProperty(field, messageDesc.options, options, currentFile.isProto3Syntax);
 
     if (isRepeated(field)) {
+      // With usePrototypeForDefaults, the default list or map is on the prototype, so the message needs its own
+      const initializerCondition = initializerNecessary
+        ? code`${messageProperty} === undefined ${withOrMaybeCheckIsNull(options, messageProperty)}`
+        : options.usePrototypeForDefaults
+          ? code`!${utils.globalThis}.Object.prototype.hasOwnProperty.call(message, ${JSON.stringify(fieldName)})`
+          : undefined;
       const maybeNonNullAssertion =
         ctx.options.useOptionals === "all" || ctx.options.useOptionals === "deprecatedOnly" ? "!" : "";
       const mapType = detectMapType(ctx, messageDesc, field);
@@ -1823,7 +1885,17 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
         let valueSetterSnippet: Code;
         if (generateMapType) {
-          valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          const map = `${messageProperty}${maybeNonNullAssertion}`;
+          if (shouldDedupeLongMapKeys(ctx, messageDesc, field)) {
+            const keys = longMapKeysName(field);
+            valueSetterSnippet = code`
+              const id = ${varName}.key.toString();
+              const key = ${keys}.get(id) ?? ${varName}.key;
+              ${keys}.set(id, key);
+              ${map}.set(key, ${varName}.value)`;
+          } else {
+            valueSetterSnippet = code`${map}.set(${varName}.key, ${varName}.value)`;
+          }
         } else {
           valueSetterSnippet = setMapEntry(
             ctx,
@@ -1833,9 +1905,9 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
             `${varName}.value`,
           );
         }
-        const initializerSnippet = initializerNecessary
-          ? `
-            if (${messageProperty} === undefined ${withOrMaybeCheckIsNull(options, messageProperty)}) {
+        const initializerSnippet = initializerCondition
+          ? code`
+            if (${initializerCondition}) {
               ${messageProperty} = ${generateMapType ? "new Map()" : "{}"};
             }`
           : "";
@@ -1859,9 +1931,9 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
           }
         `);
       } else {
-        const initializerSnippet = initializerNecessary
-          ? `
-            if (${messageProperty} === undefined ${withOrMaybeCheckIsNull(options, messageProperty)}) {
+        const initializerSnippet = initializerCondition
+          ? code`
+            if (${initializerCondition}) {
               ${messageProperty} = [];
             }`
           : "";
@@ -1912,10 +1984,10 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
         "message",
         maybeSnakeToCamel(messageDesc.oneofDecl[field.oneofIndex].name, options),
       );
-      const valueName = oneofValueName(fieldName, options);
+      const valueKey = safeAccessor(oneofValueName(fieldName, options));
       chunks.push(code`
         ${tagCheck}
-        ${oneofNameWithMessage} = { $case: '${fieldName}', ${valueName}: ${readSnippet} };
+        ${oneofNameWithMessage} = { $case: ${JSON.stringify(fieldName)}, ${valueKey}: ${readSnippet} };
       `);
     } else {
       chunks.push(code`
@@ -1968,6 +2040,17 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   // and then wrap up the while/return
   chunks.push(code`}`);
+  // A map entry can leave out a value that is an empty message. An empty `google.protobuf.Value` is undefined,
+  // and a `mongodb.ObjectId` cannot be empty.
+  const valueField = messageDesc.options?.mapEntry ? messageDesc.field.find((f) => f.number === 2) : undefined;
+  const canBeLeftOut =
+    valueField &&
+    isMessage(valueField) &&
+    !isAnyValueType(valueField) &&
+    !(isObjectId(valueField) && options.useMongoObjectId);
+  if (canBeLeftOut) {
+    chunks.push(code`message.value ??= ${getDecodeReadSnippet(ctx, valueField, "0")};`);
+  }
   chunks.push(code`return message;`);
   chunks.push(code`
       } finally {
@@ -2113,7 +2196,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         const maybeTypeField = addTypeToMessages(options) ? `$type: '${field.typeName.slice(1)}',` : "";
         const entryWriteSnippet = isValueType(ctx, valueType)
           ? code`
-              if (value !== undefined ${withOrMaybeCheckIsNotNull(options, `value`)}) {
+              if (value !== undefined ${withAndMaybeCheckIsNotNull(options, `value`)}) {
                 ${writeSnippet(`{ ${maybeTypeField} key: key as any, value }`)};
               }
             `
@@ -2142,7 +2225,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         `;
         if (isOptional) {
           chunks.push(code`
-            if (${messageProperty} !== undefined && ${messageProperty}.length !== 0) {
+            if (${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)} && ${messageProperty}.length !== 0) {
               ${listWriteSnippet}
             }
           `);
@@ -2165,7 +2248,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         `;
         if (isOptional) {
           chunks.push(code`
-            if (${messageProperty} !== undefined && ${messageProperty}.length !== 0) {
+            if (${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)} && ${messageProperty}.length !== 0) {
               ${listWriteSnippet}
             }
           `);
@@ -2258,9 +2341,15 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         for (const oneOfField of oneOfFieldsDict[field.oneofIndex]) {
           const writeSnippet = getEncodeWriteSnippet(ctx, oneOfField);
           const oneOfFieldName = getFieldName(oneOfField, ctx.options);
-          const valueName = oneofValueName(oneOfFieldName, ctx.options);
-          chunks.push(code`case "${oneOfFieldName}":
-            ${writeSnippet(`${oneofNameWithMessage}.${valueName}`)};
+          const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(oneOfFieldName, ctx.options));
+          // `wrap` doesn't accept the `undefined` or `null` that is part of the declared type
+          const nonNull =
+            isFieldMaskType(oneOfField) ||
+            (options.useNullAsOptional && (isStructType(oneOfField) || isListValueType(oneOfField)))
+              ? "!"
+              : "";
+          chunks.push(code`case ${JSON.stringify(oneOfFieldName)}:
+            ${writeSnippet(`${oneOfValue}${nonNull}`)};
             break;`);
         }
         chunks.push(code`}`);
@@ -2595,6 +2684,20 @@ function valueTypeFromJson(ctx: Context, field: FieldDescriptorProto, from: stri
   }
 }
 
+/**
+ * Every object inherits `constructor`, `toString` and a few others, so for messages with a field of such a name,
+ * `object.constructor` is set even when the field is not. Reading from a copy without a prototype avoids that.
+ */
+function dropInheritedProperties(ctx: Context, messageDesc: DescriptorProto): Code {
+  const { options, utils } = ctx;
+  const isInherited = messageDesc.field.some((field) =>
+    [getFieldName(field, options), getFieldJsonName(field, options), field.name].some((name) => name in {}),
+  );
+  return isInherited
+    ? code`object = ${utils.globalThis}.Object.assign(${utils.globalThis}.Object.create(null), object);`
+    : code``;
+}
+
 /** Whether `field` is a 64-bit wrapper type unwrapped to a `Long` or `bigint`, which JSON writes as a string. */
 function isLongValueTypeAsObject(options: Options, field: FieldDescriptorProto): boolean {
   return isLongValueType(field) && (options.forceLong === LongOption.LONG || options.forceLong === LongOption.BIGINT);
@@ -2679,6 +2782,7 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
   } else {
     chunks.push(code`
       ${messageMethodHead(options, fullName, "fromJSON")}(${messageDesc.field.length > 0 ? "object" : "_"}: any): ${fullName} {
+        ${dropInheritedProperties(ctx, messageDesc)}
         return {
     `);
   }
@@ -2950,15 +3054,15 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
         chunks.push(code`${fieldName}: `);
       }
 
-      const valueName = oneofValueName(fieldKey, options);
+      const valueKey = safeAccessor(oneofValueName(fieldName, options));
       const ternaryIf = isPresent(jsonProperty);
-      const ternaryThen = code`{ $case: '${fieldName}', ${valueName}: ${readSnippet(`${jsonProperty}`)}`;
+      const ternaryThen = code`{ $case: ${JSON.stringify(fieldName)}, ${valueKey}: ${readSnippet(`${jsonProperty}`)}`;
       chunks.push(code`${ternaryIf} ? ${ternaryThen}} : `);
 
       if (options.protoJsonFormat && field.name !== field.jsonName) {
         const protoJsonProperty = getPropertyAccessor("object", field.name);
         const ternaryOriginalIf = isPresent(protoJsonProperty);
-        const ternaryOriginalThen = code`{ $case: '${fieldName}', ${valueName}: ${readSnippet(`${protoJsonProperty}`)}`;
+        const ternaryOriginalThen = code`{ $case: ${JSON.stringify(fieldName)}, ${valueKey}: ${readSnippet(`${protoJsonProperty}`)}`;
         chunks.push(code`${ternaryOriginalIf} ? ${ternaryOriginalThen}} : `);
       }
 
@@ -3370,12 +3474,14 @@ function generateToJson(
         "message",
         maybeSnakeToCamel(messageDesc.oneofDecl[field.oneofIndex].name, options),
       );
-      const valueName = oneofValueName(fieldName, options);
+      const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(fieldName, options));
+      const nonNull =
+        isFieldMaskType(field) || isBytesValueType(field) || isLongValueTypeAsObject(options, field) ? "!" : "";
       chunks.push(code`
         ${
           currentIfTarget === oneofNameWithMessage ? "else " : ""
-        }if (${oneofNameWithMessage}?.$case === '${fieldName}') {
-          ${setJsonProperty(readSnippet(`${oneofNameWithMessage}.${valueName}`))}
+        }if (${oneofNameWithMessage}?.$case === ${JSON.stringify(fieldName)}) {
+          ${setJsonProperty(readSnippet(`${oneOfValue}${nonNull}`))}
         }
       `);
       currentIfTarget = oneofNameWithMessage;
@@ -3437,6 +3543,7 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
     createBase = code`Object.create(${createBase}) as ${fullName}`;
   }
 
+  chunks.push(dropInheritedProperties(ctx, messageDesc));
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
 
   let currentSwitchTarget: string | undefined;
@@ -3578,7 +3685,8 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       const oneofNameWithMessage = getPropertyAccessor("message", oneofName);
       const oneofNameWithObject = getPropertyAccessor("object", oneofName);
       const valueName = oneofValueName(fieldName, options);
-      const v = readSnippet(`${oneofNameWithObject}.${valueName}`);
+      const v = readSnippet(getPropertyAccessor(oneofNameWithObject, valueName));
+      const optionalValue = getPropertyAccessor(oneofNameWithObject, valueName, true);
 
       // If we are entering a new switch, close the previous one
       if (currentSwitchTarget !== undefined && currentSwitchTarget !== oneofNameWithObject) {
@@ -3590,12 +3698,12 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       }
       // null is a valid google.protobuf.Value (NullValue), so it still selects the oneof case.
       const isPresent = isAnyValueType(field)
-        ? code`${oneofNameWithObject}?.${valueName} !== undefined`
-        : code`${oneofNameWithObject}?.${valueName} !== undefined && ${oneofNameWithObject}?.${valueName} !== null`;
+        ? code`${optionalValue} !== undefined`
+        : code`${optionalValue} !== undefined && ${optionalValue} !== null`;
       chunks.push(code`
-        case '${fieldName}': {
+        case ${JSON.stringify(fieldName)}: {
           if (${isPresent}) {
-            ${oneofNameWithMessage} = { $case: '${fieldName}', ${valueName}: ${v} };
+            ${oneofNameWithMessage} = { $case: ${JSON.stringify(fieldName)}, ${safeAccessor(valueName)}: ${v} };
           }
           break;
         }

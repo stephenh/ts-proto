@@ -2,13 +2,35 @@ import { SampleService } from "./sample-service";
 import { createApp } from "./nestjs-project/main";
 import { INestMicroservice } from "@nestjs/common";
 import { ClientGrpc } from "@nestjs/microservices";
-import { HeroServiceClient, VillainById, Villain, HERO_SERVICE_NAME, HERO_PACKAGE_NAME } from "./hero";
+import { type Hero, HeroServiceClient, VillainById, Villain, HERO_SERVICE_NAME, HERO_PACKAGE_NAME } from "./hero";
+import Long = require("long");
+import { join } from "path";
+import { loadSync } from "protobufjs";
 import { Subject } from "rxjs";
 
 describe("nestjs-simple-usedate-test", () => {
   it("compiles", () => {
     const service = new SampleService();
     expect(service).not.toBeUndefined();
+  });
+
+  const heroType = loadSync(join(__dirname, "hero.proto")).lookupType("hero.Hero");
+
+  it.each([
+    ["1955-03-01T10:20:30.250Z", -468250770, 250_000_000],
+    ["1969-12-31T23:59:59.500Z", -1, 500_000_000],
+    ["1969-12-31T23:59:59.000Z", -1, 0],
+    ["1970-01-01T00:00:00.000Z", 0, 0],
+    ["2020-01-01T00:00:00.750Z", 1577836800, 750_000_000],
+  ])("encodes a hero's birth date %s with non-negative nanos", (iso, seconds, nanos) => {
+    // Given a hero with a birth date
+    const hero: Hero = { id: 1, name: "Bob", birthDate: new Date(iso) };
+    // When protobufjs encodes and decodes the hero
+    const bytes = heroType.encode(heroType.fromObject(hero)).finish();
+    const decoded = heroType.decode(bytes);
+    // Then check the timestamp before converting it back to a Date, which can hide negative nanos.
+    expect(decoded).toEqual({ ...hero, birthDate: { seconds: Long.fromNumber(seconds), nanos } });
+    expect(heroType.toObject(decoded, { longs: Number })).toEqual(hero);
   });
 });
 

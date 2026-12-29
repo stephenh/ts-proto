@@ -1,0 +1,14 @@
+syntax = "proto3";
+package simple2;
+
+message FooDesc {
+  string name = 1;
+}
+
+message FooFindDesc {
+  string name = 1;
+}
+
+message FooClientImpl {
+  string name = 1;
+}

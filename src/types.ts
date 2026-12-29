@@ -341,18 +341,9 @@ export function notDefaultCheck(
     case FieldDescriptorProto_Type.TYPE_SFIXED32:
     case FieldDescriptorProto_Type.TYPE_BOOL:
     case FieldDescriptorProto_Type.TYPE_STRING:
-      return code`${maybeNotUndefinedAnd} ${place} !== ${defaultValue(ctx, field)}`;
+    // For enums, defaultValue is the number of the default member, or the member itself with stringEnums
     case FieldDescriptorProto_Type.TYPE_ENUM:
-      // For string enums, defaultValue returns code instead of a number, so the comparison uses the first member.
-      const enumProto = getEnumDescriptor(ctx, field);
-      const defaultEnum = enumProto.value.find((v) => v.number === defaultValue(ctx, field)) || enumProto.value[0];
-      if (options.stringEnums) {
-        const enumType = messageToTypeName(ctx, field.typeName);
-        const enumValue = getEnumMemberName(ctx, enumProto, defaultEnum);
-        return code`${maybeNotUndefinedAnd} ${place} !== ${enumType}.${enumValue}`;
-      } else {
-        return code`${maybeNotUndefinedAnd} ${place} !== ${defaultEnum.number}`;
-      }
+      return code`${maybeNotUndefinedAnd} ${place} !== ${defaultValue(ctx, field)}`;
     case FieldDescriptorProto_Type.TYPE_UINT64:
     case FieldDescriptorProto_Type.TYPE_FIXED64:
     case FieldDescriptorProto_Type.TYPE_INT64:
@@ -840,6 +831,22 @@ export function shouldGenerateJSMapType(ctx: Context, message: DescriptorProto, 
     (isLong(mapType.keyField) &&
       (ctx.options.forceLong === LongOption.LONG || ctx.options.forceLong === LongOption.BIGINT))
   );
+}
+
+/**
+ * For a protobuf map field, whether decode must compare the keys by value itself. JavaScript Map compares Long keys by
+ * identity, so under `forceLong=long` a `Map<Long, V>` would keep every duplicate; other map key types are primitives.
+ */
+export function shouldDedupeLongMapKeys(
+  ctx: Context,
+  messageDesc: DescriptorProto,
+  field: FieldDescriptorProto,
+): boolean {
+  if (ctx.options.forceLong !== LongOption.LONG) {
+    return false;
+  }
+  const mapType = detectMapType(ctx, messageDesc, field);
+  return !!mapType && isLong(mapType.keyField) && shouldGenerateJSMapType(ctx, messageDesc, field);
 }
 
 export function detectMapType(

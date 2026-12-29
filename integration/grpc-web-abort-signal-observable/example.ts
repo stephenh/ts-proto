@@ -514,6 +514,10 @@ export class GrpcWebImpl {
       ? new BrowserHeaders({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
       : metadata ?? this.options.metadata;
     return new Observable((observer) => {
+      if (abortSignal?.aborted) {
+        observer.error(abortSignal.reason);
+        return;
+      }
       let ended = false;
       const client = grpc.unary(methodDesc, {
         request,

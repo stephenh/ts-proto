@@ -4,7 +4,7 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
+import { catchError, map } from "rxjs/operators";
 import { StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "rpx";
@@ -892,17 +892,21 @@ export class DashStateClientImpl implements DashState {
       this.rpc.beforeRequest(this.service, "ActiveUserSettingsStream", request);
     }
     const result = this.rpc.serverStreamingRequest(this.service, "ActiveUserSettingsStream", data);
-    return result.pipe(map((data) => {
-      try {
+    return result.pipe(
+      map((data) => {
         const response = DashUserSettingsState.decode(new BinaryReader(data));
         if (this.rpc.afterResponse) {
           this.rpc.afterResponse(this.service, "ActiveUserSettingsStream", response);
         }
         return response;
-      } catch (error) {
+      }),
+      catchError((error) => {
+        if (this.rpc.handleError) {
+          throw this.rpc.handleError(this.service, "ActiveUserSettingsStream", error);
+        }
         throw error;
-      }
-    }));
+      }),
+    );
   }
 
   ChangeUserSettingsStream(request: Observable<DashUserSettingsState>): Observable<DashUserSettingsState> {
@@ -914,17 +918,21 @@ export class DashStateClientImpl implements DashState {
       return encodedRequest;
     }));
     const result = this.rpc.bidirectionalStreamingRequest(this.service, "ChangeUserSettingsStream", data);
-    return result.pipe(map((data) => {
-      try {
+    return result.pipe(
+      map((data) => {
         const response = DashUserSettingsState.decode(new BinaryReader(data));
         if (this.rpc.afterResponse) {
           this.rpc.afterResponse(this.service, "ChangeUserSettingsStream", response);
         }
         return response;
-      } catch (error) {
+      }),
+      catchError((error) => {
+        if (this.rpc.handleError) {
+          throw this.rpc.handleError(this.service, "ChangeUserSettingsStream", error);
+        }
         throw error;
-      }
-    }));
+      }),
+    );
   }
 }
 

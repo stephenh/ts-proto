@@ -1,0 +1,9 @@
+syntax = "proto3";
+package simple;
+import "simple2.proto";
+
+// The names of the service's generated symbols, i.e. `FooClient`, match the names of the imported messages
+service Foo {
+  rpc Get (simple2.FooClient) returns (simple2.FooController);
+  rpc Find (simple2.FooClient) returns (simple2.FooControllerMethods);
+}

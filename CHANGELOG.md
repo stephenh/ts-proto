@@ -1,3 +1,79 @@
+## [2.25.20](https://github.com/stephenh/ts-proto/compare/v2.25.19...v2.25.20) (2026-12-29)
+
+
+### Bug Fixes
+
+* avoid import conflicts with the names generated for a service ([#1391](https://github.com/stephenh/ts-proto/issues/1391)) ([e3bdeec](https://github.com/stephenh/ts-proto/commit/e3bdeecf387cf45d1ece8779db39e4a08fb03733)), closes [#327](https://github.com/stephenh/ts-proto/issues/327) [#327](https://github.com/stephenh/ts-proto/issues/327)
+
+## [2.25.19](https://github.com/stephenh/ts-proto/compare/v2.25.18...v2.25.19) (2026-12-29)
+
+
+### Bug Fixes
+
+* don't write negative nanos for dates before 1970 in the NestJS Timestamp wrapper ([#1392](https://github.com/stephenh/ts-proto/issues/1392)) ([2f5576e](https://github.com/stephenh/ts-proto/commit/2f5576e92812c68c1d3e73f6a76b9fcb962ebea3))
+* keep last value for duplicate int64 map keys ([#1370](https://github.com/stephenh/ts-proto/issues/1370)) ([709104b](https://github.com/stephenh/ts-proto/commit/709104b6778c7f6e286ca7021baafa7ce412852d)), closes [#1368](https://github.com/stephenh/ts-proto/issues/1368)
+
+## [2.25.18](https://github.com/stephenh/ts-proto/compare/v2.25.17...v2.25.18) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep NestJS Timestamp and Struct fields from other proto files ([#1394](https://github.com/stephenh/ts-proto/issues/1394)) ([a0d1aef](https://github.com/stephenh/ts-proto/commit/a0d1aef849cdc264ba0098b8ddc09a2a156f8836)), closes [#1377](https://github.com/stephenh/ts-proto/issues/1377)
+
+## [2.25.17](https://github.com/stephenh/ts-proto/compare/v2.25.16...v2.25.17) (2026-12-29)
+
+
+### Bug Fixes
+
+* only strip the enum name from the start of members with removeEnumPrefix ([#1393](https://github.com/stephenh/ts-proto/issues/1393)) ([6c1a237](https://github.com/stephenh/ts-proto/commit/6c1a237a26508e4d0ec54d5dae904c6e7d9b7965))
+
+## [2.25.16](https://github.com/stephenh/ts-proto/compare/v2.25.15...v2.25.16) (2026-12-29)
+
+
+### Bug Fixes
+
+* forward metadata to the Rpc when metadataType is set ([#1395](https://github.com/stephenh/ts-proto/issues/1395)) ([59c4783](https://github.com/stephenh/ts-proto/commit/59c4783f5510af9a59e9183a20ee31fc61f2ae03)), closes [#761](https://github.com/stephenh/ts-proto/issues/761)
+
+## [2.25.15](https://github.com/stephenh/ts-proto/compare/v2.25.14...v2.25.15) (2026-12-29)
+
+
+### Bug Fixes
+
+* compare string enums with their default in encode and toJSON ([#1396](https://github.com/stephenh/ts-proto/issues/1396)) ([3955c7f](https://github.com/stephenh/ts-proto/commit/3955c7fa5e28100631f7b555b558baa2a784d3d1)), closes [#1007](https://github.com/stephenh/ts-proto/issues/1007)
+* respect already aborted signals in the grpc-web client ([#1397](https://github.com/stephenh/ts-proto/issues/1397)) ([791bc36](https://github.com/stephenh/ts-proto/commit/791bc36c5a9ecf6b42dbb9bfdd3fbcad84cce19b))
+
+## [2.25.14](https://github.com/stephenh/ts-proto/compare/v2.25.13...v2.25.14) (2026-12-27)
+
+
+### Bug Fixes
+
+* call handleError when a streaming method fails ([#1385](https://github.com/stephenh/ts-proto/issues/1385)) ([de22a2b](https://github.com/stephenh/ts-proto/commit/de22a2b7fc0e597f3f66916c6077e57e9533e619))
+
+## [2.25.13](https://github.com/stephenh/ts-proto/compare/v2.25.12...v2.25.13) (2026-12-27)
+
+
+### Bug Fixes
+
+* compile wrapper types and FieldMask inside oneof=unions ([#1389](https://github.com/stephenh/ts-proto/issues/1389)) ([31f68e6](https://github.com/stephenh/ts-proto/commit/31f68e683b4303c6d8c5c02c42c7dc703379146e))
+* keep decoded lists and maps with usePrototypeForDefaults ([#1384](https://github.com/stephenh/ts-proto/issues/1384)) ([820d898](https://github.com/stephenh/ts-proto/commit/820d898a789152cf82f5b5506baf4dd1159bda75)), closes [#498](https://github.com/stephenh/ts-proto/issues/498) [#499](https://github.com/stephenh/ts-proto/issues/499) [#498](https://github.com/stephenh/ts-proto/issues/498)
+* keep map entries that are sent without a message value ([#1381](https://github.com/stephenh/ts-proto/issues/1381)) ([f42f680](https://github.com/stephenh/ts-proto/commit/f42f68008d8a5cbe7c5a8a0ad141da70b486e9d5))
+* make the default client compile with returnObservable=true ([#1386](https://github.com/stephenh/ts-proto/issues/1386)) ([e03ab84](https://github.com/stephenh/ts-proto/commit/e03ab84435643a89a982c37cf1ced3260ff9a221))
+
+## [2.25.12](https://github.com/stephenh/ts-proto/compare/v2.25.11...v2.25.12) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep zero values of wrapper types with noDefaultsForOptionals ([#1388](https://github.com/stephenh/ts-proto/issues/1388)) ([3431963](https://github.com/stephenh/ts-proto/commit/34319634375a1ca6207e8f039eca6d69db57f430))
+
+## [2.25.11](https://github.com/stephenh/ts-proto/compare/v2.25.10...v2.25.11) (2026-12-27)
+
+
+### Bug Fixes
+
+* ignore inherited properties in fromJSON and fromPartial ([#1387](https://github.com/stephenh/ts-proto/issues/1387)) ([764d5b4](https://github.com/stephenh/ts-proto/commit/764d5b461a51c6ee64fe0b14d1c479c02cce18cd))
+* quote json names that are not identifiers in oneof=unions ([#1390](https://github.com/stephenh/ts-proto/issues/1390)) ([7bec217](https://github.com/stephenh/ts-proto/commit/7bec217670a1f6e0883b71fdbdf77e6795139ab9)), closes [#1389](https://github.com/stephenh/ts-proto/issues/1389)
+
 ## [2.25.10](https://github.com/stephenh/ts-proto/compare/v2.25.9...v2.25.10) (2026-12-26)
 
 

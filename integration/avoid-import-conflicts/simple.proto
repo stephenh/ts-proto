@@ -35,3 +35,7 @@ service FooService {
   rpc Create  (FooServiceCreateRequest) returns (FooServiceCreateResponse);
 }
 
+// The names of the service's generated symbols, i.e. `FooClientImpl`, match the names of the imported messages
+service Foo {
+  rpc Get (simple2.FooServiceName) returns (simple2.FooClientImpl);
+}

@@ -1,6 +1,6 @@
 import { BinaryReader } from "@bufbuild/protobuf/wire";
 import { Struct } from "./google/protobuf/struct";
-import { StructMessage } from "./struct";
+import { StructMapMessage, StructMessage } from "./struct";
 
 import { StructMessage as PbStructMessage } from "./pbjs";
 
@@ -76,5 +76,12 @@ describe("struct", () => {
     const struct = Struct.decode(Struct.encode({ fields }).finish());
     expect(struct.fields.admin).toBeUndefined();
     expect(Object.getPrototypeOf(struct.fields)).toBe(Object.prototype);
+  });
+
+  it("decodes map entries without a value to an empty Struct, but skips them for Value", () => {
+    const entry = Uint8Array.from([10, 3, 10, 1, 97]); // key "a"
+    expect(StructMapMessage.decode(entry).structs).toEqual({ a: {} });
+    // An empty Value is undefined
+    expect(Object.keys(Struct.decode(entry).fields)).toEqual([]);
   });
 });

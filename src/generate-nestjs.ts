@@ -1,5 +1,5 @@
 import { FileDescriptorProto, MethodDescriptorProto, ServiceDescriptorProto } from "ts-proto-descriptors";
-import { Code, code, imp, Import, joinCode } from "ts-poet";
+import { Code, code, def, imp, Import, joinCode } from "ts-poet";
 import {
   detectBatchMethod,
   isEmptyType,
@@ -35,7 +35,7 @@ export function generateNestjsServiceController(
   maybeAddComment(options, sourceInfo, chunks, serviceDesc.options?.deprecated);
   const t = options.context ? `<${contextTypeVar(options)}>` : "";
   chunks.push(code`
-    export interface ${serviceDesc.name}Controller${t} {
+    export interface ${def(`${serviceDesc.name}Controller`)}${t} {
   `);
 
   serviceDesc.method.forEach((methodDesc, index) => {
@@ -130,7 +130,7 @@ export function generateNestjsServiceClient(
   maybeAddComment(options, sourceInfo, chunks);
   const t = options.context ? `<${contextTypeVar(options)}>` : ``;
   chunks.push(code`
-    export interface ${serviceDesc.name}Client${t} {
+    export interface ${def(`${serviceDesc.name}Client`)}${t} {
   `);
 
   serviceDesc.method.forEach((methodDesc, index) => {
@@ -210,7 +210,7 @@ export function generateNestjsGrpcServiceMethodsDecorator(
     .map((n) => `"${n}"`);
 
   return code`
-    export function ${serviceDesc.name}ControllerMethods() {
+    export function ${def(`${serviceDesc.name}ControllerMethods`)}() {
       return function(constructor: Function) {
         const grpcMethods: string[] = [${grpcMethods.join(", ")}];
         for (const method of grpcMethods) {

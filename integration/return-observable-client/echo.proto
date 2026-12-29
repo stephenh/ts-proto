@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package echo;
+
+message EchoRequest {
+  string text = 1;
+}
+
+message EchoReply {
+  string text = 1;
+}
+
+service Echo {
+  rpc Unary (EchoRequest) returns (EchoReply);
+  rpc ClientStreaming (stream EchoRequest) returns (EchoReply);
+  rpc ServerStreaming (EchoRequest) returns (stream EchoReply);
+  rpc BidirectionalStreaming (stream EchoRequest) returns (stream EchoReply);
+}
