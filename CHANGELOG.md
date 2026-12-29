@@ -1,3 +1,10 @@
+## [2.25.20](https://github.com/stephenh/ts-proto/compare/v2.25.19...v2.25.20) (2026-12-29)
+
+
+### Bug Fixes
+
+* avoid import conflicts with the names generated for a service ([#1391](https://github.com/stephenh/ts-proto/issues/1391)) ([e3bdeec](https://github.com/stephenh/ts-proto/commit/e3bdeecf387cf45d1ece8779db39e4a08fb03733)), closes [#327](https://github.com/stephenh/ts-proto/issues/327) [#327](https://github.com/stephenh/ts-proto/issues/327)
+
 ## [2.25.19](https://github.com/stephenh/ts-proto/compare/v2.25.18...v2.25.19) (2026-12-29)
 
 
