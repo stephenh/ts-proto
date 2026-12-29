@@ -242,13 +242,20 @@ function createPromiseUnaryMethod(ctx: Context): Code {
   const { options } = ctx;
   const { useAbortSignal } = options;
 
-  const maybeAbortSignal = useAbortSignal
+  // A listener added after the abort would never run. The listener is removed when the call
+  // ends, so a signal that is shared by many calls doesn't keep every finished call around.
+  const maybeCheckAborted = useAbortSignal
     ? `
-      if (abortSignal) abortSignal.addEventListener("abort", () => {
-        client.close();
+      if (abortSignal?.aborted) {
         reject(abortSignal.reason);
-      });`
+        return;
+      }
+      const abort = () => {
+        client.close();
+        reject(abortSignal!.reason);
+      };`
     : "";
+  const maybeAbortSignal = useAbortSignal ? `abortSignal?.addEventListener("abort", abort);` : "";
 
   return code`
     unary<T extends UnaryMethodDefinitionish>(
@@ -262,6 +269,7 @@ function createPromiseUnaryMethod(ctx: Context): Code {
         ? new ${BrowserHeaders}({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
         : metadata ?? this.options.metadata;
       return new Promise((resolve, reject) => {
+        ${maybeCheckAborted}
         ${useAbortSignal ? `const client =` : ""} ${grpc}.unary(methodDesc, {
           request,
           host: this.host,
@@ -269,6 +277,7 @@ function createPromiseUnaryMethod(ctx: Context): Code {
           ...(this.options.transport !== undefined ? {transport: this.options.transport} : {}),
           debug: this.options.debug ?? false,
           onEnd: function (response) {
+            ${useAbortSignal ? `abortSignal?.removeEventListener("abort", abort);` : ""}
             if (response.status === grpc.Code.OK) {
               resolve(response.message!.toObject());
             } else {
@@ -297,6 +306,14 @@ function createObservableUnaryMethod(ctx: Context): Code {
         observer.add(() => abortSignal.removeEventListener("abort", abort));
       }`
     : "";
+  // A listener added after the abort would never run.
+  const maybeCheckAborted = useAbortSignal
+    ? `
+      if (abortSignal?.aborted) {
+        observer.error(abortSignal.reason);
+        return;
+      }`
+    : "";
   return code`
     unary<T extends UnaryMethodDefinitionish>(
       methodDesc: T,
@@ -309,6 +326,7 @@ function createObservableUnaryMethod(ctx: Context): Code {
         ? new ${BrowserHeaders}({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
         : metadata ?? this.options.metadata;
       return new Observable(observer => {
+        ${maybeCheckAborted}
         let ended = false;
         const client = ${grpc}.unary(methodDesc, {
           request,
@@ -348,6 +366,16 @@ function createInvokeMethod(ctx: Context) {
     return createAsyncIterableInvokeMethod(ctx);
   }
 
+  // A listener added after the abort would never run, and a retry that was scheduled
+  // before the abort must not open the stream again.
+  const maybeCheckAborted = useAbortSignal
+    ? `
+      if (abortSignal?.aborted) {
+        observer.error(abortSignal.reason);
+        return;
+      }`
+    : "";
+
   return code`
     invoke<T extends UnaryMethodDefinitionish>(
       methodDesc: T,
@@ -364,6 +392,7 @@ function createInvokeMethod(ctx: Context) {
         : metadata ?? this.options.metadata;
       return new Observable(observer => {
         const upStream = (() => {
+          ${maybeCheckAborted}
           const client = ${grpc}.invoke(methodDesc, {
             host: this.host,
             request,
