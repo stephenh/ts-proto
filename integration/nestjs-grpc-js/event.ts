@@ -31,10 +31,10 @@ export interface Event {
 export const EVENT_PACKAGE_NAME = "event";
 
 wrappers[".google.protobuf.Timestamp"] = {
-  fromObject(value: Date) {
-    const seconds = Math.floor(value.getTime() / 1000);
-    // nanos must not be negative, also before 1970
-    return { seconds, nanos: (value.getTime() - seconds * 1000) * 1e6 };
+  fromObject(date: Date) {
+    const seconds = Math.floor(date.getTime() / 1_000);
+    const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
+    return { seconds, nanos };
   },
   toObject(message: { seconds: number; nanos: number }) {
     return new Date(message.seconds * 1000 + message.nanos / 1e6);

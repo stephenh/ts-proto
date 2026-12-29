@@ -570,10 +570,8 @@ function makeProtobufTimestampWrapper(options: Options) {
   const wrappers = protobufjsWrappers(options);
   return code`
       ${wrappers}['.google.protobuf.Timestamp'] = {
-        fromObject(value: Date) {
-          const seconds = Math.floor(value.getTime() / 1000);
-          // nanos must not be negative, also before 1970
-          return { seconds, nanos: (value.getTime() - seconds * 1000) * 1e6 };
+        fromObject(date: Date) {
+          ${dateToTimestamp()}
         },
         toObject(message: { seconds: number; nanos: number }) {
           return new Date(message.seconds * 1000 + message.nanos / 1e6);
@@ -1095,6 +1093,22 @@ function makeObjectIdMethods() {
   return { fromJsonObjectId, fromProtoObjectId, toProtoObjectId };
 }
 
+const dateSeconds = "Math.floor(date.getTime() / 1_000)";
+
+/**
+ * Emit code that returns a Timestamp from the caller's `date` variable.
+ * The protobufjs wrapper uses numeric seconds and omits `$type`. ts-proto supplies both expressions to honor its options.
+ */
+function dateToTimestamp(seconds: string | Code = dateSeconds, maybeTypeField = ""): Code {
+  // Timestamp counts nanos from the start of the second. JavaScript's % can return a negative remainder.
+  // Add 1,000 ms, then use % again so whole seconds still give zero nanos.
+  // I.e. -500 ms becomes -1 second plus 500,000,000 nanos.
+  return code`const seconds = ${seconds};
+    const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
+    return { ${maybeTypeField} seconds, nanos };
+  `;
+}
+
 function makeTimestampMethods(
   options: Options,
   longs: ReturnType<typeof makeLongUtils>,
@@ -1108,7 +1122,7 @@ function makeTimestampMethods(
   );
   const NanoDate = imp("NanoDate=nano-date");
 
-  let seconds: string | Code = "Math.floor(date.getTime() / 1_000)";
+  let seconds: string | Code = dateSeconds;
   let toNumberCode: string | Code = "t.seconds";
   const makeToNumberCode = (methodCall: string) =>
     `t.seconds${options.useOptionals === "all" || options.noDefaultsForOptionals ? "?" : ""}.${methodCall}`;
@@ -1132,9 +1146,7 @@ function makeTimestampMethods(
       ? code`
           function toTimestamp(dateStr: string): ${Timestamp} {
             const date = new ${bytes.globalThis}.Date(dateStr);
-            const seconds = ${seconds};
-            const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
-            return { ${maybeTypeField} seconds, nanos };
+            ${dateToTimestamp(seconds, maybeTypeField)}
           }
         `
       : options.useDate === DateOption.STRING_NANO
@@ -1169,9 +1181,7 @@ function makeTimestampMethods(
           `
           : code`
           function toTimestamp(date: Date): ${Timestamp} {
-            const seconds = ${seconds};
-            const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
-            return { ${maybeTypeField} seconds, nanos };
+            ${dateToTimestamp(seconds, maybeTypeField)}
           }
         `,
   );
