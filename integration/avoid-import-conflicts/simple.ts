@@ -4,13 +4,15 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import {
+  FooClientImpl as FooClientImpl4,
   FooService as FooService2,
   fooServiceFromJSON,
+  FooServiceName as FooServiceName6,
   fooServiceToJSON,
   Simple as Simple3,
   SimpleEnum as SimpleEnum1,
-  simpleEnumFromJSON as simpleEnumFromJSON4,
-  simpleEnumToJSON as simpleEnumToJSON5,
+  simpleEnumFromJSON as simpleEnumFromJSON5,
+  simpleEnumToJSON as simpleEnumToJSON7,
 } from "./simple2";
 
 export const protobufPackage = "simple";
@@ -319,9 +321,9 @@ export const SimpleEnums: MessageFns<SimpleEnums> = {
         ? simpleEnumFromJSON(object.local_enum)
         : 0,
       importEnum: isSet(object.importEnum)
-        ? simpleEnumFromJSON4(object.importEnum)
+        ? simpleEnumFromJSON5(object.importEnum)
         : isSet(object.import_enum)
-        ? simpleEnumFromJSON4(object.import_enum)
+        ? simpleEnumFromJSON5(object.import_enum)
         : 0,
     };
   },
@@ -332,7 +334,7 @@ export const SimpleEnums: MessageFns<SimpleEnums> = {
       obj.localEnum = simpleEnumToJSON(message.localEnum);
     }
     if (message.importEnum !== 0) {
-      obj.importEnum = simpleEnumToJSON5(message.importEnum);
+      obj.importEnum = simpleEnumToJSON7(message.importEnum);
     }
     return obj;
   },
@@ -499,6 +501,27 @@ export class FooServiceClientImpl implements FooService {
     const data = FooServiceCreateRequest.encode(request).finish();
     const promise = this.rpc.request(this.service, "Create", data);
     return promise.then((data) => FooServiceCreateResponse.decode(new BinaryReader(data)));
+  }
+}
+
+/** The names of the service's generated symbols, i.e. `FooClientImpl`, match the names of the imported messages */
+export interface Foo {
+  Get(request: FooServiceName6): Promise<FooClientImpl4>;
+}
+
+export const FooServiceName = "simple.Foo";
+export class FooClientImpl implements Foo {
+  private readonly rpc: Rpc;
+  private readonly service: string;
+  constructor(rpc: Rpc, opts?: { service?: string }) {
+    this.service = opts?.service || FooServiceName;
+    this.rpc = rpc;
+    this.Get = this.Get.bind(this);
+  }
+  Get(request: FooServiceName6): Promise<FooClientImpl4> {
+    const data = FooServiceName6.encode(request).finish();
+    const promise = this.rpc.request(this.service, "Get", data);
+    return promise.then((data) => FooClientImpl4.decode(new BinaryReader(data)));
   }
 }
 

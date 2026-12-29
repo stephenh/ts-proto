@@ -18,3 +18,10 @@ message Simple {
   int32 age = 2;
 }
 
+message FooServiceName {
+  string name = 1;
+}
+
+message FooClientImpl {
+  string name = 1;
+}

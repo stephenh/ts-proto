@@ -264,12 +264,12 @@ export function generateServiceClientImpl(
 
   // Define the service name constant.
   const serviceNameConst = `${name}ServiceName`;
-  chunks.push(code`export const ${serviceNameConst} = "${serviceName}";`);
+  chunks.push(code`export const ${def(serviceNameConst)} = "${serviceName}";`);
 
   // Define the FooServiceImpl class
   const i = options.context ? `${name}<Context>` : name;
   const t = options.context ? `<${contextTypeVar(options)}>` : "";
-  chunks.push(code`export class ${name}ClientImpl${t} implements ${def(i)} {`);
+  chunks.push(code`export class ${def(`${name}ClientImpl`)}${t} implements ${def(i)} {`);
 
   // Create the constructor(rpc: Rpc)
   const rpcType = options.context ? "Rpc<Context>" : "Rpc";

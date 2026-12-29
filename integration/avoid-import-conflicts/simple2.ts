@@ -91,6 +91,14 @@ export interface Simple {
   age: number;
 }
 
+export interface FooServiceName {
+  name: string;
+}
+
+export interface FooClientImpl {
+  name: string;
+}
+
 function createBaseSimple(): Simple {
   return { name: "", age: 0 };
 }
@@ -172,6 +180,140 @@ export const Simple: MessageFns<Simple> = {
     const message = createBaseSimple();
     message.name = object.name ?? "";
     message.age = object.age ?? 0;
+    return message;
+  },
+};
+
+function createBaseFooServiceName(): FooServiceName {
+  return { name: "" };
+}
+
+export const FooServiceName: MessageFns<FooServiceName> = {
+  encode(message: FooServiceName, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.name !== "") {
+      writer.uint32(10).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FooServiceName {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFooServiceName();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): FooServiceName {
+    return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
+  },
+
+  toJSON(message: FooServiceName): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FooServiceName>, I>>(base?: I): FooServiceName {
+    return FooServiceName.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FooServiceName>, I>>(object: I): FooServiceName {
+    const message = createBaseFooServiceName();
+    message.name = object.name ?? "";
+    return message;
+  },
+};
+
+function createBaseFooClientImpl(): FooClientImpl {
+  return { name: "" };
+}
+
+export const FooClientImpl: MessageFns<FooClientImpl> = {
+  encode(message: FooClientImpl, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.name !== "") {
+      writer.uint32(10).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): FooClientImpl {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseFooClientImpl();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): FooClientImpl {
+    return { name: isSet(object.name) ? globalThis.String(object.name) : "" };
+  },
+
+  toJSON(message: FooClientImpl): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<FooClientImpl>, I>>(base?: I): FooClientImpl {
+    return FooClientImpl.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<FooClientImpl>, I>>(object: I): FooClientImpl {
+    const message = createBaseFooClientImpl();
+    message.name = object.name ?? "";
     return message;
   },
 };
