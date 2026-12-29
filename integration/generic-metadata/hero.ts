@@ -352,19 +352,19 @@ export class HeroServiceClientImpl implements HeroService {
   }
   FindOneHero(request: HeroById, metadata?: Foo): Promise<Hero> {
     const data = HeroById.encode(request).finish();
-    const promise = this.rpc.request(this.service, "FindOneHero", data);
+    const promise = this.rpc.request(this.service, "FindOneHero", data, metadata);
     return promise.then((data) => Hero.decode(new BinaryReader(data)));
   }
 
   FindOneVillain(request: VillainById, metadata?: Foo): Promise<Villain> {
     const data = VillainById.encode(request).finish();
-    const promise = this.rpc.request(this.service, "FindOneVillain", data);
+    const promise = this.rpc.request(this.service, "FindOneVillain", data, metadata);
     return promise.then((data) => Villain.decode(new BinaryReader(data)));
   }
 
   FindManyVillain(request: Observable<VillainById>, metadata?: Foo): Observable<Villain> {
     const data = request.pipe(map((request) => VillainById.encode(request).finish()));
-    const result = this.rpc.bidirectionalStreamingRequest(this.service, "FindManyVillain", data);
+    const result = this.rpc.bidirectionalStreamingRequest(this.service, "FindManyVillain", data, metadata);
     return result.pipe(map((data) => Villain.decode(new BinaryReader(data))));
   }
 }
