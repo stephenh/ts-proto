@@ -341,18 +341,9 @@ export function notDefaultCheck(
     case FieldDescriptorProto_Type.TYPE_SFIXED32:
     case FieldDescriptorProto_Type.TYPE_BOOL:
     case FieldDescriptorProto_Type.TYPE_STRING:
-      return code`${maybeNotUndefinedAnd} ${place} !== ${defaultValue(ctx, field)}`;
+    // For enums, defaultValue is the number of the default member, or the member itself with stringEnums
     case FieldDescriptorProto_Type.TYPE_ENUM:
-      // For string enums, defaultValue returns code instead of a number, so the comparison uses the first member.
-      const enumProto = getEnumDescriptor(ctx, field);
-      const defaultEnum = enumProto.value.find((v) => v.number === defaultValue(ctx, field)) || enumProto.value[0];
-      if (options.stringEnums) {
-        const enumType = messageToTypeName(ctx, field.typeName);
-        const enumValue = getEnumMemberName(ctx, enumProto, defaultEnum);
-        return code`${maybeNotUndefinedAnd} ${place} !== ${enumType}.${enumValue}`;
-      } else {
-        return code`${maybeNotUndefinedAnd} ${place} !== ${defaultEnum.number}`;
-      }
+      return code`${maybeNotUndefinedAnd} ${place} !== ${defaultValue(ctx, field)}`;
     case FieldDescriptorProto_Type.TYPE_UINT64:
     case FieldDescriptorProto_Type.TYPE_FIXED64:
     case FieldDescriptorProto_Type.TYPE_INT64:

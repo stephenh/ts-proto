@@ -53,8 +53,67 @@ export function enumWithoutZeroToNumber(object: EnumWithoutZero): number {
   }
 }
 
+export enum ZeroInMiddle {
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  SUSPENDED = "SUSPENDED",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function zeroInMiddleFromJSON(object: any): ZeroInMiddle {
+  switch (object) {
+    case 1:
+    case "ACTIVE":
+      return ZeroInMiddle.ACTIVE;
+    case 0:
+    case "INACTIVE":
+      return ZeroInMiddle.INACTIVE;
+    case 2:
+    case "SUSPENDED":
+      return ZeroInMiddle.SUSPENDED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ZeroInMiddle.UNRECOGNIZED;
+  }
+}
+
+export function zeroInMiddleToJSON(object: ZeroInMiddle): string {
+  switch (object) {
+    case ZeroInMiddle.ACTIVE:
+      return "ACTIVE";
+    case ZeroInMiddle.INACTIVE:
+      return "INACTIVE";
+    case ZeroInMiddle.SUSPENDED:
+      return "SUSPENDED";
+    case ZeroInMiddle.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export function zeroInMiddleToNumber(object: ZeroInMiddle): number {
+  switch (object) {
+    case ZeroInMiddle.ACTIVE:
+      return 1;
+    case ZeroInMiddle.INACTIVE:
+      return 0;
+    case ZeroInMiddle.SUSPENDED:
+      return 2;
+    case ZeroInMiddle.UNRECOGNIZED:
+    default:
+      return -1;
+  }
+}
+
 export interface OptionalEnum {
   value?: EnumWithoutZero | undefined;
+}
+
+export interface EnumDefaults {
+  declared?: EnumWithoutZero | undefined;
+  zeroInMiddle?: ZeroInMiddle | undefined;
+  declaredZeroInMiddle?: ZeroInMiddle | undefined;
 }
 
 function createBaseOptionalEnum(): OptionalEnum {
@@ -120,6 +179,119 @@ export const OptionalEnum: MessageFns<OptionalEnum> = {
   fromPartial<I extends Exact<DeepPartial<OptionalEnum>, I>>(object: I): OptionalEnum {
     const message = createBaseOptionalEnum();
     message.value = object.value ?? EnumWithoutZero.A;
+    return message;
+  },
+};
+
+function createBaseEnumDefaults(): EnumDefaults {
+  return {
+    declared: EnumWithoutZero.B,
+    zeroInMiddle: ZeroInMiddle.INACTIVE,
+    declaredZeroInMiddle: ZeroInMiddle.SUSPENDED,
+  };
+}
+
+export const EnumDefaults: MessageFns<EnumDefaults> = {
+  encode(message: EnumDefaults, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.declared !== undefined) {
+      writer.uint32(8).int32(enumWithoutZeroToNumber(message.declared));
+    }
+    if (message.zeroInMiddle !== undefined && message.zeroInMiddle !== ZeroInMiddle.INACTIVE) {
+      writer.uint32(16).int32(zeroInMiddleToNumber(message.zeroInMiddle));
+    }
+    if (message.declaredZeroInMiddle !== undefined && message.declaredZeroInMiddle !== ZeroInMiddle.SUSPENDED) {
+      writer.uint32(24).int32(zeroInMiddleToNumber(message.declaredZeroInMiddle));
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): EnumDefaults {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseEnumDefaults();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.declared = enumWithoutZeroFromJSON(reader.int32());
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.zeroInMiddle = zeroInMiddleFromJSON(reader.int32());
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.declaredZeroInMiddle = zeroInMiddleFromJSON(reader.int32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): EnumDefaults {
+    return {
+      declared: isSet(object.declared) ? enumWithoutZeroFromJSON(object.declared) : EnumWithoutZero.B,
+      zeroInMiddle: isSet(object.zeroInMiddle)
+        ? zeroInMiddleFromJSON(object.zeroInMiddle)
+        : isSet(object.zero_in_middle)
+        ? zeroInMiddleFromJSON(object.zero_in_middle)
+        : ZeroInMiddle.INACTIVE,
+      declaredZeroInMiddle: isSet(object.declaredZeroInMiddle)
+        ? zeroInMiddleFromJSON(object.declaredZeroInMiddle)
+        : isSet(object.declared_zero_in_middle)
+        ? zeroInMiddleFromJSON(object.declared_zero_in_middle)
+        : ZeroInMiddle.SUSPENDED,
+    };
+  },
+
+  toJSON(message: EnumDefaults): unknown {
+    const obj: any = {};
+    if (message.declared !== undefined && message.declared !== EnumWithoutZero.B) {
+      obj.declared = enumWithoutZeroToJSON(message.declared);
+    }
+    if (message.zeroInMiddle !== undefined && message.zeroInMiddle !== ZeroInMiddle.INACTIVE) {
+      obj.zeroInMiddle = zeroInMiddleToJSON(message.zeroInMiddle);
+    }
+    if (message.declaredZeroInMiddle !== undefined && message.declaredZeroInMiddle !== ZeroInMiddle.SUSPENDED) {
+      obj.declaredZeroInMiddle = zeroInMiddleToJSON(message.declaredZeroInMiddle);
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<EnumDefaults>, I>>(base?: I): EnumDefaults {
+    return EnumDefaults.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<EnumDefaults>, I>>(object: I): EnumDefaults {
+    const message = createBaseEnumDefaults();
+    message.declared = object.declared ?? EnumWithoutZero.B;
+    message.zeroInMiddle = object.zeroInMiddle ?? ZeroInMiddle.INACTIVE;
+    message.declaredZeroInMiddle = object.declaredZeroInMiddle ?? ZeroInMiddle.SUSPENDED;
     return message;
   },
 };
