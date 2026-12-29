@@ -99,6 +99,7 @@ import {
   notDefaultCheck,
   packedField,
   packedType,
+  shouldDedupeLongMapKeys,
   shouldGenerateJSMapType,
   toReaderCall,
   toTypeName,
@@ -1793,6 +1794,15 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
   chunks.push(code`const message = ${createBase}${maybeAsAny(options)};`);
 
+  // A JavaScript Map compares Long keys by identity, so decode has to reuse the first Long of each key value.
+  // The `$` keeps the name apart from the message names, which decode refers to.
+  const longMapKeysName = (field: FieldDescriptorProto) => `$entry${field.number}Keys`;
+  messageDesc.field
+    .filter((field) => shouldDedupeLongMapKeys(ctx, messageDesc, field))
+    .forEach((field) => {
+      chunks.push(code`const ${longMapKeysName(field)} = new Map<string, ${utils.Long}>();`);
+    });
+
   // start the tag loop
   chunks.push(code`
     while (reader.pos < end) {
@@ -1838,7 +1848,17 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 
         let valueSetterSnippet: Code;
         if (generateMapType) {
-          valueSetterSnippet = code`${messageProperty}${maybeNonNullAssertion}.set(${varName}.key, ${varName}.value)`;
+          const map = `${messageProperty}${maybeNonNullAssertion}`;
+          if (shouldDedupeLongMapKeys(ctx, messageDesc, field)) {
+            const keys = longMapKeysName(field);
+            valueSetterSnippet = code`
+              const id = ${varName}.key.toString();
+              const key = ${keys}.get(id) ?? ${varName}.key;
+              ${keys}.set(id, key);
+              ${map}.set(key, ${varName}.value)`;
+          } else {
+            valueSetterSnippet = code`${map}.set(${varName}.key, ${varName}.value)`;
+          }
         } else {
           valueSetterSnippet = setMapEntry(
             ctx,

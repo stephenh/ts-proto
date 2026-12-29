@@ -50,6 +50,7 @@ export const MapBigInt: MessageFns<MapBigInt> = {
     try {
       const end = length === undefined ? reader.len : reader.pos + length;
       const message = createBaseMapBigInt();
+      const $entry1Keys = new Map<string, Long>();
       while (reader.pos < end) {
         const tag = reader.uint32();
         switch (tag >>> 3) {
@@ -63,7 +64,11 @@ export const MapBigInt: MessageFns<MapBigInt> = {
               if (message.map === undefined) {
                 message.map = new Map();
               }
-              message.map!.set(entry1.key, entry1.value);
+
+              const id = entry1.key.toString();
+              const key = $entry1Keys.get(id) ?? entry1.key;
+              $entry1Keys.set(id, key);
+              message.map!.set(key, entry1.value);
             }
             continue;
           }

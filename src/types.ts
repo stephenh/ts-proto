@@ -833,6 +833,22 @@ export function shouldGenerateJSMapType(ctx: Context, message: DescriptorProto, 
   );
 }
 
+/**
+ * For a protobuf map field, whether decode must compare the keys by value itself. JavaScript Map compares Long keys by
+ * identity, so under `forceLong=long` a `Map<Long, V>` would keep every duplicate; other map key types are primitives.
+ */
+export function shouldDedupeLongMapKeys(
+  ctx: Context,
+  messageDesc: DescriptorProto,
+  field: FieldDescriptorProto,
+): boolean {
+  if (ctx.options.forceLong !== LongOption.LONG) {
+    return false;
+  }
+  const mapType = detectMapType(ctx, messageDesc, field);
+  return !!mapType && isLong(mapType.keyField) && shouldGenerateJSMapType(ctx, messageDesc, field);
+}
+
 export function detectMapType(
   ctx: Context,
   messageDesc: DescriptorProto,
