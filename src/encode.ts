@@ -52,7 +52,7 @@ export function generateEncoder(ctx: Context, typeName: string): Code {
 }
 
 /** The zero of a wrapper type's `value` field, whose TypeScript type depends on `forceLong` and `env`. */
-function zeroValue(ctx: Context, typeName: string): Code {
+export function zeroValue(ctx: Context, typeName: string): Code {
   const wrapper = ctx.typeMap.get(typeName)![2] as DescriptorProto;
   // `defaultValue` returns undefined with noDefaultsForOptionals, but here we always need a value
   const options = { ...ctx.options, noDefaultsForOptionals: false };

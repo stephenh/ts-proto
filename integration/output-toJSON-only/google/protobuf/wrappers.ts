@@ -99,91 +99,55 @@ export interface BytesValue {
 
 export const DoubleValue: MessageFns<DoubleValue> = {
   toJSON(message: DoubleValue): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = floatToJson(message.value);
-    }
-    return obj;
+    return floatToJson(message.value);
   },
 };
 
 export const FloatValue: MessageFns<FloatValue> = {
   toJSON(message: FloatValue): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = floatToJson(message.value);
-    }
-    return obj;
+    return floatToJson(message.value);
   },
 };
 
 export const Int64Value: MessageFns<Int64Value> = {
   toJSON(message: Int64Value): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 };
 
 export const UInt64Value: MessageFns<UInt64Value> = {
   toJSON(message: UInt64Value): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 };
 
 export const Int32Value: MessageFns<Int32Value> = {
   toJSON(message: Int32Value): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 };
 
 export const UInt32Value: MessageFns<UInt32Value> = {
   toJSON(message: UInt32Value): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 };
 
 export const BoolValue: MessageFns<BoolValue> = {
   toJSON(message: BoolValue): unknown {
-    const obj: any = {};
-    if (message.value !== false) {
-      obj.value = message.value;
-    }
-    return obj;
+    return message.value;
   },
 };
 
 export const StringValue: MessageFns<StringValue> = {
   toJSON(message: StringValue): unknown {
-    const obj: any = {};
-    if (message.value !== "") {
-      obj.value = message.value;
-    }
-    return obj;
+    return message.value;
   },
 };
 
 export const BytesValue: MessageFns<BytesValue> = {
   toJSON(message: BytesValue): unknown {
-    const obj: any = {};
-    if (message.value.length !== 0) {
-      obj.value = base64FromBytes(message.value);
-    }
-    return obj;
+    return base64FromBytes(message.value);
   },
 };
 

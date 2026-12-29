@@ -26,7 +26,7 @@ describe("non-finite floats", () => {
       fwm: { x: "NaN" },
       od: "Infinity",
     });
-    expect(DoubleValue.toJSON({ value: -Infinity })).toEqual({ value: "-Infinity" });
+    expect(DoubleValue.toJSON({ value: -Infinity })).toEqual("-Infinity");
   });
 
   it("round-trips them through JSON.stringify", () => {

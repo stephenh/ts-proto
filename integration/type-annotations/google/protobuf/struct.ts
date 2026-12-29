@@ -166,37 +166,11 @@ export const Struct: MessageFns<Struct, "google.protobuf.Struct"> & StructWrappe
   },
 
   fromJSON(object: any): Struct {
-    return {
-      $type: Struct.$type,
-      fields: isObject(object.fields)
-        ? (globalThis.Object.entries(object.fields) as [string, any][]).reduce(
-          (acc: { [key: string]: any | undefined }, [key, value]: [string, any]) => {
-            globalThis.Object.defineProperty(acc, key, {
-              value: value as any | undefined,
-              enumerable: true,
-              configurable: true,
-              writable: true,
-            });
-            return acc;
-          },
-          {},
-        )
-        : {},
-    };
+    return Struct.wrap(object ?? {});
   },
 
   toJSON(message: Struct): unknown {
-    const obj: any = {};
-    if (message.fields) {
-      const entries = globalThis.Object.entries(message.fields) as [string, any | undefined][];
-      if (entries.length > 0) {
-        obj.fields = {};
-        entries.forEach(([k, v]) => {
-          setMapEntry(obj.fields, k, v);
-        });
-      }
-    }
-    return obj;
+    return Struct.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<Struct>, I>>(base?: I): Struct {
@@ -437,62 +411,11 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
   },
 
   fromJSON(object: any): Value {
-    return {
-      $type: Value.$type,
-      nullValue: object.nullValue !== undefined
-        ? nullValueFromJSON(object.nullValue)
-        : object.null_value !== undefined
-        ? nullValueFromJSON(object.null_value)
-        : undefined,
-      numberValue: isSet(object.numberValue)
-        ? globalThis.Number(object.numberValue)
-        : isSet(object.number_value)
-        ? globalThis.Number(object.number_value)
-        : undefined,
-      stringValue: isSet(object.stringValue)
-        ? globalThis.String(object.stringValue)
-        : isSet(object.string_value)
-        ? globalThis.String(object.string_value)
-        : undefined,
-      boolValue: isSet(object.boolValue)
-        ? globalThis.Boolean(object.boolValue)
-        : isSet(object.bool_value)
-        ? globalThis.Boolean(object.bool_value)
-        : undefined,
-      structValue: isObject(object.structValue)
-        ? object.structValue
-        : isObject(object.struct_value)
-        ? object.struct_value
-        : undefined,
-      listValue: globalThis.Array.isArray(object.listValue)
-        ? [...object.listValue]
-        : globalThis.Array.isArray(object.list_value)
-        ? [...object.list_value]
-        : undefined,
-    };
+    return Value.wrap(object);
   },
 
   toJSON(message: Value): unknown {
-    const obj: any = {};
-    if (message.nullValue !== undefined) {
-      obj.nullValue = nullValueToJSON(message.nullValue);
-    }
-    if (message.numberValue !== undefined) {
-      obj.numberValue = floatToJson(message.numberValue);
-    }
-    if (message.stringValue !== undefined) {
-      obj.stringValue = message.stringValue;
-    }
-    if (message.boolValue !== undefined) {
-      obj.boolValue = message.boolValue;
-    }
-    if (message.structValue !== undefined) {
-      obj.structValue = message.structValue;
-    }
-    if (message.listValue !== undefined) {
-      obj.listValue = message.listValue;
-    }
-    return obj;
+    return Value.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<Value>, I>>(base?: I): Value {
@@ -530,17 +453,17 @@ export const Value: MessageFns<Value, "google.protobuf.Value"> & AnyValueWrapper
   },
 
   unwrap(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-    if (message.stringValue !== undefined) {
+    if (message.stringValue != null) {
       return message.stringValue;
-    } else if (message?.numberValue !== undefined) {
+    } else if (message.numberValue != null) {
       return message.numberValue;
-    } else if (message?.boolValue !== undefined) {
+    } else if (message.boolValue != null) {
       return message.boolValue;
-    } else if (message?.structValue !== undefined) {
+    } else if (message.structValue != null) {
       return message.structValue as any;
-    } else if (message?.listValue !== undefined) {
+    } else if (message.listValue != null) {
       return message.listValue;
-    } else if (message?.nullValue !== undefined) {
+    } else if (message.nullValue != null) {
       return null;
     }
     return undefined;
@@ -595,15 +518,11 @@ export const ListValue: MessageFns<ListValue, "google.protobuf.ListValue"> & Lis
   },
 
   fromJSON(object: any): ListValue {
-    return { $type: ListValue.$type, values: globalThis.Array.isArray(object?.values) ? [...object.values] : [] };
+    return ListValue.wrap(globalThis.Array.isArray(object) ? object : object?.values);
   },
 
   toJSON(message: ListValue): unknown {
-    const obj: any = {};
-    if (message.values?.length) {
-      obj.values = message.values;
-    }
-    return obj;
+    return ListValue.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<ListValue>, I>>(base?: I): ListValue {
@@ -622,17 +541,9 @@ export const ListValue: MessageFns<ListValue, "google.protobuf.ListValue"> & Lis
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values;
-    } else {
-      return message as any;
-    }
+    return Array.isArray(message) ? message : message.values ?? [];
   },
 };
-
-function floatToJson(value: number | null | undefined): number | string | null | undefined {
-  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
-}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
@@ -648,10 +559,6 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P> | "$type">]: never };
-
-function isObject(value: any): boolean {
-  return typeof value === "object" && value !== null;
-}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

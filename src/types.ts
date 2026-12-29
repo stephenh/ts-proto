@@ -634,7 +634,13 @@ export function valueTypeName(ctx: Context, typeName: string): Code | undefined 
   }
 }
 
-export function wrapperTypeName(typeName: string): string | undefined {
+/** The three messages in struct.proto wrap JSON objects, individual values, and arrays. */
+export function isStructWrapper(name: string): boolean {
+  return isStructTypeName(name) || isAnyValueTypeName(name) || isListValueTypeName(name);
+}
+
+/** Recognize well-known scalar wrappers by their fully qualified names, e.g. `.google.protobuf.Int32Value`. */
+export function isScalarWrapper(typeName: string): boolean {
   switch (typeName) {
     case ".google.protobuf.StringValue":
     case ".google.protobuf.Int32Value":
@@ -645,14 +651,17 @@ export function wrapperTypeName(typeName: string): string | undefined {
     case ".google.protobuf.UInt64Value":
     case ".google.protobuf.BoolValue":
     case ".google.protobuf.BytesValue":
-    case ".google.protobuf.ListValue":
-    case ".google.protobuf.Timestamp":
-    case ".google.protobuf.Struct":
-    case ".google.protobuf.Value":
-      return typeName.split(".")[3];
+      return true;
     default:
-      return undefined;
+      return false;
   }
+}
+
+export function wrapperTypeName(typeName: string): string | undefined {
+  if (isScalarWrapper(typeName) || isStructWrapper(typeName) || typeName === ".google.protobuf.Timestamp") {
+    return typeName.slice(typeName.lastIndexOf(".") + 1);
+  }
+  return undefined;
 }
 
 function longTypeName(ctx: Context): Code {

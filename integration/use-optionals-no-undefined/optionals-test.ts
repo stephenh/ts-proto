@@ -1,6 +1,16 @@
 import { OptionalsTest, StateEnum } from './test'
+import { ListValue } from './google/protobuf/struct'
 
 describe('useOptionals=all initializeFieldsAsUndefined=false', () => {
+  it('writes an empty JSON array when a ListValue omits its values', () => {
+    // Given an empty list with no values property
+    const list = ListValue.decode(new Uint8Array());
+    // When the caller converts the list to JSON
+    const json = ListValue.toJSON(list);
+    // Then the list still has its array representation
+    expect(json).toEqual([]);
+  });
+
   it('has all optional members', () => {
     const test: OptionalsTest = {};
     const data = OptionalsTest.encode(test).finish();

@@ -144,15 +144,14 @@ export const PrefixDoubleValueSuffix: MessageFns<PrefixDoubleValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixDoubleValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: PrefixDoubleValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = floatToJson(message.value);
-    }
-    return obj;
+    return floatToJson(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixDoubleValueSuffix>, I>>(base?: I): PrefixDoubleValueSuffix {
@@ -211,15 +210,14 @@ export const PrefixFloatValueSuffix: MessageFns<PrefixFloatValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixFloatValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: PrefixFloatValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = floatToJson(message.value);
-    }
-    return obj;
+    return floatToJson(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixFloatValueSuffix>, I>>(base?: I): PrefixFloatValueSuffix {
@@ -278,15 +276,14 @@ export const PrefixInt64ValueSuffix: MessageFns<PrefixInt64ValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixInt64ValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: PrefixInt64ValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixInt64ValueSuffix>, I>>(base?: I): PrefixInt64ValueSuffix {
@@ -345,15 +342,14 @@ export const PrefixUInt64ValueSuffix: MessageFns<PrefixUInt64ValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixUInt64ValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: PrefixUInt64ValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixUInt64ValueSuffix>, I>>(base?: I): PrefixUInt64ValueSuffix {
@@ -412,15 +408,14 @@ export const PrefixInt32ValueSuffix: MessageFns<PrefixInt32ValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixInt32ValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: PrefixInt32ValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixInt32ValueSuffix>, I>>(base?: I): PrefixInt32ValueSuffix {
@@ -479,15 +474,14 @@ export const PrefixUInt32ValueSuffix: MessageFns<PrefixUInt32ValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixUInt32ValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: PrefixUInt32ValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixUInt32ValueSuffix>, I>>(base?: I): PrefixUInt32ValueSuffix {
@@ -546,15 +540,14 @@ export const PrefixBoolValueSuffix: MessageFns<PrefixBoolValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixBoolValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Boolean(object.value) : false };
   },
 
   toJSON(message: PrefixBoolValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== false) {
-      obj.value = message.value;
-    }
-    return obj;
+    return message.value;
   },
 
   create<I extends Exact<DeepPartial<PrefixBoolValueSuffix>, I>>(base?: I): PrefixBoolValueSuffix {
@@ -613,15 +606,14 @@ export const PrefixStringValueSuffix: MessageFns<PrefixStringValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixStringValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.String(object.value) : "" };
   },
 
   toJSON(message: PrefixStringValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value !== "") {
-      obj.value = message.value;
-    }
-    return obj;
+    return message.value;
   },
 
   create<I extends Exact<DeepPartial<PrefixStringValueSuffix>, I>>(base?: I): PrefixStringValueSuffix {
@@ -680,15 +672,14 @@ export const PrefixBytesValueSuffix: MessageFns<PrefixBytesValueSuffix> = {
   },
 
   fromJSON(object: any): PrefixBytesValueSuffix {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? bytesFromBase64(object.value) : new Uint8Array(0) };
   },
 
   toJSON(message: PrefixBytesValueSuffix): unknown {
-    const obj: any = {};
-    if (message.value.length !== 0) {
-      obj.value = base64FromBytes(message.value);
-    }
-    return obj;
+    return base64FromBytes(message.value);
   },
 
   create<I extends Exact<DeepPartial<PrefixBytesValueSuffix>, I>>(base?: I): PrefixBytesValueSuffix {
@@ -754,6 +745,10 @@ function longToNumber(int64: { toString(): string }): number {
     throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
   }
   return num;
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
 }
 
 function isSet(value: any): boolean {

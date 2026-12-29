@@ -10,7 +10,7 @@ import {
 } from "ts-proto-descriptors";
 import { camelToSnake, capitalize, maybeSnakeToCamel, snakeToCamel } from "./case";
 import { Context } from "./context";
-import { unwrapWrapper } from "./encode";
+import { unwrapWrapper, zeroValue } from "./encode";
 import { generateEnum } from "./enums";
 import { generateDecodeTransform, generateEncodeTransform } from "./generate-async-iterable";
 import { generateGenericServiceDefinition } from "./generate-generic-service-definition";
@@ -88,8 +88,10 @@ import {
   isPrimitive,
   isRepeated,
   isScalar,
+  isScalarWrapper,
   isStructType,
   isStructTypeName,
+  isStructWrapper,
   isTimestamp,
   isUnsignedLong,
   isValueType,
@@ -545,21 +547,20 @@ export function makeUtils(options: Options): Utils {
   const longs = makeLongUtils(options, bytes);
   const deepPartial = makeDeepPartial(options, longs);
   const extension = makeExtensionClass(options);
-  const comparisons = makeComparisonUtils();
   return {
     ...bytes,
     ...deepPartial,
     ...makeObjectIdMethods(),
     ...makeTimestampMethods(options, longs, bytes),
     ...longs,
-    ...comparisons,
+    ...makeComparisonUtils(),
     ...makeMapUtils(bytes),
     ...makeNiceGrpcServerStreamingMethodResult(options),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
     ...makeAssertionUtils(bytes),
     ...makeMessageFns(options, deepPartial, extension),
-    ...makeAnyJsonUtils(options, bytes, comparisons),
+    ...makeAnyJsonUtils(),
   };
 }
 
@@ -1383,69 +1384,33 @@ function makeTimestampMethods(
   };
 }
 
-function makeAnyJsonUtils(
-  options: Options,
-  bytes: ReturnType<typeof makeByteUtils>,
-  comparisons: ReturnType<typeof makeComparisonUtils>,
-) {
-  // Well-known types whose JSON is not an object of their fields. Packed in an Any, that JSON goes
-  // under "value" rather than next to "@type". Where ts-proto's own toJSON/fromJSON do use an object
-  // of the fields, e.g. `{ value: "hi" }`, this has the key of the plain JSON in it, and its default.
-  const int64Default = options.forceLong === LongOption.NUMBER ? "0" : '"0"';
+function makeAnyJsonUtils() {
+  // Well-known types whose JSON is not an object of their fields. Packed in an Any, that
+  // JSON goes under "value" rather than next to "@type".
   const anyJsonValueTypes = conditionalOutput(
     "anyJsonValueTypes",
     code`
-      const anyJsonValueTypes: { readonly [typeName: string]: any } = {
-        "google.protobuf.Any": [],
-        "google.protobuf.BoolValue": ["value", false],
-        "google.protobuf.BytesValue": ["value", ""],
-        "google.protobuf.DoubleValue": ["value", 0],
-        "google.protobuf.Duration": [],
-        "google.protobuf.FieldMask": [],
-        "google.protobuf.FloatValue": ["value", 0],
-        "google.protobuf.Int32Value": ["value", 0],
-        "google.protobuf.Int64Value": ["value", ${int64Default}],
-        "google.protobuf.ListValue": ["values", []],
-        "google.protobuf.StringValue": ["value", ""],
-        "google.protobuf.Struct": ["fields", {}],
-        "google.protobuf.Timestamp": [],
-        "google.protobuf.UInt32Value": ["value", 0],
-        "google.protobuf.UInt64Value": ["value", ${int64Default}],
-        "google.protobuf.Value": [],
-      };
+      const anyJsonValueTypes: readonly string[] = [
+        "google.protobuf.Any",
+        "google.protobuf.BoolValue",
+        "google.protobuf.BytesValue",
+        "google.protobuf.DoubleValue",
+        "google.protobuf.Duration",
+        "google.protobuf.FieldMask",
+        "google.protobuf.FloatValue",
+        "google.protobuf.Int32Value",
+        "google.protobuf.Int64Value",
+        "google.protobuf.ListValue",
+        "google.protobuf.StringValue",
+        "google.protobuf.Struct",
+        "google.protobuf.Timestamp",
+        "google.protobuf.UInt32Value",
+        "google.protobuf.UInt64Value",
+        "google.protobuf.Value",
+      ];
     `,
   );
-  const anyJsonValueToJson = conditionalOutput(
-    "anyJsonValueToJson",
-    code`
-      function anyJsonValueToJson(typeName: string, json: any): unknown {
-        if (typeName === "google.protobuf.Value") {
-          return ${bytes.globalThis}.Object.values(json)[0];
-        }
-        const [key, defaultValue] = ${anyJsonValueTypes}[typeName];
-        if (key === undefined) {
-          return json;
-        }
-        // A new empty array or object each time, so that changing the returned JSON can't change the default.
-        return json[key] ?? (${bytes.globalThis}.Array.isArray(defaultValue) ? [] : ${comparisons.isObject}(defaultValue) ? {} : defaultValue);
-      }
-    `,
-  );
-  const anyJsonValueFromJson = conditionalOutput(
-    "anyJsonValueFromJson",
-    code`
-      function anyJsonValueFromJson(type: any, json: any): unknown {
-        if (type.$type === "google.protobuf.Value") {
-          return type.wrap(json);
-        }
-        const [key] = ${anyJsonValueTypes}[type.$type];
-        // Older versions of ts-proto wrote the object of the fields. A Struct can have a key named "fields" itself.
-        const isOldForm = key !== "fields" && ${comparisons.isObject}(json) && !${bytes.globalThis}.Array.isArray(json);
-        return type.fromJSON(key === undefined || isOldForm ? json : { [key]: json });
-      }
-    `,
-  );
-  return { anyJsonValueTypes, anyJsonValueToJson, anyJsonValueFromJson };
+  return { anyJsonValueTypes };
 }
 
 function makeComparisonUtils() {
@@ -2717,6 +2682,21 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
     return generateCanonicalAnyFromJson(ctx, fullName, messageDesc);
   }
 
+  // These messages already wrap plain JSON, including null for Value. Only ListValue has an unambiguous
+  // legacy object form: a Struct or Value may itself contain a key named "fields" or "stringValue".
+  if (isStructWrapper(fullTypeName)) {
+    const input = isListValueTypeName(fullTypeName)
+      ? code`${utils.globalThis}.Array.isArray(object) ? object : object?.values`
+      : isStructTypeName(fullTypeName)
+        ? code`object ?? {}`
+        : code`object`;
+    return code`
+      ${messageMethodHead(options, fullName, "fromJSON")}(object: any): ${fullName} {
+        return ${localMessageMethod(options, fullName, "wrap")}(${input});
+      }
+    `;
+  }
+
   // Handle Duration string format as a special case
   if (fullTypeName === "google.protobuf.Duration") {
     let parseSeconds: Code;
@@ -2780,9 +2760,13 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
         return {
     `);
   } else {
+    // Older versions wrote { value: ... }. Wrap plain scalars so the same field parser can read both forms.
+    const wrapScalar = isScalarWrapper(`.${fullTypeName}`)
+      ? code`if (!${utils.isObject}(object)) object = { value: object };`
+      : code``;
     chunks.push(code`
       ${messageMethodHead(options, fullName, "fromJSON")}(${messageDesc.field.length > 0 ? "object" : "_"}: any): ${fullName} {
-        ${dropInheritedProperties(ctx, messageDesc)}
+        ${wrapScalar}${dropInheritedProperties(ctx, messageDesc)}
         return {
     `);
   }
@@ -3132,6 +3116,13 @@ function generateCanonicalToJson(
   utils: Utils,
 ): Code | undefined {
   const { useOptionals, useNullAsOptional, useDuration, useJsonTimestamp, forceLong } = options;
+  if (isStructWrapper(fullProtobufTypeName)) {
+    return code`
+      ${messageMethodHead(options, fullName, "toJSON")}(message: ${fullName}): unknown {
+        return ${localMessageMethod(options, fullName, "unwrap")}(message);
+      }
+    `;
+  }
   if (isFieldMaskTypeName(fullProtobufTypeName)) {
     const returnType = useOptionals === "all" ? `string | ${nullOrUndefined({ useNullAsOptional })}` : "string";
     const pathModifier = useOptionals === "all" ? "?" : "";
@@ -3249,8 +3240,8 @@ function generateCanonicalAnyToJson(ctx: Context, fullName: string, messageDesc:
         throw new ${utils.globalThis}.Error(\`Cannot convert google.protobuf.Any to JSON: unknown type \${typeName}\`);
       }
       const json = type.toJSON(type.decode(${value} ?? new Uint8Array(0)));
-      return ${utils.anyJsonValueTypes}.hasOwnProperty(typeName)
-        ? { "@type": typeUrl, value: ${utils.anyJsonValueToJson}(typeName, json) }
+      return ${utils.anyJsonValueTypes}.includes(typeName)
+        ? { "@type": typeUrl, value: json }
         : { "@type": typeUrl, ...(json as object) };
     }
   `;
@@ -3276,15 +3267,12 @@ function generateCanonicalAnyFromJson(ctx: Context, fullName: string, messageDes
       if (type === undefined) {
         throw new ${utils.globalThis}.Error(\`Cannot convert JSON to google.protobuf.Any: unknown type \${typeName}\`);
       }
-      let packed: any;
-      if (${utils.anyJsonValueTypes}.hasOwnProperty(typeName)) {
-        packed = ${utils.anyJsonValueFromJson}(type, object.value);
-      } else {
-        const json = { ...object };
+      let json = object.value;
+      if (!${utils.anyJsonValueTypes}.includes(typeName)) {
+        json = { ...object };
         delete json["@type"];
-        packed = type.fromJSON(json);
       }
-      const bytes = type.encode(packed).finish();
+      const bytes = type.encode(type.fromJSON(json)).finish();
       return { ${typeField} ${typeUrlKey}: typeUrl, ${valueKey}: ${bytes} };
     }
   `;
@@ -3310,10 +3298,10 @@ function generateToJson(
     return joinCode(chunks, { on: "\n" });
   }
 
-  // create the basic function declaration
+  const scalarWrapper = isScalarWrapper(`.${fullProtobufTypeName}`);
   chunks.push(code`
     ${messageMethodHead(options, fullName, "toJSON")}(${messageDesc.field.length > 0 ? "message" : "_"}: ${fullName}): unknown {
-      const obj: any = {};
+      ${scalarWrapper ? "" : "const obj: any = {};"}
   `);
 
   let currentIfTarget = "";
@@ -3432,7 +3420,15 @@ function generateToJson(
       }
     };
 
-    if (isMapType(ctx, messageDesc, field)) {
+    if (scalarWrapper) {
+      // An empty wrapper can omit its optional `value`. Write the scalar's default, e.g. false for BoolValue.
+      if (options.useOptionals === "all" || options.noDefaultsForOptionals) {
+        chunks.push(code`const value = message.value ?? ${zeroValue(ctx, `.${fullProtobufTypeName}`)};`);
+        chunks.push(code`return ${readSnippet("value")};`);
+      } else {
+        chunks.push(code`return ${readSnippet(messageProperty)};`);
+      }
+    } else if (isMapType(ctx, messageDesc, field)) {
       // Maps might need their values transformed, i.e. bytes --> base64
       const i = convertToObjectKey(ctx, messageDesc, field, "k");
       const mapInfo = detectMapType(ctx, messageDesc, field)!;
@@ -3499,7 +3495,7 @@ function generateToJson(
       `);
     }
   });
-  chunks.push(code`return obj;`);
+  if (!scalarWrapper) chunks.push(code`return obj;`);
   chunks.push(code`}`);
   return joinCode(chunks, { on: "\n" });
 }
@@ -3713,17 +3709,19 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       // null is a valid google.protobuf.Value (NullValue), so only an absent value gets the fallback.
       const fallback = isWithinOneOf(field) || noDefaultValue ? "undefined" : defaultValue(ctx, field);
       chunks.push(code`${messageProperty} = ${objectProperty} === undefined ? ${fallback} : ${objectProperty};`);
-    } else if (readSnippet(`x`).toCodeString([]) == "x") {
-      // An optimized case of the else below that works when `readSnippet` returns the plain input
-      const fallback = isWithinOneOf(field) || noDefaultValue ? "undefined" : defaultValue(ctx, field);
-      chunks.push(code`${messageProperty} = ${objectProperty} ?? ${fallback};`);
     } else {
-      const fallback = isWithinOneOf(field) || noDefaultValue ? "undefined" : defaultValue(ctx, field);
-      chunks.push(code`
-        ${messageProperty} = (${objectProperty} !== undefined && ${objectProperty} !== null)
-          ? ${readSnippet(`${objectProperty}`)}
-          : ${fallback};
-      `);
+      // With useNullAsOptional, unused oneof fields accept null. Proto3 optional fields also allow undefined.
+      const absent = isWithinOneOf(field) && !field.proto3Optional ? nullOrUndefined(options) : "undefined";
+      const fallback = isWithinOneOf(field) || noDefaultValue ? absent : defaultValue(ctx, field);
+      if (readSnippet("x").toCodeString([]) === "x") {
+        chunks.push(code`${messageProperty} = ${objectProperty} ?? ${fallback};`);
+      } else {
+        chunks.push(code`
+          ${messageProperty} = (${objectProperty} !== undefined && ${objectProperty} !== null)
+            ? ${readSnippet(`${objectProperty}`)}
+            : ${fallback};
+        `);
+      }
     }
   });
 

@@ -3,6 +3,7 @@ syntax = "proto3";
 package useNullAsOptional;
 
 import "google/protobuf/wrappers.proto";
+import "google/protobuf/struct.proto";
 
 message ProfileInfo {
   int32 id = 1;
@@ -18,6 +19,10 @@ message User {
 
 message Nicknames {
   map<string, google.protobuf.StringValue> by_language = 1;
+}
+
+message Preferences {
+  google.protobuf.Value setting = 1;
 }
 
 message UserById {

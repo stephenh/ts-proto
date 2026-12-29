@@ -97,10 +97,16 @@ describe("anyType=@type (the default)", () => {
     ["Value", Value.wrap(null), null],
     ["Value", Value.wrap([1, null]), [1, null]],
     ["Value", Value.wrap({ stringValue: "hi" }), { stringValue: "hi" }],
-  ])("puts the plain JSON value of a %s under value", (name, message, value) => {
+  ])("round-trips %s as plain JSON both standalone and under Any's value key", (name, message, value) => {
+    // Given the same message on its own and packed in an Any
     const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
     const type = messageTypeRegistry.get(`google.protobuf.${name}`)!;
     const any = Any.fromPartial({ typeUrl, value: type.encode(message).finish() });
+    // When the caller parses the standalone JSON value
+    const standalone = type.fromJSON(value);
+    // Then Any stores the standalone JSON under value, and both parsers produce the same message bytes
+    expect(type.toJSON(message)).toStrictEqual(value);
+    expect(type.encode(standalone).finish()).toEqual(any.value);
     expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, value });
     expect(Any.fromJSON({ "@type": typeUrl, value })).toEqual(any);
   });
@@ -111,26 +117,36 @@ describe("anyType=@type (the default)", () => {
     ["Int64Value", { value: 5 }, 5],
     ["ListValue", { values: [1, null] }, [1, null]],
     ["ListValue", {}, []],
-  ])("still reads the object that older versions wrote for a %s", (name, oldValue, value) => {
+  ])("reads the legacy object form of %s as the equivalent plain JSON value", (name, oldValue, value) => {
+    // Given a type whose plain JSON value cannot be an object
     const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
-    expect(Any.fromJSON({ "@type": typeUrl, value: oldValue })).toEqual(Any.fromJSON({ "@type": typeUrl, value }));
+    // When the caller parses the old object form
+    const parsed = Any.fromJSON({ "@type": typeUrl, value: oldValue });
+    // Then it produces the same message as the plain value
+    expect(parsed).toEqual(Any.fromJSON({ "@type": typeUrl, value }));
   });
 
   it.each<[string, unknown]>([
     ["ListValue", []],
     ["Struct", {}],
   ])("writes a new value for each empty %s", (name, value) => {
+    // Given an empty collection packed in an Any
     const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
     const any = Any.fromPartial({ typeUrl });
+    // When the caller changes the first JSON result
     const first = Any.toJSON(any) as { value: any };
     first.value[0] = "changed";
+    // Then the next conversion still returns an empty collection
     expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, value });
   });
 
-  it("writes a message named like a property of every object next to @type", () => {
+  it("writes fields next to @type when the message name matches an Object.prototype property", () => {
+    // Given a message named constructor
     const typeUrl = "type.googleapis.com/constructor";
     const message = NoPackage.fromPartial({ firstName: "Ada" });
+    // When the caller packs it in an Any
     const any = Any.fromPartial({ typeUrl, value: NoPackage.encode(message).finish() });
+    // Then its fields appear alongside the type URL
     expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, firstName: "Ada" });
     expect(Any.fromJSON({ "@type": typeUrl, firstName: "Ada" })).toEqual(any);
   });

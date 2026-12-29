@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { Value } from "./google/protobuf/struct";
 import { StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "useNullAsOptional";
@@ -28,6 +29,10 @@ export interface Nicknames {
 export interface Nicknames_ByLanguageEntry {
   key: string;
   value: string | null;
+}
+
+export interface Preferences {
+  setting: any | null;
 }
 
 export interface UserById {
@@ -434,6 +439,73 @@ export const Nicknames_ByLanguageEntry: MessageFns<Nicknames_ByLanguageEntry> = 
     const message = createBaseNicknames_ByLanguageEntry();
     message.key = object.key ?? "";
     message.value = object.value ?? null;
+    return message;
+  },
+};
+
+function createBasePreferences(): Preferences {
+  return { setting: null };
+}
+
+export const Preferences: MessageFns<Preferences> = {
+  encode(message: Preferences, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.setting !== undefined && message.setting !== null) {
+      Value.encode(Value.wrap(message.setting), writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Preferences {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBasePreferences();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.setting = Value.unwrap(Value.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Preferences {
+    return { setting: object?.setting !== undefined ? object.setting : null };
+  },
+
+  toJSON(message: Preferences): unknown {
+    const obj: any = {};
+    if (message.setting !== undefined && message.setting !== null) {
+      obj.setting = message.setting;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Preferences>, I>>(base?: I): Preferences {
+    return Preferences.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Preferences>, I>>(object: I): Preferences {
+    const message = createBasePreferences();
+    message.setting = object.setting === undefined ? null : object.setting;
     return message;
   },
 };
