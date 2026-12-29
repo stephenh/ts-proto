@@ -1133,6 +1133,14 @@ export class GrpcWebImpl {
       ? new BrowserHeaders({ ...this.options?.metadata.headersMap, ...metadata?.headersMap })
       : metadata ?? this.options.metadata;
     return new Promise((resolve, reject) => {
+      if (abortSignal?.aborted) {
+        reject(abortSignal.reason);
+        return;
+      }
+      const abort = () => {
+        client.close();
+        reject(abortSignal!.reason);
+      };
       const client = grpc.unary(methodDesc, {
         request,
         host: this.host,
@@ -1140,6 +1148,7 @@ export class GrpcWebImpl {
         ...(this.options.transport !== undefined ? { transport: this.options.transport } : {}),
         debug: this.options.debug ?? false,
         onEnd: function (response) {
+          abortSignal?.removeEventListener("abort", abort);
           if (response.status === grpc.Code.OK) {
             resolve(response.message!.toObject());
           } else {
@@ -1149,12 +1158,7 @@ export class GrpcWebImpl {
         },
       });
 
-      if (abortSignal) {
-        abortSignal.addEventListener("abort", () => {
-          client.close();
-          reject(abortSignal.reason);
-        });
-      }
+      abortSignal?.addEventListener("abort", abort);
     });
   }
 
@@ -1173,6 +1177,10 @@ export class GrpcWebImpl {
       : metadata ?? this.options.metadata;
     return new Observable((observer) => {
       const upStream = () => {
+        if (abortSignal?.aborted) {
+          observer.error(abortSignal.reason);
+          return;
+        }
         const client = grpc.invoke(methodDesc, {
           host: this.host,
           request,

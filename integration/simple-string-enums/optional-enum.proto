@@ -8,3 +8,15 @@ enum EnumWithoutZero {
 message OptionalEnum {
   optional EnumWithoutZero value = 1;
 }
+
+enum ZeroInMiddle {
+  ACTIVE = 1;
+  INACTIVE = 0;
+  SUSPENDED = 2;
+}
+
+message EnumDefaults {
+  optional EnumWithoutZero declared = 1 [default = B];
+  optional ZeroInMiddle zero_in_middle = 2;
+  optional ZeroInMiddle declared_zero_in_middle = 3 [default = SUSPENDED];
+}

@@ -65,6 +65,11 @@ const EnumWithAlternatingChars = createEnumDescriptor("AlternatingChars", [
   { name: "ALTERNATING_CHARS_A1A1A1", number: 1, options: undefined },
 ]);
 
+const EnumWithNameInsideValue = createEnumDescriptor("Type", [
+  { name: "TYPE_UNKNOWN", number: 0, options: undefined },
+  { name: "CONTENT_TYPE_JSON", number: 1, options: undefined },
+]);
+
 describe("enums", () => {
   it("keeps prefix by default", () => {
     expect(getMemberName(defaultContext, EnumWithoutNumerics, EnumWithoutNumerics.value[0])).toEqual(
@@ -79,6 +84,15 @@ describe("enums", () => {
   it("strips prefix when configured to", () => {
     expect(getMemberName(removePrefixContext, EnumWithoutNumerics, EnumWithoutNumerics.value[0])).toEqual(
       "FIRST_VALUE",
+    );
+  });
+
+  it("strips the enum name only from the start of a member", () => {
+    expect(getMemberName(removePrefixContext, EnumWithNameInsideValue, EnumWithNameInsideValue.value[0])).toEqual(
+      "UNKNOWN",
+    );
+    expect(getMemberName(removePrefixContext, EnumWithNameInsideValue, EnumWithNameInsideValue.value[1])).toEqual(
+      "CONTENT_TYPE_JSON",
     );
   });
 

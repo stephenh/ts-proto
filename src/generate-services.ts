@@ -121,7 +121,7 @@ function generateRegularRpcMethod(ctx: Context, methodDesc: MethodDescriptorProt
     ...(options.useAbortSignal ? [code`abortSignal?: AbortSignal`] : []),
   ];
   const maybeCtx = options.context ? "ctx," : "";
-  const maybeMetadata = options.addGrpcMetadata ? "metadata," : "";
+  const maybeMetadata = options.metadataType || options.addGrpcMetadata ? "metadata," : "";
   const maybeAbortSignal = options.useAbortSignal ? "abortSignal || undefined," : "";
 
   let errorHandler;

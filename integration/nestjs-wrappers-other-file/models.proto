@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+package hero;
+
+message Hero {
+    int32 id = 1;
+    google.protobuf.Timestamp birth_date = 2;
+    google.protobuf.Struct external_data = 3;
+}

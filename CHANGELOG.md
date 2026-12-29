@@ -1,3 +1,32 @@
+## [2.25.18](https://github.com/stephenh/ts-proto/compare/v2.25.17...v2.25.18) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep NestJS Timestamp and Struct fields from other proto files ([#1394](https://github.com/stephenh/ts-proto/issues/1394)) ([a0d1aef](https://github.com/stephenh/ts-proto/commit/a0d1aef849cdc264ba0098b8ddc09a2a156f8836)), closes [#1377](https://github.com/stephenh/ts-proto/issues/1377)
+
+## [2.25.17](https://github.com/stephenh/ts-proto/compare/v2.25.16...v2.25.17) (2026-12-29)
+
+
+### Bug Fixes
+
+* only strip the enum name from the start of members with removeEnumPrefix ([#1393](https://github.com/stephenh/ts-proto/issues/1393)) ([6c1a237](https://github.com/stephenh/ts-proto/commit/6c1a237a26508e4d0ec54d5dae904c6e7d9b7965))
+
+## [2.25.16](https://github.com/stephenh/ts-proto/compare/v2.25.15...v2.25.16) (2026-12-29)
+
+
+### Bug Fixes
+
+* forward metadata to the Rpc when metadataType is set ([#1395](https://github.com/stephenh/ts-proto/issues/1395)) ([59c4783](https://github.com/stephenh/ts-proto/commit/59c4783f5510af9a59e9183a20ee31fc61f2ae03)), closes [#761](https://github.com/stephenh/ts-proto/issues/761)
+
+## [2.25.15](https://github.com/stephenh/ts-proto/compare/v2.25.14...v2.25.15) (2026-12-29)
+
+
+### Bug Fixes
+
+* compare string enums with their default in encode and toJSON ([#1396](https://github.com/stephenh/ts-proto/issues/1396)) ([3955c7f](https://github.com/stephenh/ts-proto/commit/3955c7fa5e28100631f7b555b558baa2a784d3d1)), closes [#1007](https://github.com/stephenh/ts-proto/issues/1007)
+* respect already aborted signals in the grpc-web client ([#1397](https://github.com/stephenh/ts-proto/issues/1397)) ([791bc36](https://github.com/stephenh/ts-proto/commit/791bc36c5a9ecf6b42dbb9bfdd3fbcad84cce19b))
+
 ## [2.25.14](https://github.com/stephenh/ts-proto/compare/v2.25.13...v2.25.14) (2026-12-27)
 
 
