@@ -157,36 +157,11 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
   },
 
   fromJSON(object: any): Struct {
-    return {
-      fields: isObject(object.fields)
-        ? (globalThis.Object.entries(object.fields) as [string, any][]).reduce(
-          (acc: { [key: string]: any | undefined }, [key, value]: [string, any]) => {
-            globalThis.Object.defineProperty(acc, key, {
-              value: value as any | undefined,
-              enumerable: true,
-              configurable: true,
-              writable: true,
-            });
-            return acc;
-          },
-          {},
-        )
-        : {},
-    };
+    return Struct.wrap(object ?? {});
   },
 
   toJSON(message: Struct): unknown {
-    const obj: any = {};
-    if (message.fields) {
-      const entries = globalThis.Object.entries(message.fields) as [string, any | undefined][];
-      if (entries.length > 0) {
-        obj.fields = {};
-        entries.forEach(([k, v]) => {
-          setMapEntry(obj.fields, k, v);
-        });
-      }
-    }
-    return obj;
+    return Struct.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<Struct>, I>>(base?: I): Struct {
@@ -421,61 +396,11 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
   },
 
   fromJSON(object: any): Value {
-    return {
-      null_value: object.nullValue !== undefined
-        ? nullValueFromJSON(object.nullValue)
-        : object.null_value !== undefined
-        ? nullValueFromJSON(object.null_value)
-        : undefined,
-      number_value: isSet(object.numberValue)
-        ? globalThis.Number(object.numberValue)
-        : isSet(object.number_value)
-        ? globalThis.Number(object.number_value)
-        : undefined,
-      string_value: isSet(object.stringValue)
-        ? globalThis.String(object.stringValue)
-        : isSet(object.string_value)
-        ? globalThis.String(object.string_value)
-        : undefined,
-      bool_value: isSet(object.boolValue)
-        ? globalThis.Boolean(object.boolValue)
-        : isSet(object.bool_value)
-        ? globalThis.Boolean(object.bool_value)
-        : undefined,
-      struct_value: isObject(object.structValue)
-        ? object.structValue
-        : isObject(object.struct_value)
-        ? object.struct_value
-        : undefined,
-      list_value: globalThis.Array.isArray(object.listValue)
-        ? [...object.listValue]
-        : globalThis.Array.isArray(object.list_value)
-        ? [...object.list_value]
-        : undefined,
-    };
+    return Value.wrap(object);
   },
 
   toJSON(message: Value): unknown {
-    const obj: any = {};
-    if (message.null_value !== undefined) {
-      obj.nullValue = nullValueToJSON(message.null_value);
-    }
-    if (message.number_value !== undefined) {
-      obj.numberValue = floatToJson(message.number_value);
-    }
-    if (message.string_value !== undefined) {
-      obj.stringValue = message.string_value;
-    }
-    if (message.bool_value !== undefined) {
-      obj.boolValue = message.bool_value;
-    }
-    if (message.struct_value !== undefined) {
-      obj.structValue = message.struct_value;
-    }
-    if (message.list_value !== undefined) {
-      obj.listValue = message.list_value;
-    }
-    return obj;
+    return Value.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<Value>, I>>(base?: I): Value {
@@ -513,17 +438,17 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
   },
 
   unwrap(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-    if (message.string_value !== undefined) {
+    if (message.string_value != null) {
       return message.string_value;
-    } else if (message?.number_value !== undefined) {
+    } else if (message.number_value != null) {
       return message.number_value;
-    } else if (message?.bool_value !== undefined) {
+    } else if (message.bool_value != null) {
       return message.bool_value;
-    } else if (message?.struct_value !== undefined) {
+    } else if (message.struct_value != null) {
       return message.struct_value as any;
-    } else if (message?.list_value !== undefined) {
+    } else if (message.list_value != null) {
       return message.list_value;
-    } else if (message?.null_value !== undefined) {
+    } else if (message.null_value != null) {
       return null;
     }
     return undefined;
@@ -576,15 +501,11 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   fromJSON(object: any): ListValue {
-    return { values: globalThis.Array.isArray(object?.values) ? [...object.values] : [] };
+    return ListValue.wrap(globalThis.Array.isArray(object) ? object : object?.values);
   },
 
   toJSON(message: ListValue): unknown {
-    const obj: any = {};
-    if (message.values?.length) {
-      obj.values = message.values;
-    }
-    return obj;
+    return ListValue.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<ListValue>, I>>(base?: I): ListValue {
@@ -603,17 +524,9 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values;
-    } else {
-      return message as any;
-    }
+    return Array.isArray(message) ? message : message.values ?? [];
   },
 };
-
-function floatToJson(value: number | null | undefined): number | string | null | undefined {
-  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
-}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
@@ -629,10 +542,6 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function isObject(value: any): boolean {
-  return typeof value === "object" && value !== null;
-}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

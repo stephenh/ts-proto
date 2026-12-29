@@ -99,54 +99,81 @@ export interface BytesValue {
 
 export const DoubleValue: MessageFns<DoubleValue> = {
   fromJSON(object: any): DoubleValue {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 };
 
 export const FloatValue: MessageFns<FloatValue> = {
   fromJSON(object: any): FloatValue {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 };
 
 export const Int64Value: MessageFns<Int64Value> = {
   fromJSON(object: any): Int64Value {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 };
 
 export const UInt64Value: MessageFns<UInt64Value> = {
   fromJSON(object: any): UInt64Value {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 };
 
 export const Int32Value: MessageFns<Int32Value> = {
   fromJSON(object: any): Int32Value {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 };
 
 export const UInt32Value: MessageFns<UInt32Value> = {
   fromJSON(object: any): UInt32Value {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 };
 
 export const BoolValue: MessageFns<BoolValue> = {
   fromJSON(object: any): BoolValue {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Boolean(object.value) : false };
   },
 };
 
 export const StringValue: MessageFns<StringValue> = {
   fromJSON(object: any): StringValue {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.String(object.value) : "" };
   },
 };
 
 export const BytesValue: MessageFns<BytesValue> = {
   fromJSON(object: any): BytesValue {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? bytesFromBase64(object.value) : new Uint8Array(0) };
   },
 };
@@ -162,6 +189,10 @@ function bytesFromBase64(b64: string): Uint8Array {
     }
     return arr;
   }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
 }
 
 function isSet(value: any): boolean {

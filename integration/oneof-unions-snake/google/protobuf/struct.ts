@@ -156,36 +156,11 @@ export const Struct: MessageFns<Struct> & StructWrapperFns = {
   },
 
   fromJSON(object: any): Struct {
-    return {
-      fields: isObject(object.fields)
-        ? (globalThis.Object.entries(object.fields) as [string, any][]).reduce(
-          (acc: { [key: string]: any | undefined }, [key, value]: [string, any]) => {
-            globalThis.Object.defineProperty(acc, key, {
-              value: value as any | undefined,
-              enumerable: true,
-              configurable: true,
-              writable: true,
-            });
-            return acc;
-          },
-          {},
-        )
-        : {},
-    };
+    return Struct.wrap(object ?? {});
   },
 
   toJSON(message: Struct): unknown {
-    const obj: any = {};
-    if (message.fields) {
-      const entries = globalThis.Object.entries(message.fields) as [string, any | undefined][];
-      if (entries.length > 0) {
-        obj.fields = {};
-        entries.forEach(([k, v]) => {
-          setMapEntry(obj.fields, k, v);
-        });
-      }
-    }
-    return obj;
+    return Struct.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<Struct>, I>>(base?: I): Struct {
@@ -421,51 +396,11 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
   },
 
   fromJSON(object: any): Value {
-    return {
-      kind: object.nullValue !== undefined
-        ? { $case: "null_value", null_value: nullValueFromJSON(object.nullValue) }
-        : object.null_value !== undefined
-        ? { $case: "null_value", null_value: nullValueFromJSON(object.null_value) }
-        : isSet(object.numberValue)
-        ? { $case: "number_value", number_value: globalThis.Number(object.numberValue) }
-        : isSet(object.number_value)
-        ? { $case: "number_value", number_value: globalThis.Number(object.number_value) }
-        : isSet(object.stringValue)
-        ? { $case: "string_value", string_value: globalThis.String(object.stringValue) }
-        : isSet(object.string_value)
-        ? { $case: "string_value", string_value: globalThis.String(object.string_value) }
-        : isSet(object.boolValue)
-        ? { $case: "bool_value", bool_value: globalThis.Boolean(object.boolValue) }
-        : isSet(object.bool_value)
-        ? { $case: "bool_value", bool_value: globalThis.Boolean(object.bool_value) }
-        : isSet(object.structValue)
-        ? { $case: "struct_value", struct_value: object.structValue }
-        : isSet(object.struct_value)
-        ? { $case: "struct_value", struct_value: object.struct_value }
-        : isSet(object.listValue)
-        ? { $case: "list_value", list_value: [...object.listValue] }
-        : isSet(object.list_value)
-        ? { $case: "list_value", list_value: [...object.list_value] }
-        : undefined,
-    };
+    return Value.wrap(object);
   },
 
   toJSON(message: Value): unknown {
-    const obj: any = {};
-    if (message.kind?.$case === "null_value") {
-      obj.nullValue = nullValueToJSON(message.kind.null_value);
-    } else if (message.kind?.$case === "number_value") {
-      obj.numberValue = floatToJson(message.kind.number_value);
-    } else if (message.kind?.$case === "string_value") {
-      obj.stringValue = message.kind.string_value;
-    } else if (message.kind?.$case === "bool_value") {
-      obj.boolValue = message.kind.bool_value;
-    } else if (message.kind?.$case === "struct_value") {
-      obj.structValue = message.kind.struct_value;
-    } else if (message.kind?.$case === "list_value") {
-      obj.listValue = message.kind.list_value;
-    }
-    return obj;
+    return Value.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<Value>, I>>(base?: I): Value {
@@ -599,15 +534,11 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   fromJSON(object: any): ListValue {
-    return { values: globalThis.Array.isArray(object?.values) ? [...object.values] : [] };
+    return ListValue.wrap(globalThis.Array.isArray(object) ? object : object?.values);
   },
 
   toJSON(message: ListValue): unknown {
-    const obj: any = {};
-    if (message.values?.length) {
-      obj.values = message.values;
-    }
-    return obj;
+    return ListValue.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<ListValue>, I>>(base?: I): ListValue {
@@ -626,17 +557,9 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values;
-    } else {
-      return message as any;
-    }
+    return Array.isArray(message) ? message : message.values ?? [];
   },
 };
-
-function floatToJson(value: number | null | undefined): number | string | null | undefined {
-  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
-}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
@@ -653,10 +576,6 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function isObject(value: any): boolean {
-  return typeof value === "object" && value !== null;
-}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

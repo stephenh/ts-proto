@@ -357,17 +357,17 @@ export const Value: MessageFns<Value> & AnyValueWrapperFns = {
   },
 
   unwrap(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-    if (message.stringValue !== undefined) {
+    if (message.stringValue != null) {
       return message.stringValue;
-    } else if (message?.numberValue !== undefined) {
+    } else if (message.numberValue != null) {
       return message.numberValue;
-    } else if (message?.boolValue !== undefined) {
+    } else if (message.boolValue != null) {
       return message.boolValue;
-    } else if (message?.structValue !== undefined) {
+    } else if (message.structValue != null) {
       return message.structValue as any;
-    } else if (message?.listValue !== undefined) {
+    } else if (message.listValue != null) {
       return message.listValue;
-    } else if (message?.nullValue !== undefined) {
+    } else if (message.nullValue != null) {
       return null;
     }
     return undefined;
@@ -463,11 +463,7 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values;
-    } else {
-      return message as any;
-    }
+    return Array.isArray(message) ? message : message.values ?? [];
   },
 
   wrapDeep(array: Array<any> | undefined): unknown {
@@ -477,11 +473,10 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrapDeep(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values.map(Value.unwrapDeep);
-    } else {
-      return message as any;
+    if (Array.isArray(message)) {
+      return message;
     }
+    return (message.values ?? []).map(Value.unwrapDeep);
   },
 };
 

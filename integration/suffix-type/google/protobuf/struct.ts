@@ -157,36 +157,11 @@ export const GRPCPStructGRPCS: MessageFns<GRPCPStructGRPCS> & StructWrapperFns =
   },
 
   fromJSON(object: any): GRPCPStructGRPCS {
-    return {
-      fields: isObject(object.fields)
-        ? (globalThis.Object.entries(object.fields) as [string, any][]).reduce(
-          (acc: { [key: string]: any | undefined }, [key, value]: [string, any]) => {
-            globalThis.Object.defineProperty(acc, key, {
-              value: value as any | undefined,
-              enumerable: true,
-              configurable: true,
-              writable: true,
-            });
-            return acc;
-          },
-          {},
-        )
-        : {},
-    };
+    return GRPCPStructGRPCS.wrap(object ?? {});
   },
 
   toJSON(message: GRPCPStructGRPCS): unknown {
-    const obj: any = {};
-    if (message.fields) {
-      const entries = globalThis.Object.entries(message.fields) as [string, any | undefined][];
-      if (entries.length > 0) {
-        obj.fields = {};
-        entries.forEach(([k, v]) => {
-          setMapEntry(obj.fields, k, v);
-        });
-      }
-    }
-    return obj;
+    return GRPCPStructGRPCS.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<GRPCPStructGRPCS>, I>>(base?: I): GRPCPStructGRPCS {
@@ -421,61 +396,11 @@ export const GRPCPValueGRPCS: MessageFns<GRPCPValueGRPCS> & AnyValueWrapperFns =
   },
 
   fromJSON(object: any): GRPCPValueGRPCS {
-    return {
-      nullValue: object.nullValue !== undefined
-        ? gRPCPNullValueGRPCSFromJSON(object.nullValue)
-        : object.null_value !== undefined
-        ? gRPCPNullValueGRPCSFromJSON(object.null_value)
-        : undefined,
-      numberValue: isSet(object.numberValue)
-        ? globalThis.Number(object.numberValue)
-        : isSet(object.number_value)
-        ? globalThis.Number(object.number_value)
-        : undefined,
-      stringValue: isSet(object.stringValue)
-        ? globalThis.String(object.stringValue)
-        : isSet(object.string_value)
-        ? globalThis.String(object.string_value)
-        : undefined,
-      boolValue: isSet(object.boolValue)
-        ? globalThis.Boolean(object.boolValue)
-        : isSet(object.bool_value)
-        ? globalThis.Boolean(object.bool_value)
-        : undefined,
-      structValue: isObject(object.structValue)
-        ? object.structValue
-        : isObject(object.struct_value)
-        ? object.struct_value
-        : undefined,
-      listValue: globalThis.Array.isArray(object.listValue)
-        ? [...object.listValue]
-        : globalThis.Array.isArray(object.list_value)
-        ? [...object.list_value]
-        : undefined,
-    };
+    return GRPCPValueGRPCS.wrap(object);
   },
 
   toJSON(message: GRPCPValueGRPCS): unknown {
-    const obj: any = {};
-    if (message.nullValue !== undefined) {
-      obj.nullValue = gRPCPNullValueGRPCSToJSON(message.nullValue);
-    }
-    if (message.numberValue !== undefined) {
-      obj.numberValue = floatToJson(message.numberValue);
-    }
-    if (message.stringValue !== undefined) {
-      obj.stringValue = message.stringValue;
-    }
-    if (message.boolValue !== undefined) {
-      obj.boolValue = message.boolValue;
-    }
-    if (message.structValue !== undefined) {
-      obj.structValue = message.structValue;
-    }
-    if (message.listValue !== undefined) {
-      obj.listValue = message.listValue;
-    }
-    return obj;
+    return GRPCPValueGRPCS.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<GRPCPValueGRPCS>, I>>(base?: I): GRPCPValueGRPCS {
@@ -513,17 +438,17 @@ export const GRPCPValueGRPCS: MessageFns<GRPCPValueGRPCS> & AnyValueWrapperFns =
   },
 
   unwrap(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-    if (message.stringValue !== undefined) {
+    if (message.stringValue != null) {
       return message.stringValue;
-    } else if (message?.numberValue !== undefined) {
+    } else if (message.numberValue != null) {
       return message.numberValue;
-    } else if (message?.boolValue !== undefined) {
+    } else if (message.boolValue != null) {
       return message.boolValue;
-    } else if (message?.structValue !== undefined) {
+    } else if (message.structValue != null) {
       return message.structValue as any;
-    } else if (message?.listValue !== undefined) {
+    } else if (message.listValue != null) {
       return message.listValue;
-    } else if (message?.nullValue !== undefined) {
+    } else if (message.nullValue != null) {
       return null;
     }
     return undefined;
@@ -576,15 +501,11 @@ export const GRPCPListValueGRPCS: MessageFns<GRPCPListValueGRPCS> & ListValueWra
   },
 
   fromJSON(object: any): GRPCPListValueGRPCS {
-    return { values: globalThis.Array.isArray(object?.values) ? [...object.values] : [] };
+    return GRPCPListValueGRPCS.wrap(globalThis.Array.isArray(object) ? object : object?.values);
   },
 
   toJSON(message: GRPCPListValueGRPCS): unknown {
-    const obj: any = {};
-    if (message.values?.length) {
-      obj.values = message.values;
-    }
-    return obj;
+    return GRPCPListValueGRPCS.unwrap(message);
   },
 
   create<I extends Exact<DeepPartial<GRPCPListValueGRPCS>, I>>(base?: I): GRPCPListValueGRPCS {
@@ -603,17 +524,9 @@ export const GRPCPListValueGRPCS: MessageFns<GRPCPListValueGRPCS> & ListValueWra
   },
 
   unwrap(message: GRPCPListValueGRPCS): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values;
-    } else {
-      return message as any;
-    }
+    return Array.isArray(message) ? message : message.values ?? [];
   },
 };
-
-function floatToJson(value: number | null | undefined): number | string | null | undefined {
-  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
-}
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
@@ -629,10 +542,6 @@ export type Exact<P, I> = P extends Builtin ? P
     & P
     & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
     & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function isObject(value: any): boolean {
-  return typeof value === "object" && value !== null;
-}
 
 function isSet(value: any): boolean {
   return value !== null && value !== undefined;

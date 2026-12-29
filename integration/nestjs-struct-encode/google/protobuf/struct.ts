@@ -471,11 +471,7 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values;
-    } else {
-      return message as any;
-    }
+    return Array.isArray(message) ? message : message.values ?? [];
   },
 
   wrapDeep(array: Array<any> | undefined): unknown {
@@ -485,11 +481,10 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
   },
 
   unwrapDeep(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && globalThis.Array.isArray(message.values)) {
-      return message.values.map(Value.unwrapDeep);
-    } else {
-      return message as any;
+    if (Array.isArray(message)) {
+      return message;
     }
+    return (message.values ?? []).map(Value.unwrapDeep);
   },
 };
 

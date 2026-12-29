@@ -1,7 +1,13 @@
 import { Context } from "./context";
 import { code, Code } from "ts-poet";
 import { messageMethodHead, wrapTypeName } from "./utils";
-import { isAnyValueTypeName, isFieldMaskTypeName, isListValueTypeName, isStructTypeName } from "./types";
+import {
+  isAnyValueTypeName,
+  isFieldMaskTypeName,
+  isListValueTypeName,
+  isStructTypeName,
+  isStructWrapper,
+} from "./types";
 import { OneofOption, Options } from "./options";
 
 export type StructFieldNames = {
@@ -23,12 +29,7 @@ export type DeepSuffix = "" | "Deep";
 
 /** Whether we need to generate `.wrap` and `.unwrap` methods for the given type. */
 export function isWrapperType(fullProtoTypeName: string): boolean {
-  return (
-    isStructTypeName(fullProtoTypeName) ||
-    isAnyValueTypeName(fullProtoTypeName) ||
-    isListValueTypeName(fullProtoTypeName) ||
-    isFieldMaskTypeName(fullProtoTypeName)
-  );
+  return isStructWrapper(fullProtoTypeName) || isFieldMaskTypeName(fullProtoTypeName);
 }
 
 /**
@@ -177,11 +178,8 @@ export function generateUnwrapDeep(
     chunks.push(code`unwrap${suffix}(message: ${
       ctx.options.useReadonlyTypes ? "any" : wrapTypeName(ctx.options, "ListValue")
     }): Array<any> {
-      if (message?.hasOwnProperty('values') && ${ctx.utils.globalThis}.Array.isArray(message.values)) {
-        return message.values.map(Value.unwrap${suffix});
-      } else {
-        return message as any;
-      }
+      if (Array.isArray(message)) return message;
+      return (message.values ?? []).map(${wrapTypeName(ctx.options, "Value")}.unwrap${suffix});
     }`);
   }
 
@@ -365,18 +363,19 @@ export function generateUnwrapShallow(ctx: Context, fullProtoTypeName: string, f
         return (message.kind?.$case === '${fieldNames.nullValue}') ? null : message.kind?.value;
       }`);
     } else {
+      // Unused oneof fields can be null or undefined. An explicit JSON null sets nullValue to NullValue.NULL_VALUE.
       chunks.push(code`${methodHead(ctx, "Value", "unwrap")}(message: any): string | number | boolean | Object | null | Array<any> | undefined {
-        if (message.${fieldNames.stringValue} !== undefined) {
+        if (message.${fieldNames.stringValue} != null) {
           return message.${fieldNames.stringValue};
-        } else if (message?.${fieldNames.numberValue} !== undefined) {
+        } else if (message.${fieldNames.numberValue} != null) {
           return message.${fieldNames.numberValue};
-        } else if (message?.${fieldNames.boolValue} !== undefined) {
+        } else if (message.${fieldNames.boolValue} != null) {
           return message.${fieldNames.boolValue};
-        } else if (message?.${fieldNames.structValue} !== undefined) {
+        } else if (message.${fieldNames.structValue} != null) {
           return message.${fieldNames.structValue} as any;
-        } else if (message?.${fieldNames.listValue} !== undefined) {
+        } else if (message.${fieldNames.listValue} != null) {
           return message.${fieldNames.listValue};
-        } else if (message?.${fieldNames.nullValue} !== undefined) {
+        } else if (message.${fieldNames.nullValue} != null) {
           return null;
         }
         return undefined;
@@ -385,14 +384,11 @@ export function generateUnwrapShallow(ctx: Context, fullProtoTypeName: string, f
   }
 
   if (isListValueTypeName(fullProtoTypeName)) {
+    // Check for a plain array first because arrays have a `values` method. An omitted list field means an empty array.
     chunks.push(code`${methodHead(ctx, "ListValue", "unwrap")}(message: ${
       ctx.options.useReadonlyTypes ? "any" : wrapTypeName(ctx.options, "ListValue")
     }): Array<any> {
-      if (message?.hasOwnProperty('values') && ${ctx.utils.globalThis}.Array.isArray(message.values)) {
-        return message.values;
-      } else {
-        return message as any;
-      }
+      return Array.isArray(message) ? message : message.values ?? [];
     }`);
   }
 

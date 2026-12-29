@@ -163,11 +163,10 @@ export const ListValue: ListValueWrapperFns = {
   },
 
   unwrap(message: ListValue): Array<any> {
-    if (message?.hasOwnProperty("values") && gt.Array.isArray(message.values)) {
-      return message.values.map(Value.unwrap);
-    } else {
-      return message as any;
+    if (Array.isArray(message)) {
+      return message;
     }
+    return (message.values ?? []).map(Value.unwrap);
   },
 };
 

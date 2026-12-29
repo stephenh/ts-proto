@@ -10,7 +10,7 @@ import {
 } from "ts-proto-descriptors";
 import { camelToSnake, capitalize, maybeSnakeToCamel, snakeToCamel } from "./case";
 import { Context } from "./context";
-import { unwrapWrapper } from "./encode";
+import { unwrapWrapper, zeroValue } from "./encode";
 import { generateEnum } from "./enums";
 import { generateDecodeTransform, generateEncodeTransform } from "./generate-async-iterable";
 import { generateGenericServiceDefinition } from "./generate-generic-service-definition";
@@ -88,8 +88,10 @@ import {
   isPrimitive,
   isRepeated,
   isScalar,
+  isScalarWrapper,
   isStructType,
   isStructTypeName,
+  isStructWrapper,
   isTimestamp,
   isUnsignedLong,
   isValueType,
@@ -2680,6 +2682,21 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
     return generateCanonicalAnyFromJson(ctx, fullName, messageDesc);
   }
 
+  // These messages already wrap plain JSON, including null for Value. Only ListValue has an unambiguous
+  // legacy object form: a Struct or Value may itself contain a key named "fields" or "stringValue".
+  if (isStructWrapper(fullTypeName)) {
+    const input = isListValueTypeName(fullTypeName)
+      ? code`${utils.globalThis}.Array.isArray(object) ? object : object?.values`
+      : isStructTypeName(fullTypeName)
+        ? code`object ?? {}`
+        : code`object`;
+    return code`
+      ${messageMethodHead(options, fullName, "fromJSON")}(object: any): ${fullName} {
+        return ${localMessageMethod(options, fullName, "wrap")}(${input});
+      }
+    `;
+  }
+
   // Handle Duration string format as a special case
   if (fullTypeName === "google.protobuf.Duration") {
     let parseSeconds: Code;
@@ -2743,9 +2760,13 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
         return {
     `);
   } else {
+    // Older versions wrote { value: ... }. Wrap plain scalars so the same field parser can read both forms.
+    const wrapScalar = isScalarWrapper(`.${fullTypeName}`)
+      ? code`if (!${utils.isObject}(object)) object = { value: object };`
+      : code``;
     chunks.push(code`
       ${messageMethodHead(options, fullName, "fromJSON")}(${messageDesc.field.length > 0 ? "object" : "_"}: any): ${fullName} {
-        ${dropInheritedProperties(ctx, messageDesc)}
+        ${wrapScalar}${dropInheritedProperties(ctx, messageDesc)}
         return {
     `);
   }
@@ -3095,6 +3116,13 @@ function generateCanonicalToJson(
   utils: Utils,
 ): Code | undefined {
   const { useOptionals, useNullAsOptional, useDuration, useJsonTimestamp, forceLong } = options;
+  if (isStructWrapper(fullProtobufTypeName)) {
+    return code`
+      ${messageMethodHead(options, fullName, "toJSON")}(message: ${fullName}): unknown {
+        return ${localMessageMethod(options, fullName, "unwrap")}(message);
+      }
+    `;
+  }
   if (isFieldMaskTypeName(fullProtobufTypeName)) {
     const returnType = useOptionals === "all" ? `string | ${nullOrUndefined({ useNullAsOptional })}` : "string";
     const pathModifier = useOptionals === "all" ? "?" : "";
@@ -3270,10 +3298,10 @@ function generateToJson(
     return joinCode(chunks, { on: "\n" });
   }
 
-  // create the basic function declaration
+  const scalarWrapper = isScalarWrapper(`.${fullProtobufTypeName}`);
   chunks.push(code`
     ${messageMethodHead(options, fullName, "toJSON")}(${messageDesc.field.length > 0 ? "message" : "_"}: ${fullName}): unknown {
-      const obj: any = {};
+      ${scalarWrapper ? "" : "const obj: any = {};"}
   `);
 
   let currentIfTarget = "";
@@ -3392,7 +3420,15 @@ function generateToJson(
       }
     };
 
-    if (isMapType(ctx, messageDesc, field)) {
+    if (scalarWrapper) {
+      // An empty wrapper can omit its optional `value`. Write the scalar's default, e.g. false for BoolValue.
+      if (options.useOptionals === "all" || options.noDefaultsForOptionals) {
+        chunks.push(code`const value = message.value ?? ${zeroValue(ctx, `.${fullProtobufTypeName}`)};`);
+        chunks.push(code`return ${readSnippet("value")};`);
+      } else {
+        chunks.push(code`return ${readSnippet(messageProperty)};`);
+      }
+    } else if (isMapType(ctx, messageDesc, field)) {
       // Maps might need their values transformed, i.e. bytes --> base64
       const i = convertToObjectKey(ctx, messageDesc, field, "k");
       const mapInfo = detectMapType(ctx, messageDesc, field)!;
@@ -3459,7 +3495,7 @@ function generateToJson(
       `);
     }
   });
-  chunks.push(code`return obj;`);
+  if (!scalarWrapper) chunks.push(code`return obj;`);
   chunks.push(code`}`);
   return joinCode(chunks, { on: "\n" });
 }
@@ -3673,17 +3709,19 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
       // null is a valid google.protobuf.Value (NullValue), so only an absent value gets the fallback.
       const fallback = isWithinOneOf(field) || noDefaultValue ? "undefined" : defaultValue(ctx, field);
       chunks.push(code`${messageProperty} = ${objectProperty} === undefined ? ${fallback} : ${objectProperty};`);
-    } else if (readSnippet(`x`).toCodeString([]) == "x") {
-      // An optimized case of the else below that works when `readSnippet` returns the plain input
-      const fallback = isWithinOneOf(field) || noDefaultValue ? "undefined" : defaultValue(ctx, field);
-      chunks.push(code`${messageProperty} = ${objectProperty} ?? ${fallback};`);
     } else {
-      const fallback = isWithinOneOf(field) || noDefaultValue ? "undefined" : defaultValue(ctx, field);
-      chunks.push(code`
-        ${messageProperty} = (${objectProperty} !== undefined && ${objectProperty} !== null)
-          ? ${readSnippet(`${objectProperty}`)}
-          : ${fallback};
-      `);
+      // With useNullAsOptional, unused oneof fields accept null. Proto3 optional fields also allow undefined.
+      const absent = isWithinOneOf(field) && !field.proto3Optional ? nullOrUndefined(options) : "undefined";
+      const fallback = isWithinOneOf(field) || noDefaultValue ? absent : defaultValue(ctx, field);
+      if (readSnippet("x").toCodeString([]) === "x") {
+        chunks.push(code`${messageProperty} = ${objectProperty} ?? ${fallback};`);
+      } else {
+        chunks.push(code`
+          ${messageProperty} = (${objectProperty} !== undefined && ${objectProperty} !== null)
+            ? ${readSnippet(`${objectProperty}`)}
+            : ${fallback};
+        `);
+      }
     }
   });
 

@@ -144,15 +144,14 @@ export const MsgDoubleValueData: MessageFns<MsgDoubleValueData> = {
   },
 
   fromJSON(object: any): MsgDoubleValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: MsgDoubleValueData): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = floatToJson(message.value);
-    }
-    return obj;
+    return floatToJson(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgDoubleValueData>, I>>(base?: I): MsgDoubleValueData {
@@ -211,15 +210,14 @@ export const MsgFloatValueData: MessageFns<MsgFloatValueData> = {
   },
 
   fromJSON(object: any): MsgFloatValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: MsgFloatValueData): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = floatToJson(message.value);
-    }
-    return obj;
+    return floatToJson(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgFloatValueData>, I>>(base?: I): MsgFloatValueData {
@@ -278,15 +276,14 @@ export const MsgInt64ValueData: MessageFns<MsgInt64ValueData> = {
   },
 
   fromJSON(object: any): MsgInt64ValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: MsgInt64ValueData): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgInt64ValueData>, I>>(base?: I): MsgInt64ValueData {
@@ -345,15 +342,14 @@ export const MsgUInt64ValueData: MessageFns<MsgUInt64ValueData> = {
   },
 
   fromJSON(object: any): MsgUInt64ValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: MsgUInt64ValueData): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgUInt64ValueData>, I>>(base?: I): MsgUInt64ValueData {
@@ -412,15 +408,14 @@ export const MsgInt32ValueData: MessageFns<MsgInt32ValueData> = {
   },
 
   fromJSON(object: any): MsgInt32ValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: MsgInt32ValueData): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgInt32ValueData>, I>>(base?: I): MsgInt32ValueData {
@@ -479,15 +474,14 @@ export const MsgUInt32ValueData: MessageFns<MsgUInt32ValueData> = {
   },
 
   fromJSON(object: any): MsgUInt32ValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Number(object.value) : 0 };
   },
 
   toJSON(message: MsgUInt32ValueData): unknown {
-    const obj: any = {};
-    if (message.value !== 0) {
-      obj.value = Math.round(message.value);
-    }
-    return obj;
+    return Math.round(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgUInt32ValueData>, I>>(base?: I): MsgUInt32ValueData {
@@ -546,15 +540,14 @@ export const MsgBoolValueData: MessageFns<MsgBoolValueData> = {
   },
 
   fromJSON(object: any): MsgBoolValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.Boolean(object.value) : false };
   },
 
   toJSON(message: MsgBoolValueData): unknown {
-    const obj: any = {};
-    if (message.value !== false) {
-      obj.value = message.value;
-    }
-    return obj;
+    return message.value;
   },
 
   create<I extends Exact<DeepPartial<MsgBoolValueData>, I>>(base?: I): MsgBoolValueData {
@@ -613,15 +606,14 @@ export const MsgStringValueData: MessageFns<MsgStringValueData> = {
   },
 
   fromJSON(object: any): MsgStringValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? globalThis.String(object.value) : "" };
   },
 
   toJSON(message: MsgStringValueData): unknown {
-    const obj: any = {};
-    if (message.value !== "") {
-      obj.value = message.value;
-    }
-    return obj;
+    return message.value;
   },
 
   create<I extends Exact<DeepPartial<MsgStringValueData>, I>>(base?: I): MsgStringValueData {
@@ -680,15 +672,14 @@ export const MsgBytesValueData: MessageFns<MsgBytesValueData> = {
   },
 
   fromJSON(object: any): MsgBytesValueData {
+    if (!isObject(object)) {
+      object = { value: object };
+    }
     return { value: isSet(object.value) ? bytesFromBase64(object.value) : new Uint8Array(0) };
   },
 
   toJSON(message: MsgBytesValueData): unknown {
-    const obj: any = {};
-    if (message.value.length !== 0) {
-      obj.value = base64FromBytes(message.value);
-    }
-    return obj;
+    return base64FromBytes(message.value);
   },
 
   create<I extends Exact<DeepPartial<MsgBytesValueData>, I>>(base?: I): MsgBytesValueData {
@@ -754,6 +745,10 @@ function longToNumber(int64: { toString(): string }): number {
     throw new globalThis.Error("Value is smaller than Number.MIN_SAFE_INTEGER");
   }
   return num;
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
 }
 
 function isSet(value: any): boolean {

@@ -1,6 +1,9 @@
 import { Any } from "./google/protobuf/any";
 import { Duration } from "./google/protobuf/duration";
+import { Value } from "./google/protobuf/struct";
 import { Holder, Person } from "./any-type-json";
+import { constructor as NoPackage } from "./no-package";
+import { messageTypeRegistry } from "./typeRegistry";
 
 const personUrl = "type.googleapis.com/foo.bar.Person";
 const person = Person.fromPartial({ firstName: "Ada", lastName: "Lovelace" });
@@ -65,6 +68,87 @@ describe("anyType=@type (the default)", () => {
       seconds: 1,
       nanos: 500_000_000,
     });
+  });
+
+  it.each<[string, any, unknown]>([
+    ["BoolValue", { value: true }, true],
+    ["BoolValue", { value: false }, false],
+    ["BytesValue", { value: Uint8Array.of(1, 2, 3) }, "AQID"],
+    ["BytesValue", { value: new Uint8Array(0) }, ""],
+    ["DoubleValue", { value: 1.5 }, 1.5],
+    ["DoubleValue", { value: NaN }, "NaN"],
+    ["FloatValue", { value: 0.5 }, 0.5],
+    ["Int32Value", { value: -5 }, -5],
+    ["Int32Value", { value: 0 }, 0],
+    ["Int64Value", { value: 5 }, 5],
+    ["Int64Value", { value: 0 }, 0],
+    ["StringValue", { value: "hi" }, "hi"],
+    ["StringValue", { value: "" }, ""],
+    ["UInt32Value", { value: 7 }, 7],
+    ["UInt64Value", { value: 7 }, 7],
+    ["ListValue", { values: [1, null, ["a"], { b: true }] }, [1, null, ["a"], { b: true }]],
+    ["ListValue", { values: [] }, []],
+    ["Struct", { fields: { a: 1, b: null, c: { d: [] } } }, { a: 1, b: null, c: { d: [] } }],
+    ["Struct", { fields: { value: "hi" } }, { value: "hi" }],
+    ["Struct", { fields: { fields: {} } }, { fields: {} }],
+    ["Struct", { fields: {} }, {}],
+    ["Value", Value.wrap("hi"), "hi"],
+    ["Value", Value.wrap(0), 0],
+    ["Value", Value.wrap(null), null],
+    ["Value", Value.wrap([1, null]), [1, null]],
+    ["Value", Value.wrap({ stringValue: "hi" }), { stringValue: "hi" }],
+  ])("round-trips %s as plain JSON both standalone and under Any's value key", (name, message, value) => {
+    // Given the same message on its own and packed in an Any
+    const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
+    const type = messageTypeRegistry.get(`google.protobuf.${name}`)!;
+    const any = Any.fromPartial({ typeUrl, value: type.encode(message).finish() });
+    // When the caller parses the standalone JSON value
+    const standalone = type.fromJSON(value);
+    // Then Any stores the standalone JSON under value, and both parsers produce the same message bytes
+    expect(type.toJSON(message)).toStrictEqual(value);
+    expect(type.encode(standalone).finish()).toEqual(any.value);
+    expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, value });
+    expect(Any.fromJSON({ "@type": typeUrl, value })).toEqual(any);
+  });
+
+  it.each<[string, unknown, unknown]>([
+    ["StringValue", { value: "hi" }, "hi"],
+    ["StringValue", {}, ""],
+    ["Int64Value", { value: 5 }, 5],
+    ["ListValue", { values: [1, null] }, [1, null]],
+    ["ListValue", {}, []],
+  ])("reads the legacy object form of %s as the equivalent plain JSON value", (name, oldValue, value) => {
+    // Given a type whose plain JSON value cannot be an object
+    const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
+    // When the caller parses the old object form
+    const parsed = Any.fromJSON({ "@type": typeUrl, value: oldValue });
+    // Then it produces the same message as the plain value
+    expect(parsed).toEqual(Any.fromJSON({ "@type": typeUrl, value }));
+  });
+
+  it.each<[string, unknown]>([
+    ["ListValue", []],
+    ["Struct", {}],
+  ])("writes a new value for each empty %s", (name, value) => {
+    // Given an empty collection packed in an Any
+    const typeUrl = `type.googleapis.com/google.protobuf.${name}`;
+    const any = Any.fromPartial({ typeUrl });
+    // When the caller changes the first JSON result
+    const first = Any.toJSON(any) as { value: any };
+    first.value[0] = "changed";
+    // Then the next conversion still returns an empty collection
+    expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, value });
+  });
+
+  it("writes fields next to @type when the message name matches an Object.prototype property", () => {
+    // Given a message named constructor
+    const typeUrl = "type.googleapis.com/constructor";
+    const message = NoPackage.fromPartial({ firstName: "Ada" });
+    // When the caller packs it in an Any
+    const any = Any.fromPartial({ typeUrl, value: NoPackage.encode(message).finish() });
+    // Then its fields appear alongside the type URL
+    expect(Any.toJSON(any)).toStrictEqual({ "@type": typeUrl, firstName: "Ada" });
+    expect(Any.fromJSON({ "@type": typeUrl, firstName: "Ada" })).toEqual(any);
   });
 
   it("round-trips Any fields of other messages through JSON.stringify", () => {
