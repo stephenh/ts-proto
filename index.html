@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why does ts-proto suddenly have so many contributors?</title>
+  <meta name="description" content="Four weeks, 51 external merges, 22 contributors. A look at ts-proto, Recast, and the public evidence for agent-assisted open source contributions in December 2026.">
+  <style>
+    :root {
+      --ink: #192d36;
+      --muted: #50646d;
+      --accent: #006659;
+      --rule: #c9d6d5;
+      --wash: #e4f3ed;
+      --paper: #fffefa;
+      --sans: system-ui, sans-serif;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1.15rem/1.62 Georgia, serif }
+    main { width: min(100% - 2rem, 51rem); margin: auto; padding: 1.5rem 0 4rem }
+    header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; font: 600 .9rem var(--sans) }
+    header { border-bottom: 2px solid; padding-bottom: 1rem }
+    a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px }
+    a:hover { text-decoration-thickness: 2px }
+    :focus-visible { outline: 3px solid #ae4d16; outline-offset: 3px }
+    h1, h2, h3 { line-height: 1.13; text-wrap: balance; overflow-wrap: anywhere }
+    h1 { font-size: clamp(2.3rem, 6vw, 4.4rem); letter-spacing: -.045em; margin: 3rem 0 1.5rem }
+    h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -.03em; margin: 0 0 1.25rem }
+    h3 { font: 700 1.2rem/1.35 var(--sans); margin: 2rem 0 .5rem }
+    h3 + p { margin-top: .5rem }
+    section, footer { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 2rem }
+    p, ul, ol { max-width: 69ch }
+    ul, ol { padding-left: 1.4rem }
+    li { margin: .35rem 0 }
+    .lead { font-size: 1.32rem; line-height: 1.5 }
+    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; font: 600 .95rem var(--sans); margin-top: 2rem }
+    .scroll { overflow-x: auto; margin: 1.5rem 0 1rem }
+    table { border-collapse: collapse; width: 100%; font: .96rem/1.4 var(--sans); font-variant-numeric: tabular-nums }
+    th, td { padding: .6rem .65rem; text-align: right; border-bottom: 1px solid var(--rule) }
+    th:first-child, td:first-child, .answers td { text-align: left }
+    thead { color: var(--muted); font-size: .88rem }
+    tfoot, .highlight { background: var(--wash); font-weight: bold }
+    tbody tr:hover { background-color: var(--wash) }
+    .periods td:nth-child(2) { background: linear-gradient(to right, #c0e7d9 var(--bar), transparent var(--bar)) }
+    .periods td:first-child { white-space: nowrap }
+    .note, #methods { color: var(--muted); font: .94rem/1.6 var(--sans) }
+    blockquote { border-left: 4px solid var(--accent); margin: 1.25rem 0; padding: .8rem 1.25rem; background: var(--wash) }
+    code { font-size: .89em; overflow-wrap: anywhere }
+    @media (max-width: 40rem) {
+      body { font-size: 1.06rem }
+      .lead { font-size: 1.18rem }
+      h1 { margin-top: 2rem }
+      table, thead { font-size: .84rem }
+      th, td { padding: .5rem .3rem }
+      .periods td:first-child { white-space: normal }
+      #contributors table { min-width: 35rem }
+      #contributors tr > :first-child { position: sticky; left: 0; background: var(--paper); max-width: 9rem; overflow-wrap: anywhere }
+      #recast th, #recast td { overflow-wrap: anywhere }
+    }
+    @media print {
+      body, .lead { font-size: 11pt }
+      main { width: 100%; padding: 0 }
+      table, thead, .note, #methods { font-size: 9pt }
+      nav, footer { display: none }
+      h1, h2, h3 { break-after: avoid }
+      tr, blockquote { break-inside: avoid }
+      .scroll { overflow: visible }
+    }
+  </style>
+</head>
+<body>
+<main id="top">
+  <header>
+    <a href="https://github.com/stephenh/ts-proto">stephenh / ts-proto</a>
+    <span>December 3–30, 2026 · GitHub activity</span>
+  </header>
+  <h1>Why does ts-proto suddenly have so many contributors?</h1>
+  <p class="lead">In four weeks, 22 outside contributors landed 51 pull requests in ts-proto. Twenty of them had never had a PR merged here before.</p>
+  <p>Are more people running into bugs in their own applications? Or are developers using coding agents to systematically find and fix bugs in open source projects they may have no prior relationship with?</p>
+  <p>I pulled the full merged PR history of <a href="https://github.com/stephenh/ts-proto">ts-proto</a>, a TypeScript code generator for Protocol Buffers, and analyzed the public GitHub activity of all 22 contributors. Around Christmas, another library experienced almost exactly the same thing, with many of the same people.</p>
+  <p class="note">This is an AI-assisted analysis of public activity as of December 30. Contributors explicitly described some of their workflows. Their reasons for contributing and their private use of ts-proto are largely unknown.</p>
+  <nav aria-label="In this report">
+    <a href="#trend">The spike</a><a href="#contributors">Contributors</a><a href="#recast">Recast</a>
+    <a href="#issues">Issue timing</a><a href="#examples">Profiles</a><a href="#why">Hypotheses</a>
+    <a href="#takeaway">Takeaway</a><a href="#methods">Methods</a>
+  </nav>
+
+  <section id="trend">
+    <h2>1. How unusual is this?</h2>
+    <p>Excluding the maintainer’s own PRs, here’s how the last six four-week periods compare. The bars show merged PRs.</p>
+    <div class="scroll">
+      <table class="periods" aria-label="External contributions to ts-proto by four-week period">
+        <thead><tr><th>Four-week period</th><th>Merged PRs</th><th>Contributors</th><th>First-time contributors</th></tr></thead>
+        <tbody>
+          <tr><td>Jul 16 – Aug 12</td><td style="--bar:0%">0</td><td>0</td><td>0</td></tr>
+          <tr><td>Aug 13 – Sep 9</td><td style="--bar:7.84%">4</td><td>1</td><td>0</td></tr>
+          <tr><td>Sep 10 – Oct 7</td><td style="--bar:3.92%">2</td><td>2</td><td>2</td></tr>
+          <tr><td>Oct 8 – Nov 4</td><td style="--bar:41.18%">21</td><td>4</td><td>4</td></tr>
+          <tr><td>Nov 5 – Dec 2</td><td style="--bar:39.22%">20</td><td>5</td><td>5</td></tr>
+          <tr class="highlight"><td>Dec 3 – Dec 30</td><td style="--bar:100%">51</td><td>22</td><td>20</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In fact, ts-proto received more external merged PRs in the last four weeks than in the first nine months of 2026 combined.</p>
+    <p>The increase happened in two waves:</p>
+    <ul>
+      <li><strong>October–November:</strong> A handful of prolific contributors appeared. <a href="https://github.com/ozenyunus35">ozenyunus35</a> alone accounted for 17 of the 21 merges in the period starting October 8.</li>
+      <li><strong>December:</strong> The number of distinct contributors jumped. The maintainer merged 35 external PRs in the last ten days alone.</li>
+    </ul>
+    <p>Submissions rose too. Outside contributors opened 53 PRs during the four weeks, up from 24 in the preceding four weeks. That rules out simply catching up on a backlog.</p>
+  </section>
+
+  <section id="contributors">
+    <h2>2. Who are these contributors?</h2>
+    <p>I looked up each contributor’s public PRs opened during the same four weeks, excluding ts-proto itself and repositories owned by their personal GitHub account.</p>
+    <p class="note"><strong>ts-proto</strong> counts merges. <strong>Other PRs</strong> includes open, closed and merged PRs. <strong>Repos</strong> counts distinct other repositories. <strong>Prev</strong> counts other PRs opened in the preceding four weeks. On small screens, scroll the table sideways.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Contributor comparison">
+      <table aria-label="Public pull requests by contributor" aria-describedby="disclosures">
+        <thead><tr><th>Contributor</th><th>ts-proto</th><th>Other PRs</th><th>Repos</th><th>Prev</th><th>AI disclosed</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/lucasarano">lucasarano</a></td><td>14</td><td>66</td><td>22</td><td>1</td><td>Claude</td></tr>
+          <tr><td><a href="https://github.com/dhananjay6561">dhananjay6561</a></td><td>7</td><td>68</td><td>27</td><td>130</td><td><a href="https://github.com/pyinfra-dev/pyinfra/pull/2144">Elsewhere</a></td></tr>
+          <tr><td><a href="https://github.com/seifeddineamireche">seifeddineamireche</a></td><td>4</td><td>203</td><td>32</td><td>0</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/Boulea7">Boulea7</a></td><td>2</td><td>1,058</td><td>722</td><td>470</td><td>Codex</td></tr>
+          <tr><td><a href="https://github.com/praffulomg">praffulomg</a></td><td>2</td><td>456</td><td>107</td><td>0</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/jseiden12">jseiden12</a></td><td>2</td><td>217</td><td>123</td><td>0</td><td>Claude</td></tr>
+          <tr><td><a href="https://github.com/officialasishkumar">officialasishkumar</a></td><td>2</td><td>209</td><td>78</td><td>1,112</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/harshkumarse92-ship-it">harshkumarse92-ship-it</a></td><td>2</td><td>21</td><td>12</td><td>0</td><td>AI/Claude</td></tr>
+          <tr><td><a href="https://github.com/Adityaapandkar">Adityaapandkar</a></td><td>2</td><td>14</td><td>9</td><td>0</td><td><a href="https://github.com/doobidoo/mcp-memory-service/pull/2330">Elsewhere</a></td></tr>
+          <tr><td><a href="https://github.com/WilliamCollishaw">WilliamCollishaw</a></td><td>2</td><td>2</td><td>2</td><td>0</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/Claniel">Claniel</a></td><td>1</td><td>885</td><td>726</td><td>0</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/ardazeybek-dev">ardazeybek-dev</a></td><td>1</td><td>344</td><td>213</td><td>0</td><td><a href="https://github.com/networkit/networkit/pull/1831">Elsewhere</a></td></tr>
+          <tr><td><a href="https://github.com/enezmeric">enezmeric</a></td><td>1</td><td>290</td><td>233</td><td>0</td><td>Claude</td></tr>
+          <tr><td><a href="https://github.com/BylerTeard">BylerTeard</a></td><td>1</td><td>239</td><td>102</td><td>0</td><td>Claude</td></tr>
+          <tr><td><a href="https://github.com/clean99">clean99</a></td><td>1</td><td>237</td><td>75</td><td>89</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/Miaoutch">Miaoutch</a></td><td>1</td><td>133</td><td>56</td><td>11</td><td><a href="https://github.com/lldap/lldap/pull/1582">Elsewhere</a></td></tr>
+          <tr><td><a href="https://github.com/harshbhx">harshbhx</a></td><td>1</td><td>119</td><td>38</td><td>38</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/mokshupadhyay">mokshupadhyay</a></td><td>1</td><td>113</td><td>71</td><td>173</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/git-abhijeet">git-abhijeet</a></td><td>1</td><td>42</td><td>36</td><td>13</td><td>Claude</td></tr>
+          <tr><td><a href="https://github.com/DevdattaRane">DevdattaRane</a></td><td>1</td><td>33</td><td>30</td><td>2</td><td>Claude</td></tr>
+          <tr><td><a href="https://github.com/prikha">prikha</a></td><td>1</td><td>0</td><td>0</td><td>0</td><td>—</td></tr>
+          <tr><td><a href="https://github.com/viktortnk">viktortnk</a></td><td>1</td><td>2</td><td>1</td><td>1</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" id="disclosures">AI disclosed: explicit attribution in at least one ts-proto PR or commit. “Elsewhere” links to a disclosure in another project and tells us only about that change. A dash means I didn’t find an explicit disclosure in the material reviewed.</p>
+    <p>Collectively, these 22 contributors opened <strong>4,751 other PRs across 2,421 distinct repositories</strong>. Maintainers had already merged 2,659 of them.</p>
+    <ul>
+      <li>15 of the 22 submitted at least 50 other PRs.</li>
+      <li>13 of the 22 submitted at least 100 other PRs.</li>
+      <li>The median contributor submitted PRs to <strong>47 other repositories</strong> in four weeks.</li>
+    </ul>
+    <p>Seven contributors went from <strong>zero</strong> other PRs in the previous four weeks to <strong>over 200 each</strong> this period. That’s a pretty extraordinary change in behavior.</p>
+  </section>
+
+  <section id="recast">
+    <h2>3. The most interesting discovery: Recast</h2>
+    <p>I checked for overlapping repositories to see whether these contributors were all working in the protobuf ecosystem or finding unrelated projects.</p>
+    <p>The strongest overlap was <a href="https://github.com/benjamn/recast">benjamn/recast</a>, the JavaScript AST transformation library.</p>
+    <table aria-label="Contributors shared by ts-proto and Recast">
+      <thead><tr><th>Contributor</th><th>ts-proto merged</th><th>Recast submitted</th></tr></thead>
+      <tbody>
+        <tr><td>seifeddineamireche</td><td>4</td><td>15</td></tr>
+        <tr><td>praffulomg</td><td>2</td><td>9</td></tr>
+        <tr><td>lucasarano</td><td>14</td><td>8</td></tr>
+        <tr><td>Claniel</td><td>1</td><td>2</td></tr>
+        <tr><td>ardazeybek-dev</td><td>1</td><td>2</td></tr>
+        <tr><td>Boulea7</td><td>2</td><td>1</td></tr>
+        <tr><td>BylerTeard</td><td>1</td><td>1</td></tr>
+      </tbody>
+      <tfoot><tr><th>Total</th><td>25</td><td>38</td></tr></tfoot>
+    </table>
+    <p>They opened all 38 of those Recast PRs between December 21 and 30. So I pulled <a href="https://github.com/benjamn/recast/pulls?q=is%3Apr+created%3A2026-12-03..2026-12-30">Recast’s own PR history</a>:</p>
+    <table aria-label="All PRs opened in Recast">
+      <thead><tr><th>Period</th><th>PRs opened</th><th>Contributors</th></tr></thead>
+      <tbody>
+        <tr><td>Nov 5 – Dec 2</td><td>13</td><td>7</td></tr>
+        <tr class="highlight"><td>Dec 3 – Dec 30</td><td>142</td><td>51</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Recast experienced an even more dramatic version of the same thing.</strong> Seven contributors accounted for nearly half of ts-proto’s external merges and over a quarter of Recast’s new PRs.</p>
+    <p>This makes me considerably more confident that the December spike has something to do with how contributors discover and select open source projects. The overlap alone can’t tell us how they found either library.</p>
+  </section>
+
+  <section id="issues">
+    <h2>4. Are they finding open issues?</h2>
+    <p>Surprisingly, a lot of them appear to be finding <em>new bugs</em>. Here’s how the 51 external merges relate to GitHub issues:</p>
+    <table aria-label="Issue links for merged ts-proto PRs">
+      <thead><tr><th>Relationship to an issue</th><th>PRs</th></tr></thead>
+      <tbody>
+        <tr><td>Closes an issue someone else filed</td><td>12</td></tr>
+        <tr><td>Closes an issue the PR author filed</td><td>12</td></tr>
+        <tr><td>No formal closing issue</td><td>27</td></tr>
+      </tbody>
+    </table>
+    <p>Some of those 27 reference related issues without formally closing them. The timing of some of the self-filed issues is particularly revealing.</p>
+    <h3>dhananjay6561</h3>
+    <table aria-label="Time between opening each issue and its fix">
+      <thead><tr><th>Issue → PR</th><th>Time between opening them</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1329">#1329</a> → <a href="https://github.com/stephenh/ts-proto/pull/1330">#1330</a></td><td>90 seconds</td></tr>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1331">#1331</a> → <a href="https://github.com/stephenh/ts-proto/pull/1332">#1332</a></td><td>32 seconds</td></tr>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1333">#1333</a> → <a href="https://github.com/stephenh/ts-proto/pull/1334">#1334</a></td><td>39 seconds</td></tr>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1336">#1336</a> → <a href="https://github.com/stephenh/ts-proto/pull/1337">#1337</a></td><td>17 seconds</td></tr>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1342">#1342</a> → <a href="https://github.com/stephenh/ts-proto/pull/1343">#1343</a></td><td>39 seconds</td></tr>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1347">#1347</a> → <a href="https://github.com/stephenh/ts-proto/pull/1348">#1348</a></td><td>15 seconds</td></tr>
+        <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1349">#1349</a> → <a href="https://github.com/stephenh/ts-proto/pull/1350">#1350</a></td><td>20 seconds</td></tr>
+      </tbody>
+    </table>
+    <p>The author appears to have prepared the fixes before filing the issues. That’s a perfectly reasonable workflow, and it suggests systematic bug discovery and submission.</p>
+    <h3>Adityaapandkar</h3>
+    <p>Even more striking, on December 21, UTC:</p>
+    <ul>
+      <li>20:36:07 — Opened issue <a href="https://github.com/stephenh/ts-proto/issues/1362">#1362</a></li>
+      <li>20:36:09 — Opened PR <a href="https://github.com/stephenh/ts-proto/pull/1363">#1363</a></li>
+      <li>20:36:11 — Opened issue <a href="https://github.com/stephenh/ts-proto/issues/1364">#1364</a></li>
+      <li>20:36:13 — Opened PR <a href="https://github.com/stephenh/ts-proto/pull/1365">#1365</a></li>
+    </ul>
+    <p>Two issues and two corresponding PRs in six seconds.</p>
+    <h3>lucasarano</h3>
+    <p>On Christmas Day, lucasarano opened five PRs in <strong>31 seconds</strong>:</p>
+    <ul>
+      <li><a href="https://github.com/stephenh/ts-proto/pull/1378">#1378</a> — Foreign BinaryReader</li>
+      <li><a href="https://github.com/stephenh/ts-proto/pull/1379">#1379</a> — grpc-js wrapper arguments</li>
+      <li><a href="https://github.com/stephenh/ts-proto/pull/1380">#1380</a> — Any JSON serialization</li>
+      <li><a href="https://github.com/stephenh/ts-proto/pull/1381">#1381</a> — Missing map values</li>
+      <li><a href="https://github.com/stephenh/ts-proto/pull/1382">#1382</a> — Message extensions</li>
+    </ul>
+    <p>All 14 of their ts-proto PRs use <code>claude/</code> branches and explicitly disclose Claude Code usage.</p>
+    <h3>seifeddineamireche</h3>
+    <p>On December 27, they opened <a href="https://github.com/stephenh/ts-proto/pull/1387">#1387</a> at 15:26:10 UTC, <a href="https://github.com/stephenh/ts-proto/pull/1388">#1388</a> at 15:26:15, <a href="https://github.com/stephenh/ts-proto/pull/1389">#1389</a> at 15:26:20 and <a href="https://github.com/stephenh/ts-proto/pull/1390">#1390</a> at 15:26:25.</p>
+    <p>Exactly five seconds apart. The previous day, they opened 13 PRs against Recast.</p>
+    <p>That strongly suggests scripted submission of previously prepared changes. The timestamps tell us when someone submitted each fix. They can’t tell us who wrote it or how long it took.</p>
+  </section>
+
+  <section id="examples">
+    <h2>5. What stands out about individual contributions?</h2>
+    <h3>lucasarano — a focused, agent-assisted contributor</h3>
+    <p>The most prolific recent ts-proto contributor covered a surprisingly broad range of generator functionality across 14 PRs. They also opened eight Recast PRs, five SVG-Edit PRs and others across assorted JavaScript tooling.</p>
+    <p>They went from one other external PR in the previous period to 66. Of their 80 public PRs this period, 78 contain the exact sentence:</p>
+    <blockquote>I made this fix with Claude Code. Happy to change anything.</blockquote>
+    <p>Compare <a href="https://github.com/stephenh/ts-proto/pull/1398">ts-proto #1398</a> with <a href="https://github.com/jest-community/eslint-plugin-jest/pull/2119">eslint-plugin-jest #2119</a>.</p>
+    <p>My read: they’re systematically using Claude to improve JavaScript projects, and ts-proto turned out to be a particularly productive one.</p>
+    <h3>dhananjay6561 — systematic exploration of related bugs</h3>
+    <p>Their work is considerably more focused: wrapper types, 64-bit numbers, maps and serialization. They’ve landed 16 ts-proto PRs across the last two periods. They also explicitly disclose using Claude Code to discover bugs and draft fixes in <a href="https://github.com/pyinfra-dev/pyinfra/pull/2144">another project</a>.</p>
+    <p>My read: someone found a productive area of the generator and kept investigating related edge cases. Their contributions demonstrate genuine familiarity with the code, regardless of whether they use the library themselves.</p>
+    <h3>Boulea7 and Claniel — extremely broad open source activity</h3>
+    <p>Boulea7 contributed to 722 other repositories and Claniel to 726 in four weeks.</p>
+    <p>Boulea7 explicitly credits Codex in both ts-proto PRs. Their <a href="https://github.com/stephenh/ts-proto/pull/1359">Duration fix</a> even describes comparing 1,800 cases against Buf.</p>
+    <p>Claniel’s <a href="https://github.com/stephenh/ts-proto/pull/1369">#1369</a> fixes an <a href="https://github.com/stephenh/ts-proto/issues/604">issue from June 2022</a>. The breadth of their public activity suggests that contributing to a wide range of open source software may itself be a goal.</p>
+    <h3>jseiden12 — a substantial NestJS change</h3>
+    <p>They submitted 217 other PRs across 123 repositories, having submitted zero in the previous period. Yet they also implemented a substantial <a href="https://github.com/stephenh/ts-proto/pull/1346">NestJS package definition proposal</a>, including a real NestJS integration spike.</p>
+    <p>The maintainer opened <a href="https://github.com/stephenh/ts-proto/issues/1344">#1344</a> at 19:00 UTC. Their PR appeared at 22:12 UTC the same day. That’s an impressive turnaround for someone with no prior merged ts-proto contributions.</p>
+    <h3>prikha — direct evidence of downstream use</h3>
+    <p>Their <a href="https://github.com/stephenh/ts-proto/issues/1353">issue #1353</a> starts with:</p>
+    <blockquote>Hi, we're using a <code>ts-proto</code> with <code>proto</code> definitions that at times has to respect the legacy field names.</blockquote>
+    <p>They describe their specific compatibility problem, submitted the <a href="https://github.com/stephenh/ts-proto/pull/1354">accompanying fix</a>, and opened no other public PRs during the period. This looks like the traditional downstream-user contribution pattern.</p>
+    <p>viktortnk also has relatively narrow public activity, with only two other PRs, both to TypeScript. WilliamCollishaw had just two other PRs as well, although their ts-proto contributions were documentation and CI improvements.</p>
+  </section>
+
+  <section id="why">
+    <h2>6. Why is this happening?</h2>
+    <p>My hypotheses, in roughly descending order of confidence:</p>
+    <h3>Very likely: agent-assisted open source contribution has become a workflow</h3>
+    <p>In <strong>at least 23 of the 51 merged external PRs (45%)</strong>, contributors explicitly disclose AI assistance in the PR or commit metadata. That’s a lower bound. Several other contributors disclose agent usage elsewhere.</p>
+    <p>I suspect a common workflow is something like:</p>
+    <ol>
+      <li>Find an active, well-maintained open source repository.</li>
+      <li>Have an agent investigate outstanding issues and untested edge cases.</li>
+      <li>Generate fixes and regression tests in independent branches.</li>
+      <li>Submit the successful ones.</li>
+      <li>Return to repositories where the maintainer responds positively.</li>
+    </ol>
+    <p>The activity and timing fit that pattern extremely well.</p>
+    <h3>Likely: ts-proto is unusually attractive to these contributors</h3>
+    <p>It’s an almost ideal repository for this:</p>
+    <ul>
+      <li>Lots of historical issues with concrete reproduction cases.</li>
+      <li>A combinatorial explosion of generator options.</li>
+      <li>A specification to check behavior against.</li>
+      <li>Extensive integration fixtures.</li>
+      <li>A relatively approachable TypeScript codebase.</li>
+      <li>A responsive maintainer who merges and releases working fixes quickly.</li>
+    </ul>
+    <p>The median time from PR submission to merge was <strong>19 hours</strong> during this period.</p>
+    <p>Of the 53 external PRs opened during the four weeks, <strong>49 had merged, four were still open, and none had closed unmerged</strong> at the time of analysis. That’s an exceptionally encouraging environment for someone looking to make successful contributions.</p>
+    <p>The maintainer also added <a href="https://github.com/stephenh/ts-proto/pull/1361">AGENTS.md on December 21</a>, immediately before the biggest wave. It may help agents produce acceptable changes, although the timing alone doesn’t establish that it attracted the contributors.</p>
+    <h3>Plausible: people are building a public contribution history</h3>
+    <p>There are several possible incentives:</p>
+    <ul>
+      <li>Building a public engineering portfolio.</li>
+      <li>Establishing a track record of accepted open source contributions.</li>
+      <li>Experimenting with increasingly autonomous coding workflows.</li>
+      <li>Developing and evaluating their own agent tooling.</li>
+      <li>Simply enjoying the ability to fix bugs across many projects.</li>
+    </ul>
+    <p>The emphasis on small, independently mergeable fixes is consistent with several of those goals.</p>
+    <h3>An open question: financial incentives or organized programs</h3>
+    <p>Programs such as <a href="https://github.com/entrius/gittensor">Gittensor</a> reward accepted open source PRs. I specifically looked for a connection between ts-proto and such programs. <strong>I couldn’t establish one.</strong> I also found insufficient evidence to attribute financial motivation or coordination to any contributor.</p>
+  </section>
+
+  <section id="takeaway">
+    <h2>7. My takeaway</h2>
+    <table class="answers" aria-label="What the evidence tells us">
+      <thead><tr><th>Question</th><th>My assessment</th></tr></thead>
+      <tbody>
+        <tr><td>Are people using agents to contribute to ts-proto?</td><td>Definitely.</td></tr>
+        <tr><td>Are many discovering ts-proto through systematic open source contribution activity?</td><td>Very likely.</td></tr>
+        <tr><td>Are they using ts-proto in their own applications?</td><td>Largely unknown. Public PRs tell us little about downstream use.</td></tr>
+      </tbody>
+    </table>
+    <p>The most interesting finding to me is that <strong>contributors appear to be going beyond solving existing issues and actively discovering new bugs</strong>. They’re effectively providing a distributed, agent-assisted QA effort for ts-proto.</p>
+    <p>And the PRs are good. The fact that maintainers of other projects have already accepted 2,659 PRs from these same contributors suggests that a substantial amount of this work is useful elsewhere, too.</p>
+    <p>I’d keep welcoming it. To learn more about the phenomenon, I’d also consider adding a completely optional question to the PR template:</p>
+    <blockquote>Out of curiosity, how did you find this bug? Are you using ts-proto in a project, working through existing issues, or exploring the codebase with an AI agent? All are welcome!</blockquote>
+    <p>That would give maintainers much better evidence about how contributors find the project without discouraging anyone.</p>
+  </section>
+
+  <section id="methods">
+    <h2>Sources &amp; methods</h2>
+    <p>This report uses GitHub’s public REST and GraphQL APIs, <a href="https://github.com/stephenh/ts-proto/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-12-03..2026-12-30">ts-proto’s merged PR history</a>, PR descriptions, commit attribution, linked issues, timestamps and public cross-repository searches. Dates are UTC. The snapshot includes activity through collection on December 30, 2026. Live search results can change.</p>
+    <p>External ts-proto counts exclude stephenh. A first-time contributor had no earlier merged PR in the repository. Two PRs opened before December 3 merged during the period, which explains the difference between 51 merges and 49 merges among <a href="https://github.com/stephenh/ts-proto/pulls?q=is%3Apr+created%3A2026-12-03..2026-12-30+-author%3Astephenh">new submissions</a>.</p>
+    <p>Other PR counts exclude personal-account-owned repositories and ts-proto but may include organizations contributors belong to. Here’s an <a href="https://github.com/search?q=is%3Apr+is%3Apublic+author%3Alucasarano+-user%3Alucasarano+-repo%3Astephenh%2Fts-proto+created%3A2026-12-03..2026-12-30&amp;type=pullrequests">example search</a>. The Recast comparison counts all PRs opened there. Private repositories and unreported downstream usage aren’t observable. Motivation assessments are hypotheses.</p>
+  </section>
+  <footer><a href="#top">↑ Back to top</a><a href="https://github.com/stephenh/ts-proto/blob/gh-pages/index.html">Single-file HTML source</a></footer>
+</main>
+</body>
+</html>
