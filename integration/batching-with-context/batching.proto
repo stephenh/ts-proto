@@ -6,6 +6,11 @@ service EntityService {
 
   rpc BatchMapQuery(BatchMapQueryRequest) returns (BatchMapQueryResponse);
 
+  // Batch methods whose fields are named in snake_case
+  rpc BatchEntityQuery(BatchEntityQueryRequest) returns (BatchEntityQueryResponse);
+
+  rpc BatchEntityMapQuery(BatchEntityMapQueryRequest) returns (BatchEntityMapQueryResponse);
+
   // Add a method that is not batchable to show it's still cached
   rpc GetOnlyMethod(GetOnlyMethodRequest) returns (GetOnlyMethodResponse);
 
@@ -27,6 +32,22 @@ message BatchMapQueryRequest {
 
 message BatchMapQueryResponse {
   map<string, Entity> entities = 1;
+}
+
+message BatchEntityQueryRequest {
+  repeated string entity_ids = 1;
+}
+
+message BatchEntityQueryResponse {
+  repeated Entity found_entities = 1;
+}
+
+message BatchEntityMapQueryRequest {
+  repeated string entity_ids = 1;
+}
+
+message BatchEntityMapQueryResponse {
+  map<string, Entity> entities_by_id = 1;
 }
 
 message GetOnlyMethodRequest {

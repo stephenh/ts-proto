@@ -1,4 +1,13 @@
-import { EntityServiceClientImpl, GetOnlyMethodResponse, WriteMethodResponse } from './batching';
+import {
+  BatchEntityMapQueryRequest,
+  BatchEntityMapQueryResponse,
+  BatchEntityQueryRequest,
+  BatchEntityQueryResponse,
+  Entity,
+  EntityServiceClientImpl,
+  GetOnlyMethodResponse,
+  WriteMethodResponse,
+} from './batching';
 
 /** A sample application context. */
 class Context {
@@ -41,6 +50,43 @@ describe('batching', () => {
     }));
     const ctx = new Context();
     await Promise.all([service.GetMapQuery(ctx, '1'), service.GetMapQuery(ctx, '2')]);
+    expect(request.mock.calls.length).toBe(1);
+  });
+
+  it('batches array calls with snake_case field names', async () => {
+    const rpc = new Rpc();
+    const service = new EntityServiceClientImpl<Context>(rpc);
+    const request = (rpc.request = jest.fn((_ctx: unknown, _service: string, _method: string, data: Uint8Array) => {
+      const { entityIds } = BatchEntityQueryRequest.decode(data);
+      const foundEntities = entityIds.map((id) => ({ id, name: `name ${id}` }));
+      return Promise.resolve(BatchEntityQueryResponse.encode({ foundEntities }).finish());
+    }));
+    const ctx = new Context();
+    const entities = await Promise.all([service.GetEntityQuery(ctx, '1'), service.GetEntityQuery(ctx, '2')]);
+    expect(entities).toEqual([
+      { id: '1', name: 'name 1' },
+      { id: '2', name: 'name 2' },
+    ]);
+    expect(request.mock.calls.length).toBe(1);
+  });
+
+  it('batches map calls with snake_case field names', async () => {
+    const rpc = new Rpc();
+    const service = new EntityServiceClientImpl<Context>(rpc);
+    const request = (rpc.request = jest.fn((_ctx: unknown, _service: string, _method: string, data: Uint8Array) => {
+      const { entityIds } = BatchEntityMapQueryRequest.decode(data);
+      const entitiesById: { [key: string]: Entity } = {};
+      for (const id of entityIds) {
+        entitiesById[id] = { id, name: `name ${id}` };
+      }
+      return Promise.resolve(BatchEntityMapQueryResponse.encode({ entitiesById }).finish());
+    }));
+    const ctx = new Context();
+    const entities = await Promise.all([service.GetEntityMapQuery(ctx, '1'), service.GetEntityMapQuery(ctx, '2')]);
+    expect(entities).toEqual([
+      { id: '1', name: 'name 1' },
+      { id: '2', name: 'name 2' },
+    ]);
     expect(request.mock.calls.length).toBe(1);
   });
 

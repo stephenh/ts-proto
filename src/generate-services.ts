@@ -13,9 +13,11 @@ import {
   arrowFunction,
   assertInstanceOf,
   FormattedMethodDescriptor,
+  getPropertyAccessor,
   impFile,
   maybeAddComment,
   maybePrefixPackage,
+  safeAccessor,
   singular,
   tryCatchBlock,
 } from "./utils";
@@ -96,7 +98,7 @@ export function generateService(
       if (batchMethod) {
         chunks.push(code`${batchMethod.singleMethodName}(
           ctx: Context,
-          ${singular(batchMethod.inputFieldName)}: ${batchMethod.inputType},
+          ${singular(batchMethod.inputVariableName)}: ${batchMethod.inputType},
         ): Promise<${batchMethod.outputType}>;`);
       }
     }
@@ -319,6 +321,7 @@ function generateBatchingRpcMethod(ctx: Context, batchMethod: BatchMethod): Code
     methodDesc,
     singleMethodName,
     inputFieldName,
+    inputVariableName,
     inputType,
     outputFieldName,
     outputType,
@@ -332,23 +335,28 @@ function generateBatchingRpcMethod(ctx: Context, batchMethod: BatchMethod): Code
   const hash = options.esModuleInterop ? imp("hash=object-hash") : imp("hash*object-hash");
   const dataloader = options.esModuleInterop ? imp("DataLoader=dataloader") : imp("DataLoader*dataloader");
 
+  // e.g. `{ entityIds }`, or `{ "entity-ids": entityIds }` if `useJsonName` gives the field another name
+  const requestProperty =
+    inputFieldName === inputVariableName ? inputVariableName : `${safeAccessor(inputFieldName)}: ${inputVariableName}`;
+  const responseField = getPropertyAccessor("res", outputFieldName);
+
   // Create the `(keys) => ...` lambda we'll pass to the DataLoader constructor
   const lambda: Code[] = [];
   lambda.push(code`
-    (${inputFieldName}) => {
-      const request = { ${inputFieldName} };
+    (${inputVariableName}) => {
+      const request = { ${requestProperty} };
   `);
   if (mapType) {
     // If the return type is a map, lookup each key in the result
     lambda.push(code`
       return this.${methodDesc.formattedName}(ctx, request as any).then(res => {
-        return ${inputFieldName}.map(key => res.${outputFieldName}[key] ?? ${ctx.utils.fail}())
+        return ${inputVariableName}.map(key => ${responseField}[key] ?? ${ctx.utils.fail}())
       });
     `);
   } else {
     // Otherwise assume they come back in order
     lambda.push(code`
-      return this.${methodDesc.formattedName}(ctx, request as any).then(res => res.${outputFieldName})
+      return this.${methodDesc.formattedName}(ctx, request as any).then(res => ${responseField})
     `);
   }
   lambda.push(code`}`);
@@ -356,7 +364,7 @@ function generateBatchingRpcMethod(ctx: Context, batchMethod: BatchMethod): Code
   return code`
     ${singleMethodName}(
       ctx: Context,
-      ${singular(inputFieldName)}: ${inputType}
+      ${singular(inputVariableName)}: ${inputType}
     ): Promise<${outputType}> {
       const dl = ctx.getDataLoader("${uniqueIdentifier}", () => {
         return new ${dataloader}<${inputType}, ${outputType}, string>(
@@ -364,7 +372,7 @@ function generateBatchingRpcMethod(ctx: Context, batchMethod: BatchMethod): Code
           { cacheKeyFn: ${hash}, ...ctx.rpcDataLoaderOptions }
         );
       });
-      return dl.load(${singular(inputFieldName)});
+      return dl.load(${singular(inputVariableName)});
     }
   `;
 }
