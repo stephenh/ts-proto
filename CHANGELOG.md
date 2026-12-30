@@ -1,3 +1,11 @@
+## [2.25.23](https://github.com/stephenh/ts-proto/compare/v2.25.22...v2.25.23) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep exact proto2 64-bit defaults with forceLong=long ([#1400](https://github.com/stephenh/ts-proto/issues/1400)) ([1e59201](https://github.com/stephenh/ts-proto/commit/1e5920140503c6a7f8aa956d13d5461c4c91f726)), closes [#1399](https://github.com/stephenh/ts-proto/issues/1399)
+* make batched Get methods work with snake_case field names ([#1398](https://github.com/stephenh/ts-proto/issues/1398)) ([b6d829e](https://github.com/stephenh/ts-proto/commit/b6d829e23fbdf59c193e76c9c4b243cc204306e8))
+
 ## [2.25.22](https://github.com/stephenh/ts-proto/compare/v2.25.21...v2.25.22) (2026-12-29)
 
 
