@@ -98,6 +98,14 @@ export interface OptionalsTest_TranslationsEntry {
 export interface Child {
 }
 
+export interface LongDefaultsTest {
+  maxUint64?: Long | undefined;
+  smallUint64?: Long | undefined;
+  bigInt64?: Long | undefined;
+  minInt64?: Long | undefined;
+  bigFixed64?: Long | undefined;
+}
+
 function createBaseOptionalsTest(): OptionalsTest {
   return {
     repId: [],
@@ -126,14 +134,14 @@ function createBaseOptionalsTest(): OptionalsTest {
     reqFloat: 0,
     reqDefvalId: 100,
     reqDefvalState: 2,
-    reqDefvalLong: Long.fromNumber(7812378193),
+    reqDefvalLong: Long.fromString("7812378193"),
     reqDefvalTruth: true,
     reqDefvalDescription: "Some description",
     reqDefvalData: new Uint8Array(0),
     reqDefvalFloat: 0.12354,
     optDefvalId: 100,
     optDefvalState: 2,
-    optDefvalLong: Long.fromNumber(7812378193),
+    optDefvalLong: Long.fromString("7812378193"),
     optDefvalTruth: true,
     optDefvalDescription: "Some description",
     optDefvalData: new Uint8Array(0),
@@ -243,7 +251,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     if (message.optDefvalState !== undefined && message.optDefvalState !== 2) {
       writer.uint32(344).int32(message.optDefvalState);
     }
-    if (message.optDefvalLong !== undefined && !message.optDefvalLong.equals(Long.fromNumber(7812378193))) {
+    if (message.optDefvalLong !== undefined && !message.optDefvalLong.equals(Long.fromString("7812378193"))) {
       writer.uint32(352).int64(message.optDefvalLong.toString());
     }
     if (message.optDefvalTruth !== undefined && message.optDefvalTruth !== true) {
@@ -790,7 +798,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? Long.fromValue(int64FromJson(object.reqDefvalLong))
         : isSet(object.req_defval_long)
         ? Long.fromValue(int64FromJson(object.req_defval_long))
-        : Long.fromNumber(7812378193),
+        : Long.fromString("7812378193"),
       reqDefvalTruth: isSet(object.reqDefvalTruth)
         ? globalThis.Boolean(object.reqDefvalTruth)
         : isSet(object.req_defval_truth)
@@ -825,7 +833,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
         ? Long.fromValue(int64FromJson(object.optDefvalLong))
         : isSet(object.opt_defval_long)
         ? Long.fromValue(int64FromJson(object.opt_defval_long))
-        : Long.fromNumber(7812378193),
+        : Long.fromString("7812378193"),
       optDefvalTruth: isSet(object.optDefvalTruth)
         ? globalThis.Boolean(object.optDefvalTruth)
         : isSet(object.opt_defval_truth)
@@ -943,8 +951,8 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     if (message.reqDefvalState !== 2) {
       obj.reqDefvalState = stateEnumToJSON(message.reqDefvalState);
     }
-    if (!message.reqDefvalLong.equals(Long.fromNumber(7812378193))) {
-      obj.reqDefvalLong = (message.reqDefvalLong || Long.fromNumber(7812378193)).toString();
+    if (!message.reqDefvalLong.equals(Long.fromString("7812378193"))) {
+      obj.reqDefvalLong = (message.reqDefvalLong || Long.fromString("7812378193")).toString();
     }
     if (message.reqDefvalTruth !== true) {
       obj.reqDefvalTruth = message.reqDefvalTruth;
@@ -964,8 +972,8 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     if (message.optDefvalState !== undefined && message.optDefvalState !== 2) {
       obj.optDefvalState = stateEnumToJSON(message.optDefvalState);
     }
-    if (message.optDefvalLong !== undefined && !message.optDefvalLong.equals(Long.fromNumber(7812378193))) {
-      obj.optDefvalLong = (message.optDefvalLong || Long.fromNumber(7812378193)).toString();
+    if (message.optDefvalLong !== undefined && !message.optDefvalLong.equals(Long.fromString("7812378193"))) {
+      obj.optDefvalLong = (message.optDefvalLong || Long.fromString("7812378193")).toString();
     }
     if (message.optDefvalTruth !== undefined && message.optDefvalTruth !== true) {
       obj.optDefvalTruth = message.optDefvalTruth;
@@ -1032,7 +1040,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     message.reqDefvalState = object.reqDefvalState ?? 2;
     message.reqDefvalLong = (object.reqDefvalLong !== undefined && object.reqDefvalLong !== null)
       ? Long.fromValue(object.reqDefvalLong)
-      : Long.fromNumber(7812378193);
+      : Long.fromString("7812378193");
     message.reqDefvalTruth = object.reqDefvalTruth ?? true;
     message.reqDefvalDescription = object.reqDefvalDescription ?? "Some description";
     message.reqDefvalData = object.reqDefvalData ?? new Uint8Array(0);
@@ -1041,7 +1049,7 @@ export const OptionalsTest: MessageFns<OptionalsTest> = {
     message.optDefvalState = object.optDefvalState ?? 2;
     message.optDefvalLong = (object.optDefvalLong !== undefined && object.optDefvalLong !== null)
       ? Long.fromValue(object.optDefvalLong)
-      : Long.fromNumber(7812378193);
+      : Long.fromString("7812378193");
     message.optDefvalTruth = object.optDefvalTruth ?? true;
     message.optDefvalDescription = object.optDefvalDescription ?? "Some description";
     message.optDefvalData = object.optDefvalData ?? new Uint8Array(0);
@@ -1194,6 +1202,175 @@ export const Child: MessageFns<Child> = {
   },
   fromPartial<I extends Exact<DeepPartial<Child>, I>>(_: I): Child {
     const message = createBaseChild();
+    return message;
+  },
+};
+
+function createBaseLongDefaultsTest(): LongDefaultsTest {
+  return {
+    maxUint64: Long.fromString("18446744073709551615", true),
+    smallUint64: Long.fromString("5", true),
+    bigInt64: Long.fromString("9007199254740993"),
+    minInt64: Long.fromString("-9223372036854775808"),
+    bigFixed64: Long.fromString("10000000000000000000", true),
+  };
+}
+
+export const LongDefaultsTest: MessageFns<LongDefaultsTest> = {
+  encode(message: LongDefaultsTest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.maxUint64 !== undefined && !message.maxUint64.equals(Long.fromString("18446744073709551615", true))) {
+      writer.uint32(8).uint64(message.maxUint64.toString());
+    }
+    if (message.smallUint64 !== undefined && !message.smallUint64.equals(Long.fromString("5", true))) {
+      writer.uint32(16).uint64(message.smallUint64.toString());
+    }
+    if (message.bigInt64 !== undefined && !message.bigInt64.equals(Long.fromString("9007199254740993"))) {
+      writer.uint32(24).int64(message.bigInt64.toString());
+    }
+    if (message.minInt64 !== undefined && !message.minInt64.equals(Long.fromString("-9223372036854775808"))) {
+      writer.uint32(32).int64(message.minInt64.toString());
+    }
+    if (message.bigFixed64 !== undefined && !message.bigFixed64.equals(Long.fromString("10000000000000000000", true))) {
+      writer.uint32(41).fixed64(message.bigFixed64.toString());
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): LongDefaultsTest {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseLongDefaultsTest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.maxUint64 = Long.fromString(reader.uint64().toString(), true);
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.smallUint64 = Long.fromString(reader.uint64().toString(), true);
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.bigInt64 = Long.fromString(reader.int64().toString());
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.minInt64 = Long.fromString(reader.int64().toString());
+            continue;
+          }
+          case 5: {
+            if (tag !== 41) {
+              break;
+            }
+
+            message.bigFixed64 = Long.fromString(reader.fixed64().toString(), true);
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): LongDefaultsTest {
+    return {
+      maxUint64: isSet(object.maxUint64)
+        ? Long.fromValue(int64FromJson(object.maxUint64), true)
+        : isSet(object.max_uint64)
+        ? Long.fromValue(int64FromJson(object.max_uint64), true)
+        : Long.fromString("18446744073709551615", true),
+      smallUint64: isSet(object.smallUint64)
+        ? Long.fromValue(int64FromJson(object.smallUint64), true)
+        : isSet(object.small_uint64)
+        ? Long.fromValue(int64FromJson(object.small_uint64), true)
+        : Long.fromString("5", true),
+      bigInt64: isSet(object.bigInt64)
+        ? Long.fromValue(int64FromJson(object.bigInt64))
+        : isSet(object.big_int64)
+        ? Long.fromValue(int64FromJson(object.big_int64))
+        : Long.fromString("9007199254740993"),
+      minInt64: isSet(object.minInt64)
+        ? Long.fromValue(int64FromJson(object.minInt64))
+        : isSet(object.min_int64)
+        ? Long.fromValue(int64FromJson(object.min_int64))
+        : Long.fromString("-9223372036854775808"),
+      bigFixed64: isSet(object.bigFixed64)
+        ? Long.fromValue(int64FromJson(object.bigFixed64), true)
+        : isSet(object.big_fixed64)
+        ? Long.fromValue(int64FromJson(object.big_fixed64), true)
+        : Long.fromString("10000000000000000000", true),
+    };
+  },
+
+  toJSON(message: LongDefaultsTest): unknown {
+    const obj: any = {};
+    if (message.maxUint64 !== undefined && !message.maxUint64.equals(Long.fromString("18446744073709551615", true))) {
+      obj.maxUint64 = (message.maxUint64 || Long.fromString("18446744073709551615", true)).toString();
+    }
+    if (message.smallUint64 !== undefined && !message.smallUint64.equals(Long.fromString("5", true))) {
+      obj.smallUint64 = (message.smallUint64 || Long.fromString("5", true)).toString();
+    }
+    if (message.bigInt64 !== undefined && !message.bigInt64.equals(Long.fromString("9007199254740993"))) {
+      obj.bigInt64 = (message.bigInt64 || Long.fromString("9007199254740993")).toString();
+    }
+    if (message.minInt64 !== undefined && !message.minInt64.equals(Long.fromString("-9223372036854775808"))) {
+      obj.minInt64 = (message.minInt64 || Long.fromString("-9223372036854775808")).toString();
+    }
+    if (message.bigFixed64 !== undefined && !message.bigFixed64.equals(Long.fromString("10000000000000000000", true))) {
+      obj.bigFixed64 = (message.bigFixed64 || Long.fromString("10000000000000000000", true)).toString();
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<LongDefaultsTest>, I>>(base?: I): LongDefaultsTest {
+    return LongDefaultsTest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<LongDefaultsTest>, I>>(object: I): LongDefaultsTest {
+    const message = createBaseLongDefaultsTest();
+    message.maxUint64 = (object.maxUint64 !== undefined && object.maxUint64 !== null)
+      ? Long.fromValue(object.maxUint64, true)
+      : Long.fromString("18446744073709551615", true);
+    message.smallUint64 = (object.smallUint64 !== undefined && object.smallUint64 !== null)
+      ? Long.fromValue(object.smallUint64, true)
+      : Long.fromString("5", true);
+    message.bigInt64 = (object.bigInt64 !== undefined && object.bigInt64 !== null)
+      ? Long.fromValue(object.bigInt64)
+      : Long.fromString("9007199254740993");
+    message.minInt64 = (object.minInt64 !== undefined && object.minInt64 !== null)
+      ? Long.fromValue(object.minInt64)
+      : Long.fromString("-9223372036854775808");
+    message.bigFixed64 = (object.bigFixed64 !== undefined && object.bigFixed64 !== null)
+      ? Long.fromValue(object.bigFixed64, true)
+      : Long.fromString("10000000000000000000", true);
     return message;
   },
 };

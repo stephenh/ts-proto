@@ -276,13 +276,12 @@ export function defaultValue(ctx: Context, field: FieldDescriptorProto): any {
       }
 
       if (options.forceLong === LongOption.LONG) {
-        const value =
-          field.type === FieldDescriptorProto_Type.TYPE_UINT64 || field.type === FieldDescriptorProto_Type.TYPE_FIXED64
-            ? "UZERO"
-            : "ZERO";
-        return code`${utils.Long}.${useDefaultValue ? "fromNumber" : value}${
-          useDefaultValue ? `(${numericDefaultVal})` : ""
-        }`;
+        const isUnsigned = isUnsignedLong(field);
+        if (useDefaultValue) {
+          // a number literal would lose precision above 2^53
+          return code`${utils.Long}.fromString("${numericDefaultVal}"${isUnsigned ? ", true" : ""})`;
+        }
+        return code`${utils.Long}.${isUnsigned ? "UZERO" : "ZERO"}`;
       } else if (options.forceLong === LongOption.STRING) {
         return `"${numericDefaultVal}"`;
       } else if (options.forceLong === LongOption.BIGINT) {

@@ -56,4 +56,10 @@ enum StateEnum {
 
 message Child {}
 
-
+message LongDefaultsTest {
+    optional uint64 max_uint64 = 1 [default = 18446744073709551615];
+    optional uint64 small_uint64 = 2 [default = 5];
+    optional int64 big_int64 = 3 [default = 9007199254740993];
+    optional int64 min_int64 = 4 [default = -9223372036854775808];
+    optional fixed64 big_fixed64 = 5 [default = 10000000000000000000];
+}
