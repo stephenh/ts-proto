@@ -107,7 +107,7 @@
       <li><strong>October–November:</strong> A handful of prolific contributors appeared. <a href="https://github.com/ozenyunus35">ozenyunus35</a> alone accounted for 17 of the 21 merges in the period starting October 8.</li>
       <li><strong>December:</strong> The number of distinct contributors jumped. The maintainer merged 35 external PRs in the last ten days alone.</li>
     </ul>
-    <p>Submissions rose too. Outside contributors opened 53 PRs during the four weeks, up from 24 in the preceding four weeks. That rules out simply catching up on a backlog.</p>
+    <p>Submissions rose too. Outside contributors opened 53 PRs during the four weeks, up from 24 in the preceding four weeks. Only two of the 51 merged PRs predated December 3, so older submissions explain little of the increase.</p>
   </section>
 
   <section id="contributors">
@@ -143,12 +143,12 @@
         </tbody>
       </table>
     </div>
-    <p class="note" id="disclosures">AI disclosed: explicit attribution in at least one ts-proto PR or commit. “Elsewhere” links to a disclosure in another project and tells us only about that change. A dash means I didn’t find an explicit disclosure in the material reviewed.</p>
+    <p class="note" id="disclosures">A tool name means the contributor credited AI in at least one ts-proto PR or commit. “Elsewhere” links to a disclosure in another project and tells us only about that change. A dash means I didn’t find an explicit disclosure in the material reviewed.</p>
     <p>Collectively, these 22 contributors opened <strong>4,751 other PRs across 2,421 distinct repositories</strong>. Maintainers had already merged 2,659 of them.</p>
     <ul>
       <li>15 of the 22 submitted at least 50 other PRs.</li>
       <li>13 of the 22 submitted at least 100 other PRs.</li>
-      <li>The median contributor submitted PRs to <strong>47 other repositories</strong> in four weeks.</li>
+      <li>The median number of other repositories per contributor was <strong>47</strong> in four weeks.</li>
     </ul>
     <p>Seven contributors went from <strong>zero</strong> other PRs in the previous four weeks to <strong>over 200 each</strong> this period. That’s a pretty extraordinary change in behavior.</p>
   </section>
@@ -207,7 +207,7 @@
         <tr><td><a href="https://github.com/stephenh/ts-proto/issues/1349">#1349</a> → <a href="https://github.com/stephenh/ts-proto/pull/1350">#1350</a></td><td>20 seconds</td></tr>
       </tbody>
     </table>
-    <p>The author appears to have prepared the fixes before filing the issues. That’s a perfectly reasonable workflow, and it suggests systematic bug discovery and submission.</p>
+    <p>The author appears to have prepared the fixes before filing the issues. That’s a perfectly reasonable workflow. The timestamps don’t tell us how they found the bugs.</p>
     <h3>Adityaapandkar</h3>
     <p>Even more striking, on December 21, UTC:</p>
     <ul>
@@ -262,7 +262,8 @@
     <h2>6. Why is this happening?</h2>
     <p>My hypotheses, in roughly descending order of confidence:</p>
     <h3>Very likely: agent-assisted open source contribution has become a workflow</h3>
-    <p>In <strong>at least 23 of the 51 merged external PRs (45%)</strong>, contributors explicitly disclose AI assistance in the PR or commit metadata. That’s a lower bound. Several other contributors disclose agent usage elsewhere.</p>
+    <p>In <strong>at least 23 of the 51 merged external PRs (45%)</strong>, contributors explicitly disclose AI assistance. I counted each PR once if its description or a commit credited AI. That’s a lower bound. Several other contributors disclose agent usage elsewhere.</p>
+    <p class="note">All 23 included a disclosure in the PR description: 14 from lucasarano, two each from Boulea7 and harshkumarse92-ship-it, and one each from BylerTeard, DevdattaRane, enezmeric, git-abhijeet and jseiden12. Of jseiden12’s two PRs, only <a href="https://github.com/stephenh/ts-proto/pull/1346">#1346</a> included a disclosure.</p>
     <p>I suspect a common workflow is something like:</p>
     <ol>
       <li>Find an active, well-maintained open source repository.</li>
@@ -312,15 +313,15 @@
     <p>The most interesting finding to me is that <strong>contributors appear to be going beyond solving existing issues and actively discovering new bugs</strong>. They’re effectively providing a distributed, agent-assisted QA effort for ts-proto.</p>
     <p>And the PRs are good. The fact that maintainers of other projects have already accepted 2,659 PRs from these same contributors suggests that a substantial amount of this work is useful elsewhere, too.</p>
     <p>I’d keep welcoming it. To learn more about the phenomenon, I’d also consider adding a completely optional question to the PR template:</p>
-    <blockquote>Out of curiosity, how did you find this bug? Are you using ts-proto in a project, working through existing issues, or exploring the codebase with an AI agent? All are welcome!</blockquote>
-    <p>That would give maintainers much better evidence about how contributors find the project without discouraging anyone.</p>
+    <blockquote>Out of curiosity, how did you first come across ts-proto, and how did you find this bug? Are you using ts-proto in a project, working through existing issues, or exploring the codebase with an AI agent? All are welcome!</blockquote>
+    <p>Their answers could give maintainers much better evidence about how contributors find the project.</p>
   </section>
 
   <section id="methods">
     <h2>Sources &amp; methods</h2>
     <p>This report uses GitHub’s public REST and GraphQL APIs, <a href="https://github.com/stephenh/ts-proto/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-12-03..2026-12-30">ts-proto’s merged PR history</a>, PR descriptions, commit attribution, linked issues, timestamps and public cross-repository searches. Dates are UTC. The snapshot includes activity through collection on December 30, 2026. Live search results can change.</p>
     <p>External ts-proto counts exclude stephenh. A first-time contributor had no earlier merged PR in the repository. Two PRs opened before December 3 merged during the period, which explains the difference between 51 merges and 49 merges among <a href="https://github.com/stephenh/ts-proto/pulls?q=is%3Apr+created%3A2026-12-03..2026-12-30+-author%3Astephenh">new submissions</a>.</p>
-    <p>Other PR counts exclude personal-account-owned repositories and ts-proto but may include organizations contributors belong to. Here’s an <a href="https://github.com/search?q=is%3Apr+is%3Apublic+author%3Alucasarano+-user%3Alucasarano+-repo%3Astephenh%2Fts-proto+created%3A2026-12-03..2026-12-30&amp;type=pullrequests">example search</a>. The Recast comparison counts all PRs opened there. Private repositories and unreported downstream usage aren’t observable. Motivation assessments are hypotheses.</p>
+    <p>For each contributor, I excluded ts-proto and repositories under that contributor’s personal GitHub account. The counts may include organizations they belong to. Here’s an <a href="https://github.com/search?q=is%3Apr+is%3Apublic+author%3Alucasarano+-user%3Alucasarano+-repo%3Astephenh%2Fts-proto+created%3A2026-12-03..2026-12-30&amp;type=pullrequests">example search</a>. The Recast comparison counts all PRs opened there. Private repositories and unreported downstream usage aren’t observable. Motivation assessments are hypotheses.</p>
   </section>
   <footer><a href="#top">↑ Back to top</a><a href="https://github.com/stephenh/ts-proto/blob/gh-pages/index.html">Single-file HTML source</a></footer>
 </main>
