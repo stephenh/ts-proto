@@ -33,6 +33,10 @@
     ul, ol { padding-left: 1.4rem }
     li { margin: .35rem 0 }
     .lead { font-size: 1.32rem; line-height: 1.5 }
+    #tldr { margin: 1.5rem 0; padding: 1.25rem; background: var(--wash); border-top: 3px solid var(--accent) }
+    #tldr h2 { margin: 0; color: var(--accent); font: 700 1rem var(--sans); letter-spacing: .06em }
+    #tldr ul { margin: .75rem 0 0 }
+    #tldr li { margin: .65rem 0 0 }
     nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; font: 600 .95rem var(--sans); margin-top: 2rem }
     .scroll { overflow-x: auto; margin: 1.5rem 0 1rem }
     table { border-collapse: collapse; width: 100%; font: .96rem/1.4 var(--sans); font-variant-numeric: tabular-nums }
@@ -76,6 +80,15 @@
   </header>
   <h1>Why does ts-proto suddenly have so many contributors?</h1>
   <p class="lead">In four weeks, 22 outside contributors landed 51 pull requests in ts-proto. Twenty of them had never had a PR merged here before.</p>
+  <section id="tldr">
+    <h2>TL;DR</h2>
+    <ul>
+      <li>ts-proto received <strong>more external merged PRs in the last four weeks</strong> than in the first nine months of 2026 combined.</li>
+      <li>These 22 contributors opened <strong>4,751 other PRs across 2,421 distinct repositories</strong>. Maintainers had already merged <strong>2,659</strong> of them.</li>
+      <li>Seven contributors went from <strong>zero other PRs</strong> in the previous four weeks to <strong>over 200 each</strong> this period.</li>
+      <li>Boulea7 contributed to <strong>722 other repositories</strong> and Claniel to <strong>726</strong> in four weeks.</li>
+    </ul>
+  </section>
   <p>Are more people running into bugs in their own applications? Or are developers using coding agents to systematically find and fix bugs in open source projects they may have no prior relationship with?</p>
   <p>I pulled the full merged PR history of <a href="https://github.com/stephenh/ts-proto">ts-proto</a>, a TypeScript code generator for Protocol Buffers, and analyzed the public GitHub activity of all 22 contributors. Around Christmas, another library experienced almost exactly the same thing, with many of the same people.</p>
   <p class="note">This is an AI-assisted analysis of public activity as of December 30. Contributors explicitly described some of their workflows. Their reasons for contributing and their private use of ts-proto are largely unknown.</p>
