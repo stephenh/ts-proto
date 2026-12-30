@@ -1,3 +1,10 @@
+## [2.25.24](https://github.com/stephenh/ts-proto/compare/v2.25.23...v2.25.24) (2026-12-30)
+
+
+### Bug Fixes
+
+* keep default values of wrapper types with initializeFieldsAsUndefined=false ([#1375](https://github.com/stephenh/ts-proto/issues/1375)) ([34f92f8](https://github.com/stephenh/ts-proto/commit/34f92f828b5d8673d69104d9f711ddcdefe0c5e7))
+
 ## [2.25.23](https://github.com/stephenh/ts-proto/compare/v2.25.22...v2.25.23) (2026-12-30)
 
 
