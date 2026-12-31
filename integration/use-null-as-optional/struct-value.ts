@@ -13,10 +13,16 @@ export interface StructValue {
   value: any | null;
   data: { [key: string]: any } | null;
   list: Array<any> | null;
+  values: { [key: string]: any | null };
+}
+
+export interface StructValue_ValuesEntry {
+  key: string;
+  value: any | null;
 }
 
 function createBaseStructValue(): StructValue {
-  return { value: null, data: null, list: null };
+  return { value: null, data: null, list: null, values: {} };
 }
 
 export const StructValue: MessageFns<StructValue> = {
@@ -30,6 +36,11 @@ export const StructValue: MessageFns<StructValue> = {
     if (message.list !== undefined && message.list !== null) {
       ListValue.encode(ListValue.wrap(message.list), writer.uint32(26).fork()).join();
     }
+    globalThis.Object.entries(message.values).forEach(([key, value]: [string, any | null]) => {
+      if (value !== undefined) {
+        StructValue_ValuesEntry.encode({ key: key as any, value }, writer.uint32(34).fork()).join();
+      }
+    });
     return writer;
   },
 
@@ -70,6 +81,17 @@ export const StructValue: MessageFns<StructValue> = {
             message.list = ListValue.unwrap(ListValue.decode(reader, reader.uint32()));
             continue;
           }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            const entry4 = StructValue_ValuesEntry.decode(reader, reader.uint32());
+            if (entry4.value !== undefined) {
+              setMapEntry(message.values, entry4.key, entry4.value);
+            }
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -87,6 +109,20 @@ export const StructValue: MessageFns<StructValue> = {
       value: object?.value !== undefined ? object.value : null,
       data: isObject(object.data) ? object.data : null,
       list: globalThis.Array.isArray(object.list) ? [...object.list] : null,
+      values: isObject(object.values)
+        ? (globalThis.Object.entries(object.values) as [string, any][]).reduce(
+          (acc: { [key: string]: any | null }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: value as any | null,
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
     };
   },
 
@@ -101,6 +137,15 @@ export const StructValue: MessageFns<StructValue> = {
     if (message.list !== undefined && message.list !== null) {
       obj.list = message.list;
     }
+    if (message.values) {
+      const entries = globalThis.Object.entries(message.values) as [string, any | null][];
+      if (entries.length > 0) {
+        obj.values = {};
+        entries.forEach(([k, v]) => {
+          setMapEntry(obj.values, k, v);
+        });
+      }
+    }
     return obj;
   },
 
@@ -112,6 +157,100 @@ export const StructValue: MessageFns<StructValue> = {
     message.value = object.value === undefined ? null : object.value;
     message.data = object.data ?? null;
     message.list = object.list ?? null;
+    message.values = (globalThis.Object.entries(object.values ?? {}) as [string, any | null][]).reduce(
+      (acc: { [key: string]: any | null }, [key, value]: [string, any | null]) => {
+        if (value !== undefined) {
+          setMapEntry(acc, key, value);
+        }
+        return acc;
+      },
+      {},
+    );
+    return message;
+  },
+};
+
+function createBaseStructValue_ValuesEntry(): StructValue_ValuesEntry {
+  return { key: "", value: null };
+}
+
+export const StructValue_ValuesEntry: MessageFns<StructValue_ValuesEntry> = {
+  encode(message: StructValue_ValuesEntry, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.key !== "") {
+      writer.uint32(10).string(message.key);
+    }
+    if (message.value !== undefined) {
+      Value.encode(Value.wrap(message.value), writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): StructValue_ValuesEntry {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseStructValue_ValuesEntry();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.key = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.value = Value.unwrap(Value.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): StructValue_ValuesEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: object?.value !== undefined ? object.value : null,
+    };
+  },
+
+  toJSON(message: StructValue_ValuesEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined && message.value !== null) {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<StructValue_ValuesEntry>, I>>(base?: I): StructValue_ValuesEntry {
+    return StructValue_ValuesEntry.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<StructValue_ValuesEntry>, I>>(object: I): StructValue_ValuesEntry {
+    const message = createBaseStructValue_ValuesEntry();
+    message.key = object.key ?? "";
+    message.value = object.value === undefined ? null : object.value;
     return message;
   },
 };
@@ -133,6 +272,18 @@ export type Exact<P, I> = P extends Builtin ? P
 
 function isObject(value: any): boolean {
   return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+  if (key === "__proto__") {
+    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
+  } else {
+    map[key] = value;
+  }
 }
 
 export interface MessageFns<T> {

@@ -6,4 +6,5 @@ message StructValue {
   google.protobuf.Value value = 1;
   google.protobuf.Struct data = 2;
   google.protobuf.ListValue list = 3;
+  map<string, google.protobuf.Value> values = 4;
 }
