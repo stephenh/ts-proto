@@ -1646,6 +1646,12 @@ function generateBaseInstanceFactory(
     }
 
     const fieldKey = safeAccessor(getFieldName(field, options));
+    // The decoder skips omitted map values, but keeps an explicit NullValue as JSON null.
+    if (messageDesc.options?.mapEntry && isAnyValueType(field)) {
+      fields.push(code`${fieldKey}: undefined`);
+      continue;
+    }
+
     const val = isWithinOneOf(field)
       ? nullOrUndefined(options)
       : isMapType(ctx, messageDesc, field)
@@ -1882,10 +1888,7 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
             }`
           : "";
 
-        const ifValueCheck = `${varName}.value !== undefined ${withAndMaybeCheckIsNotNull(
-          options,
-          `${varName}.value`,
-        )}`;
+        const ifValueCheck = mapValueIsSetCheck(options, mapType.valueField, `${varName}.value`);
         const maybeIfKeyCheck = `${
           options.noDefaultsForOptionals
             ? ` && ${varName}.key !== undefined ${withAndMaybeCheckIsNotNull(options, `${varName}.key`)}`
@@ -2031,6 +2034,16 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
   return joinCode(chunks, { on: "\n" });
 }
 
+/**
+ * Returns the condition for a map value to be present.
+ *
+ * In a `google.protobuf.Value`, `null` is the JSON null, so it is kept with `useNullAsOptional` as well.
+ */
+function mapValueIsSetCheck(options: Options, valueField: FieldDescriptorProto, place: string): string {
+  const maybeNotNull = isAnyValueType(valueField) ? "" : withAndMaybeCheckIsNotNull(options, place);
+  return `${place} !== undefined ${maybeNotNull}`;
+}
+
 /** Returns a generic writer.doSomething based on the basic type */
 function getEncodeWriteSnippet(ctx: Context, field: FieldDescriptorProto): (place: string, placeAlt?: string) => Code {
   const { options, utils } = ctx;
@@ -2166,7 +2179,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         const maybeTypeField = addTypeToMessages(options) ? `$type: '${field.typeName.slice(1)}',` : "";
         const entryWriteSnippet = isValueType(ctx, valueType)
           ? code`
-              if (value !== undefined ${withAndMaybeCheckIsNotNull(options, `value`)}) {
+              if (${mapValueIsSetCheck(options, valueType, "value")}) {
                 ${writeSnippet(`{ ${maybeTypeField} key: key as any, value }`)};
               }
             `
@@ -2332,8 +2345,12 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         }
       `);
     } else if (isMessage(field)) {
+      const isMapValue = messageDesc.options?.mapEntry && field.number === 2;
+      const check = isMapValue
+        ? mapValueIsSetCheck(options, field, messageProperty)
+        : `${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)}`;
       chunks.push(code`
-        if (${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)}) {
+        if (${check}) {
           ${writeSnippet(`${messageProperty}`)};
         }
       `);
