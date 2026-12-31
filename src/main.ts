@@ -1646,6 +1646,12 @@ function generateBaseInstanceFactory(
     }
 
     const fieldKey = safeAccessor(getFieldName(field, options));
+    // The decoder skips omitted map values, but keeps an explicit NullValue as JSON null.
+    if (messageDesc.options?.mapEntry && isAnyValueType(field)) {
+      fields.push(code`${fieldKey}: undefined`);
+      continue;
+    }
+
     const val = isWithinOneOf(field)
       ? nullOrUndefined(options)
       : isMapType(ctx, messageDesc, field)

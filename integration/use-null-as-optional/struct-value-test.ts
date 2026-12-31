@@ -53,6 +53,15 @@ describe("google.protobuf.Value with useNullAsOptional", () => {
     expect(decoded.values).toEqual(values);
   });
 
+  it("skips map entries when the sender omits the google.protobuf.Value", () => {
+    // Given a map entry with only the key "a"
+    const bytes = new Uint8Array([0x22, 3, 0x0a, 1, 0x61]);
+    // When we decode the map
+    const decoded = StructValue.decode(bytes);
+    // Then the map has no key for "a"
+    expect(Object.keys(decoded.values)).toEqual([]);
+  });
+
   it("round trips every kind in a ListValue", () => {
     const list = [1, "x", false, null, { a: 1 }, [2]];
     const decoded = StructValue.decode(StructValue.encode(StructValue.create({ list })).finish());

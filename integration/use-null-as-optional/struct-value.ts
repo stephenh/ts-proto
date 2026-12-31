@@ -171,7 +171,7 @@ export const StructValue: MessageFns<StructValue> = {
 };
 
 function createBaseStructValue_ValuesEntry(): StructValue_ValuesEntry {
-  return { key: "", value: null };
+  return { key: "", value: undefined };
 }
 
 export const StructValue_ValuesEntry: MessageFns<StructValue_ValuesEntry> = {
