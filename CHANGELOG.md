@@ -1,3 +1,10 @@
+## [2.25.25](https://github.com/stephenh/ts-proto/compare/v2.25.24...v2.25.25) (2026-12-31)
+
+
+### Bug Fixes
+
+* keep null entries of a Struct with useNullAsOptional ([#1401](https://github.com/stephenh/ts-proto/issues/1401)) ([3ffd6cf](https://github.com/stephenh/ts-proto/commit/3ffd6cf5a639d0be58dad7523e6325bea10904d1)), closes [#1373](https://github.com/stephenh/ts-proto/issues/1373) [#1374](https://github.com/stephenh/ts-proto/issues/1374)
+
 ## [2.25.24](https://github.com/stephenh/ts-proto/compare/v2.25.23...v2.25.24) (2026-12-30)
 
 
