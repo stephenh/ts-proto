@@ -1,3 +1,10 @@
+## [2.25.26](https://github.com/stephenh/ts-proto/compare/v2.25.25...v2.25.26) (2027-01-01)
+
+
+### Bug Fixes
+
+* compile repeated wrapper fields with useNullAsOptional and useOptionals=all ([#1404](https://github.com/stephenh/ts-proto/issues/1404)) ([864cc35](https://github.com/stephenh/ts-proto/commit/864cc35060b1c0ad407efaffbc5ec483464d6ec8)), closes [#1403](https://github.com/stephenh/ts-proto/issues/1403)
+
 ## [2.25.25](https://github.com/stephenh/ts-proto/compare/v2.25.24...v2.25.25) (2026-12-31)
 
 
