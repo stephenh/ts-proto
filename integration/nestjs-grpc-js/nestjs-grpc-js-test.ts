@@ -109,4 +109,11 @@ describe("nestjs-grpc-js", () => {
   it("calls the other service of the package", async () => {
     expect(await firstValueFrom(pingService.ping(event))).toEqual({ ...event, label: "pong" });
   });
+
+  it("sends and receives Struct messages as plain objects", async () => {
+    const response = await firstValueFrom(pingService.pingStruct({ tags: ["a", 1, null], nested: { ok: true } }));
+    // Reading `label` only compiles if the response isn't typed as the `Struct` message
+    expect(response.label).toEqual("pong");
+    expect(response).toEqual({ tags: ["a", 1, null], nested: { ok: true }, label: "pong" });
+  });
 });

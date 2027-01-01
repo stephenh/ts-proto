@@ -149,14 +149,14 @@ ClientsModule.register([
 ]);
 ```
 
-Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` fields, unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJs=true` with `outputServices=grpc-js` also turns on `nestJsStructEncodeWrappers`, which `Struct` fields need to be encoded with ts-proto's `encode`.
+Controllers and clients then get the same shapes as ts-proto's other outputs: a `Date` for `Timestamp` fields, a plain object for `Struct` (as a field, or directly as a method's request or response), unwrapped wrapper types, and options like `forceLong` or `oneof=unions` apply. NestJS's `loader` options aren't used. `nestJs=true` with `outputServices=grpc-js` also turns on `nestJsStructEncodeWrappers`, which `Struct` fields need to be encoded with ts-proto's `encode`.
 
 If a package is split across several files, spread each file's definition into one object.
 
 Some things to keep in mind:
 
 - The definition only contains the services, not the message descriptors, so server reflection (`@grpc/reflection`) and other tools that need proto-loader's file descriptors don't work with it. Keep using `protoPath` if you need them.
-- `outputServices=grpc-js` unwraps a wrapper type such as `google.protobuf.StringValue` that is used directly as a method's request or response, but the NestJS interfaces still type it as the wrapper message. Use a regular message there instead.
+- `outputServices=grpc-js` unwraps a wrapper type such as `google.protobuf.StringValue` that is used directly as a method's request or response, but the NestJS interfaces still type it as the wrapper message. Use a regular message there instead. (`google.protobuf.Struct` is typed as a plain object.)
 - ts-proto's `encode` expects complete messages. With `outputPartialMethods=true` the NestJS interfaces still accept `DeepPartial` messages, but a missing field can make `encode` throw or send a wrong value (a missing `string` is sent as `"undefined"`). Pass complete messages, or wrap partial ones with `Message.fromPartial(...)`.
 
 The `protoPath` setup keeps working, and stays the default.
