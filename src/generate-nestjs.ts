@@ -239,7 +239,7 @@ export function nestjsPackageConstName(fileDesc: FileDescriptorProto, suffix: st
 }
 
 /**
- * Generates a `@grpc/grpc-js` package definition with the file's `outputServices=grpc-js` service
+ * Generates a `@grpc/grpc-js` package definition with the file's grpc-js service
  * definitions, which NestJS accepts as `packageDefinition` instead of a `protoPath`.
  */
 export function generateNestjsPackageDefinition(fileDesc: FileDescriptorProto): Code {

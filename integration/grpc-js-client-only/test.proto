@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+service Test {
+  rpc UnaryCall (Message) returns (Message);
+  rpc ServerStreaming (Message) returns (stream Message);
+  rpc ClientStreaming (stream Message) returns (Message);
+  rpc BidiStreaming (stream Message) returns (stream Message);
+}
+
+message Message {
+  string value = 1;
+}

@@ -467,6 +467,10 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
   With `outputPartialMethods=false`, the client methods take complete messages instead of `DeepPartial`s, since there is no `fromPartial` to fill in the missing fields.
 
+- With `--ts_proto_opt=outputClientImpl=grpc-js`, ts-proto will output only the client side for [grpc-js](https://github.com/grpc/grpc-node/tree/master/packages/grpc-js), i.e. the `FooService` definition and `FooClient`, without the `FooServer` interface. Use `outputServices=grpc-js` if you want the server side as well.
+
+  This can't be combined with `nestJs=true`, `nestJs=client` or `outputServices=nice-grpc`, since they output a `FooClient` of their own; `nestJs=server` works.
+
 - With `--ts_proto_opt=returnObservable=true`, the return type of service methods will be `Observable<T>` instead of `Promise<T>`.
 
   With the default client, `request` and `clientStreamingRequest` of the `rpc` that you pass in then return an `Observable` as well.
@@ -495,9 +499,9 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
   Note that `addGrpcMetadata`, `addNestjsRestParameter`, `returnObservable` and `useNestjsFqnServiceName` will still be false.
 
-- With `--ts_proto_opt=nestJsStructEncodeWrappers=true`, `google.protobuf.Struct`/`Value`/`ListValue` can also be encoded with ts-proto's own `encode` methods when `nestJs=true` is combined with other `outputServices` (e.g. `grpc-js`). The `wrap`/`unwrap` methods then produce the shape ts-proto's `encode`/`decode` expect (honoring `oneof=unions`), and the NestJS/protobufjs flavored ones are generated as `wrapDeep`/`unwrapDeep` instead, which is what the protobufjs `wrappers` registration uses. `wrapDeep` is typed as returning `unknown` because its result has protobufjs' shape rather than the message's, so it isn't meant to be passed to `encode`. This changes the output of `wrap`/`unwrap`, so it's opt-in, except with `outputServices=grpc-js`, where it defaults to `true` because the grpc-js service definitions encode with ts-proto's own `encode` (set `nestJsStructEncodeWrappers=false` to opt out).
+- With `--ts_proto_opt=nestJsStructEncodeWrappers=true`, `google.protobuf.Struct`/`Value`/`ListValue` can also be encoded with ts-proto's own `encode` methods when `nestJs=true` is combined with other `outputServices` (e.g. `grpc-js`). The `wrap`/`unwrap` methods then produce the shape ts-proto's `encode`/`decode` expect (honoring `oneof=unions`), and the NestJS/protobufjs flavored ones are generated as `wrapDeep`/`unwrapDeep` instead, which is what the protobufjs `wrappers` registration uses. `wrapDeep` is typed as returning `unknown` because its result has protobufjs' shape rather than the message's, so it isn't meant to be passed to `encode`. This changes the output of `wrap`/`unwrap`, so it's opt-in, except with `outputServices=grpc-js`, or `outputClientImpl=grpc-js` and `nestJs=server`, where it defaults to `true` because the grpc-js service definitions encode with ts-proto's own `encode` (set `nestJsStructEncodeWrappers=false` to opt out).
 
-  (Requires `nestJs=true`.)
+  (Requires `nestJs=true`, `client` or `server`.)
 
 - With `--ts_proto_opt=nestJs=client` or `--ts_proto_opt=nestJs=server`, only the client-side or server-side NestJS service output will be generated, with the same changed defaults as `nestJs=true`.
 
@@ -531,7 +535,7 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
 - With `--ts_proto_opt=outputServices=generic-definitions,outputServices=default`, ts-proto will output both generic definitions and interfaces. This is useful if you want to rely on the interfaces, but also have some reflection capabilities at runtime.
 
-- With `--ts_proto_opt=outputServices=false`, or `=none`, ts-proto will output NO service definitions.
+- With `--ts_proto_opt=outputServices=false`, or `=none`, ts-proto will output NO service definitions, apart from the ones that `outputClientImpl=grpc-js` needs for its client.
 
 - With `--ts_proto_opt=rpcBeforeRequest=true`, ts-proto will add a function definition to the Rpc interface definition with the signature: `beforeRequest(service: string, message: string, request: <RequestType>)`. It will also automatically set `outputServices=default`. Each of the Service's methods will call `beforeRequest` before performing its request.
 

@@ -127,6 +127,35 @@ describe("options", () => {
     });
   });
 
+  it("does not default outputServices for a grpc-js client", () => {
+    expect(optionsFromParameter("outputClientImpl=grpc-js").outputServices).toEqual([]);
+    expect(optionsFromParameter("outputClientImpl=grpc-js,outputServices=default").outputServices).toEqual([
+      ServiceOption.DEFAULT,
+    ]);
+  });
+
+  it("enables NestJS encode methods for a grpc-js client", () => {
+    expect(optionsFromParameter("nestJs=server,outputClientImpl=grpc-js").outputEncodeMethods).toBe(true);
+  });
+
+  it("defaults NestJS Struct encode wrappers to true for a grpc-js client", () => {
+    expect(optionsFromParameter("nestJs=server,outputClientImpl=grpc-js").nestJsStructEncodeWrappers).toBe(true);
+    expect(
+      optionsFromParameter("nestJs=server,outputClientImpl=grpc-js,nestJsStructEncodeWrappers=false")
+        .nestJsStructEncodeWrappers,
+    ).toBe(false);
+    expect(optionsFromParameter("outputClientImpl=grpc-js").nestJsStructEncodeWrappers).toBe(false);
+  });
+
+  it.each(["nestJs=true", "nestJs=client", "outputServices=nice-grpc"])(
+    "rejects a grpc-js client with %s, which outputs a client with the same name",
+    (option) => {
+      expect(() => optionsFromParameter(`outputClientImpl=grpc-js,${option}`)).toThrow(
+        "outputClientImpl=grpc-js can't be used with",
+      );
+    },
+  );
+
   it("defaults nestJsStructEncodeWrappers to true with nestJs and outputServices=grpc-js", () => {
     expect(optionsFromParameter("nestJs=true,outputServices=grpc-js").nestJsStructEncodeWrappers).toBe(true);
     expect(optionsFromParameter("nestJs=server,outputServices=grpc-js").nestJsStructEncodeWrappers).toBe(true);

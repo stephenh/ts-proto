@@ -87,7 +87,7 @@ export type Options = {
   constEnums: boolean;
   removeEnumPrefix: boolean;
   enumsAsLiterals: boolean;
-  outputClientImpl: boolean | "grpc-web";
+  outputClientImpl: boolean | "grpc-web" | "grpc-js";
   outputServices: ServiceOption[];
   addGrpcMetadata: boolean;
   metadataType: string | undefined;
@@ -236,6 +236,11 @@ const nestJsOptions: Partial<Options> = {
   initializeFieldsAsUndefined: false,
 };
 
+/** Whether the grpc-js service definitions are output, which `outputClientImpl=grpc-js` needs for its client. */
+export function outputsGrpcJsDefinitions(options: Options): boolean {
+  return options.outputServices.includes(ServiceOption.GRPC) || options.outputClientImpl === "grpc-js";
+}
+
 export function optionsFromParameter(parameter: string | undefined): Options {
   const options = defaultOptions();
   let parsed: Partial<Options> = {};
@@ -290,19 +295,20 @@ export function optionsFromParameter(parameter: string | undefined): Options {
     options.outputServices = [options.outputServices];
   }
   // Assume the user wants the default service output, unless they're using nestJs, which has
-  // its own controllers output (although nestjs users can ask for other services too).
-  if (options.outputServices.length == 0 && options.nestJs.length === 0) {
+  // its own controllers output (although nestjs users can ask for other services too), or only
+  // asked for the grpc-js client.
+  if (options.outputServices.length == 0 && options.nestJs.length === 0 && !outputsGrpcJsDefinitions(options)) {
     options.outputServices = [ServiceOption.DEFAULT];
   }
   // If using nestJs + other services, add the encode methods back
-  if (options.nestJs.length > 0 && options.outputServices.length > 0) {
+  if (options.nestJs.length > 0 && (options.outputServices.length > 0 || outputsGrpcJsDefinitions(options))) {
     options.outputEncodeMethods = true;
   }
   // The grpc-js service definitions encode with ts-proto's own `encode`, which needs the shallow
   // `Struct.wrap`/`unwrap`, so default nestJsStructEncodeWrappers=true unless the user set it
   if (
     options.nestJs.length > 0 &&
-    options.outputServices.includes(ServiceOption.GRPC) &&
+    outputsGrpcJsDefinitions(options) &&
     parsed.nestJsStructEncodeWrappers === undefined
   ) {
     options.nestJsStructEncodeWrappers = true;
@@ -387,6 +393,15 @@ export function optionsFromParameter(parameter: string | undefined): Options {
   ) {
     throw new Error(
       "outputStandaloneFunctions=true can't be used with outputTypeRegistry=true, outputTypeAnnotations=static-only, outputServices=generic-definitions, nestJs=true, or useMongoObjectId=true",
+    );
+  }
+
+  if (
+    options.outputClientImpl === "grpc-js" &&
+    (options.nestJs.includes("client") || options.outputServices.includes(ServiceOption.NICE_GRPC))
+  ) {
+    throw new Error(
+      "outputClientImpl=grpc-js can't be used with nestJs=true, nestJs=client, or outputServices=nice-grpc, which output a client with the same name",
     );
   }
 

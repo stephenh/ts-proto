@@ -12,7 +12,7 @@ import SourceInfo from "./sourceInfo";
 import { impFile, maybePrefixPackage } from "./utils";
 import { getMessageMethod, toReaderCall } from "./types";
 import { BinaryReader } from "@bufbuild/protobuf/wire";
-import { EnvOption, OutputSchemaOption, ServiceOption } from "./options";
+import { EnvOption, OutputSchemaOption, outputsGrpcJsDefinitions } from "./options";
 
 const fileDescriptorProto = imp("t:FileDescriptorProto@ts-proto-descriptors");
 
@@ -90,7 +90,7 @@ export function generateSchema(ctx: Context, fileDesc: FileDescriptorProto, sour
 
   visitServices(fileDesc, sourceInfo, (serviceDesc) => {
     if (options.outputClientImpl) {
-      const suffix = options.outputServices.includes(ServiceOption.GRPC) ? "Client" : "ClientImpl";
+      const suffix = outputsGrpcJsDefinitions(options) ? "Client" : "ClientImpl";
       addReference(serviceDesc.name, `${serviceDesc.name}${suffix}`);
     }
   });
