@@ -1888,7 +1888,7 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
             }`
           : "";
 
-        const ifValueCheck = mapValueIsSetCheck(options, mapType.valueField, `${varName}.value`);
+        const ifValueCheck = collectionValueIsSetCheck(options, mapType.valueField, `${varName}.value`);
         const maybeIfKeyCheck = `${
           options.noDefaultsForOptionals
             ? ` && ${varName}.key !== undefined ${withAndMaybeCheckIsNotNull(options, `${varName}.key`)}`
@@ -1916,7 +1916,7 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
               ${tagCheck}
               ${initializerSnippet}
               const el = ${readSnippet};
-              if (el !== undefined) {
+              if (${collectionValueIsSetCheck(options, field, "el")}) {
                 ${messageProperty}${maybeNonNullAssertion}.push(el);
               }
             `);
@@ -2035,11 +2035,11 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
 }
 
 /**
- * Returns the condition for a map value to be present.
+ * Returns the condition for keeping a map value or a repeated field element.
  *
- * In a `google.protobuf.Value`, `null` is the JSON null, so it is kept with `useNullAsOptional` as well.
+ * Keep `null` for `google.protobuf.Value` even with `useNullAsOptional` because it represents an explicit JSON null.
  */
-function mapValueIsSetCheck(options: Options, valueField: FieldDescriptorProto, place: string): string {
+function collectionValueIsSetCheck(options: Options, valueField: FieldDescriptorProto, place: string): string {
   const maybeNotNull = isAnyValueType(valueField) ? "" : withAndMaybeCheckIsNotNull(options, place);
   return `${place} !== undefined ${maybeNotNull}`;
 }
@@ -2179,7 +2179,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
         const maybeTypeField = addTypeToMessages(options) ? `$type: '${field.typeName.slice(1)}',` : "";
         const entryWriteSnippet = isValueType(ctx, valueType)
           ? code`
-              if (${mapValueIsSetCheck(options, valueType, "value")}) {
+              if (${collectionValueIsSetCheck(options, valueType, "value")}) {
                 ${writeSnippet(`{ ${maybeTypeField} key: key as any, value }`)};
               }
             `
@@ -2347,7 +2347,7 @@ function generateEncode(ctx: Context, fullName: string, messageDesc: DescriptorP
     } else if (isMessage(field)) {
       const isMapValue = messageDesc.options?.mapEntry && field.number === 2;
       const check = isMapValue
-        ? mapValueIsSetCheck(options, field, messageProperty)
+        ? collectionValueIsSetCheck(options, field, messageProperty)
         : `${messageProperty} !== undefined ${withAndMaybeCheckIsNotNull(options, messageProperty)}`;
       chunks.push(code`
         if (${check}) {

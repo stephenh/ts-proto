@@ -1,4 +1,4 @@
-import { Lists, Status } from "./use-null-as-optional-all";
+import { Lists, Status, Wrapped } from "./use-null-as-optional-all";
 
 describe("useNullAsOptional=true with useOptionals=all", () => {
   it("encodes null repeated fields as absent", () => {
@@ -14,5 +14,17 @@ describe("useNullAsOptional=true with useOptionals=all", () => {
     const message: Lists = { counts: [1, 2], statuses: [Status.ACTIVE], items: [{ name: "a" }] };
     const decoded = Lists.decode(Lists.encode({ ...message, names: null }).finish());
     expect(decoded).toMatchObject(message);
+  });
+
+  it("round-trips repeated wrapper fields", () => {
+    const message: Wrapped = { counts: [1, 0], names: ["a", ""] };
+    const decoded = Wrapped.decode(Wrapped.encode(message).finish());
+    expect(decoded).toMatchObject(message);
+  });
+
+  it("keeps null entries in repeated google.protobuf.Value", () => {
+    const message: Wrapped = { values: [1, null, "x"] };
+    const decoded = Wrapped.decode(Wrapped.encode(message).finish());
+    expect(decoded.values).toEqual([1, null, "x"]);
   });
 });
