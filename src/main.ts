@@ -401,6 +401,12 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
     if (fileDesc.messageType.find(hasStructTypeField) || servicesHaveField(ctx, fileDesc, isStructType)) {
       chunks.push(makeProtobufStructWrapper(options));
     }
+    if (
+      fileDesc.messageType.find(hasFieldMaskTypeField) ||
+      (fileDesc.package === "google.protobuf" && fileDesc.messageType.some((m) => m.name === "FieldMask"))
+    ) {
+      chunks.push(makeProtobufFieldMaskWrapper(options));
+    }
   }
 
   let hasServerStreamingMethods = false;
@@ -599,6 +605,10 @@ function hasStructTypeField(message: DescriptorProto): boolean {
   return hasField(message, isStructType);
 }
 
+function hasFieldMaskTypeField(message: DescriptorProto): boolean {
+  return hasField(message, isFieldMaskType);
+}
+
 /**
  * Whether a message that one of the file's services takes or returns has a field that matches `predicate`, or
  * contains a message that does, also when those messages are in other files.
@@ -654,6 +664,16 @@ function makeProtobufStructWrapper(options: Options) {
     ${wrappers}['.google.protobuf.Struct'] = {
       fromObject: ${Struct}.wrap${suffix},
       toObject: ${Struct}.unwrap${suffix},
+    } as any;`;
+}
+
+function makeProtobufFieldMaskWrapper(options: Options) {
+  const wrappers = protobufjsWrappers(options);
+  const FieldMask = impProto(options, "google/protobuf/field_mask", wrapTypeName(options, "FieldMask"));
+  return code`
+    ${wrappers}['.google.protobuf.FieldMask'] = {
+      fromObject: ${FieldMask}.wrap,
+      toObject: ${FieldMask}.unwrap,
     } as any;`;
 }
 
