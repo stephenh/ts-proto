@@ -9,7 +9,7 @@ import {
 } from "ts-proto-descriptors";
 import ReadStream = NodeJS.ReadStream;
 import { SourceDescription } from "./sourceInfo";
-import { OneofOption, Options, ServiceOption } from "./options";
+import { OneofOption, Options, outputsGrpcJsDefinitions } from "./options";
 import { camelCaseGrpc, capitalize, maybeSnakeToCamel, snakeToCamel, uncapitalize } from "./case";
 
 export function protoFilesToGenerate(request: CodeGeneratorRequest): FileDescriptorProto[] {
@@ -206,7 +206,7 @@ export class FormattedMethodDescriptor implements MethodDescriptorProto {
    */
   public static formatName(methodName: string, options: Options) {
     let result = methodName;
-    if (options.lowerCaseServiceMethods || options.outputServices.includes(ServiceOption.GRPC)) {
+    if (options.lowerCaseServiceMethods || outputsGrpcJsDefinitions(options)) {
       if (options.snakeToCamel) result = camelCaseGrpc(result);
     }
     return result;

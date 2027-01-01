@@ -5,6 +5,7 @@ import SourceInfo, { Fields } from "./sourceInfo";
 import { messageToTypeName } from "./types";
 import { assertInstanceOf, FormattedMethodDescriptor, maybeAddComment, maybePrefixPackage } from "./utils";
 import { generateDecoder, generateEncoder } from "./encode";
+import { ServiceOption } from "./options";
 
 const CallOptions = imp("t:CallOptions@@grpc/grpc-js");
 const ChannelCredentials = imp("t:ChannelCredentials@@grpc/grpc-js");
@@ -25,7 +26,7 @@ const ServiceError = imp("t:ServiceError@@grpc/grpc-js");
 
 /**
  * Generates a service definition and server / client stubs for the
- * `@grpc/grpc-js` library.
+ * `@grpc/grpc-js` library. The server stub is left out with only `outputClientImpl=grpc-js`.
  */
 export function generateGrpcJsService(
   ctx: Context,
@@ -37,7 +38,9 @@ export function generateGrpcJsService(
   const chunks: Code[] = [];
 
   chunks.push(generateServiceDefinition(ctx, fileDesc, sourceInfo, serviceDesc));
-  chunks.push(generateServerStub(ctx, sourceInfo, serviceDesc));
+  if (options.outputServices.includes(ServiceOption.GRPC)) {
+    chunks.push(generateServerStub(ctx, sourceInfo, serviceDesc));
+  }
   if (options.outputClientImpl) {
     chunks.push(generateClientStub(ctx, sourceInfo, serviceDesc));
     chunks.push(generateClientConstructor(fileDesc, serviceDesc));

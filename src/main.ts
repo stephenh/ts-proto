@@ -53,6 +53,7 @@ import {
   LongOption,
   OneofOption,
   Options,
+  outputsGrpcJsDefinitions,
   ServiceOption,
 } from "./options";
 import { generateSchema } from "./schema";
@@ -406,6 +407,13 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   let hasServerStreamingMethods = false;
   let hasStreamingMethods = false;
 
+  const grpcJsDefinitions = outputsGrpcJsDefinitions(options);
+  const services = new Set(options.outputServices);
+  if (grpcJsDefinitions) {
+    services.add(ServiceOption.GRPC);
+  }
+  const uniqueServices = [...services].sort();
+
   visitServices(fileDesc, sourceInfo, (serviceDesc, sInfo) => {
     if (options.nestJs.length > 0) {
       // NestJS is sufficiently different that we special case the client/server interfaces
@@ -426,7 +434,6 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
       chunks.push(code`export const ${serviceConstName} = "${serviceDesc.name}";`);
     }
 
-    const uniqueServices = [...new Set(options.outputServices)].sort();
     uniqueServices.forEach((outputService) => {
       if (outputService === ServiceOption.GRPC) {
         chunks.push(generateGrpcJsService(ctx, fileDesc, sInfo, serviceDesc));
@@ -465,12 +472,7 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
 
   // NestJS can take the grpc-js service definitions as its `packageDefinition`, so ts-proto's own
   // encode/decode methods are used on the wire instead of `@grpc/proto-loader`.
-  if (
-    options.nestJs.length > 0 &&
-    options.exportCommonSymbols &&
-    options.outputServices.includes(ServiceOption.GRPC) &&
-    fileDesc.service.length > 0
-  ) {
+  if (options.nestJs.length > 0 && options.exportCommonSymbols && grpcJsDefinitions && fileDesc.service.length > 0) {
     chunks.push(generateNestjsPackageDefinition(fileDesc));
   }
 

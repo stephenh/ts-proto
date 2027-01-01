@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package schema;
+
+service Test {
+  rpc Call (Message) returns (Message);
+}
+
+message Message {}
