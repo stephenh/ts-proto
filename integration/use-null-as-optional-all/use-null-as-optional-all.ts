@@ -3,6 +3,8 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { Value } from "./google/protobuf/struct";
+import { Int32Value, StringValue } from "./google/protobuf/wrappers";
 
 export const protobufPackage = "nulloptionalsall";
 
@@ -68,6 +70,12 @@ export interface Lists {
 export interface Lists_LabelsEntry {
   key: string;
   value: string;
+}
+
+export interface Wrapped {
+  counts?: number[] | null;
+  names?: string[] | null;
+  values?: any[] | null;
 }
 
 function createBaseItem(): Item {
@@ -192,7 +200,7 @@ export const Lists: MessageFns<Lists> = {
             }
 
             const el = reader.string();
-            if (el !== undefined) {
+            if (el !== undefined && el !== null) {
               message.names!.push(el);
             }
             continue;
@@ -239,7 +247,7 @@ export const Lists: MessageFns<Lists> = {
             }
 
             const el = Item.decode(reader, reader.uint32());
-            if (el !== undefined) {
+            if (el !== undefined && el !== null) {
               message.items!.push(el);
             }
             continue;
@@ -419,6 +427,122 @@ export const Lists_LabelsEntry: MessageFns<Lists_LabelsEntry> = {
     const message = createBaseLists_LabelsEntry();
     message.key = object.key ?? "";
     message.value = object.value ?? "";
+    return message;
+  },
+};
+
+function createBaseWrapped(): Wrapped {
+  return { counts: [], names: [], values: [] };
+}
+
+export const Wrapped: MessageFns<Wrapped> = {
+  encode(message: Wrapped, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.counts !== undefined && message.counts !== null && message.counts.length !== 0) {
+      for (const v of message.counts) {
+        Int32Value.encode({ value: v!! }, writer.uint32(10).fork()).join();
+      }
+    }
+    if (message.names !== undefined && message.names !== null && message.names.length !== 0) {
+      for (const v of message.names) {
+        StringValue.encode({ value: v!! }, writer.uint32(18).fork()).join();
+      }
+    }
+    if (message.values !== undefined && message.values !== null && message.values.length !== 0) {
+      for (const v of message.values) {
+        Value.encode(Value.wrap(v!), writer.uint32(26).fork()).join();
+      }
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): Wrapped {
+    const reader = "tag" in input && "skip" in input ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWrapped();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            const el = Int32Value.decode(reader, reader.uint32()).value;
+            if (el !== undefined && el !== null) {
+              message.counts!.push(el);
+            }
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            const el = StringValue.decode(reader, reader.uint32()).value;
+            if (el !== undefined && el !== null) {
+              message.names!.push(el);
+            }
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            const el = Value.unwrap(Value.decode(reader, reader.uint32()));
+            if (el !== undefined) {
+              message.values!.push(el);
+            }
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): Wrapped {
+    return {
+      counts: globalThis.Array.isArray(object?.counts) ? object.counts.map((e: any) => globalThis.Number(e)) : [],
+      names: globalThis.Array.isArray(object?.names) ? object.names.map((e: any) => globalThis.String(e)) : [],
+      values: globalThis.Array.isArray(object?.values) ? [...object.values] : [],
+    };
+  },
+
+  toJSON(message: Wrapped): unknown {
+    const obj: any = {};
+    if (message.counts?.length) {
+      obj.counts = message.counts;
+    }
+    if (message.names?.length) {
+      obj.names = message.names;
+    }
+    if (message.values?.length) {
+      obj.values = message.values;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<Wrapped>, I>>(base?: I): Wrapped {
+    return Wrapped.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<Wrapped>, I>>(object: I): Wrapped {
+    const message = createBaseWrapped();
+    message.counts = object.counts?.map((e) => e) || [];
+    message.names = object.names?.map((e) => e) || [];
+    message.values = object.values?.map((e) => e) || [];
     return message;
   },
 };

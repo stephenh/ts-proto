@@ -1912,11 +1912,13 @@ function generateDecode(ctx: Context, fullName: string, messageDesc: DescriptorP
           : "";
         if (packedType(field.type) === undefined) {
           if (options.useOptionals === "all") {
+            // In a google.protobuf.Value, null is the JSON null, so keep it even with useNullAsOptional.
+            const maybeNotNull = isAnyValueType(field) ? "" : withAndMaybeCheckIsNotNull(options, "el");
             chunks.push(code`
               ${tagCheck}
               ${initializerSnippet}
               const el = ${readSnippet};
-              if (el !== undefined) {
+              if (el !== undefined${maybeNotNull}) {
                 ${messageProperty}${maybeNonNullAssertion}.push(el);
               }
             `);

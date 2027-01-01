@@ -2,6 +2,9 @@ syntax = "proto3";
 
 package nulloptionalsall;
 
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
 enum Status {
   UNKNOWN = 0;
   ACTIVE = 1;
@@ -17,4 +20,10 @@ message Lists {
   repeated Status statuses = 3;
   repeated Item items = 4;
   map<string, string> labels = 5;
+}
+
+message Wrapped {
+  repeated google.protobuf.Int32Value counts = 1;
+  repeated google.protobuf.StringValue names = 2;
+  repeated google.protobuf.Value values = 3;
 }
