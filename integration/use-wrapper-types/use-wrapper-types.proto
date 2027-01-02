@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+import "google/protobuf/wrappers.proto";
+
+message Wrappers {
+  google.protobuf.StringValue string = 1;
+  google.protobuf.Int32Value int32 = 2;
+  google.protobuf.UInt32Value uint32 = 3;
+  google.protobuf.Int64Value int64 = 4;
+  google.protobuf.UInt64Value uint64 = 5;
+  google.protobuf.FloatValue float = 6;
+  google.protobuf.DoubleValue double = 7;
+  google.protobuf.BoolValue bool = 8;
+  google.protobuf.BytesValue bytes = 9;
+}
+
+message Collections {
+  repeated google.protobuf.StringValue strings = 1;
+  repeated google.protobuf.Int64Value int64s = 2;
+  map<string, google.protobuf.DoubleValue> doubles = 3;
+  map<string, google.protobuf.UInt64Value> uint64s = 4;
+  map<string, google.protobuf.BytesValue> bytes = 5;
+  oneof choice {
+    google.protobuf.BoolValue bool = 6;
+    google.protobuf.Int64Value int64 = 7;
+  }
+}
+
+service Echo {
+  rpc Upper(google.protobuf.StringValue) returns (google.protobuf.StringValue);
+}

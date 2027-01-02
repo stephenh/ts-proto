@@ -510,12 +510,12 @@ export function isWholeNumber(field: FieldDescriptorProto): boolean {
 }
 
 /** Whether `field` holds a JS number that may be non-finite: a double/float or its wrapper type. */
-export function isFloatingPoint(field: FieldDescriptorProto): boolean {
+export function isFloatingPoint(options: Options, field: FieldDescriptorProto): boolean {
   return (
     field.type === FieldDescriptorProto_Type.TYPE_DOUBLE ||
     field.type === FieldDescriptorProto_Type.TYPE_FLOAT ||
-    field.typeName === ".google.protobuf.DoubleValue" ||
-    field.typeName === ".google.protobuf.FloatValue"
+    (isUnwrappedScalar(options, field.typeName) &&
+      (field.typeName === ".google.protobuf.DoubleValue" || field.typeName === ".google.protobuf.FloatValue"))
   );
 }
 
@@ -544,8 +544,8 @@ export function isAnyValueTypeName(typeName: string): boolean {
   return typeName === "google.protobuf.Value" || typeName === ".google.protobuf.Value";
 }
 
-export function isBytesValueType(field: FieldDescriptorProto): boolean {
-  return field.typeName === ".google.protobuf.BytesValue";
+export function isBytesValueType(options: Options, field: FieldDescriptorProto): boolean {
+  return isUnwrappedScalar(options, field.typeName) && field.typeName === ".google.protobuf.BytesValue";
 }
 
 export function isFieldMaskType(field: FieldDescriptorProto): boolean {
@@ -580,8 +580,11 @@ export function isStructTypeName(typeName: string): boolean {
   return typeName === "google.protobuf.Struct" || typeName === ".google.protobuf.Struct";
 }
 
-export function isLongValueType(field: FieldDescriptorProto): boolean {
-  return field.typeName === ".google.protobuf.Int64Value" || field.typeName === ".google.protobuf.UInt64Value";
+export function isLongValueType(options: Options, field: FieldDescriptorProto): boolean {
+  return (
+    isUnwrappedScalar(options, field.typeName) &&
+    (field.typeName === ".google.protobuf.Int64Value" || field.typeName === ".google.protobuf.UInt64Value")
+  );
 }
 
 export function isEmptyType(typeName: string): boolean {
@@ -589,6 +592,9 @@ export function isEmptyType(typeName: string): boolean {
 }
 
 export function valueTypeName(ctx: Context, typeName: string): Code | undefined {
+  if (ctx.options.useWrapperTypes && isScalarWrapper(typeName)) {
+    return undefined;
+  }
   switch (typeName) {
     case ".google.protobuf.StringValue":
       return code`string`;
@@ -657,8 +663,14 @@ export function isScalarWrapper(typeName: string): boolean {
   }
 }
 
-export function wrapperTypeName(typeName: string): string | undefined {
-  if (isScalarWrapper(typeName) || isStructWrapper(typeName) || typeName === ".google.protobuf.Timestamp") {
+/** Whether `typeName` is a scalar wrapper that is mapped to its value, e.g. `StringValue` to `string`. */
+function isUnwrappedScalar(options: Options, typeName: string): boolean {
+  return !options.useWrapperTypes && isScalarWrapper(typeName);
+}
+
+/** The short name of a type that is mapped to another type, or undefined for types that are used as they are. */
+export function wrapperTypeName(options: Options, typeName: string): string | undefined {
+  if (isUnwrappedScalar(options, typeName) || isStructWrapper(typeName) || typeName === ".google.protobuf.Timestamp") {
     return typeName.slice(typeName.lastIndexOf(".") + 1);
   }
   return undefined;

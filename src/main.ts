@@ -2653,14 +2653,14 @@ function generateExtension(ctx: Context, message: DescriptorProto | undefined, e
 function valueTypeFromJson(ctx: Context, field: FieldDescriptorProto, from: string): Code {
   const { options } = ctx;
   const valueType = valueTypeName(ctx, field.typeName)!;
-  if (isLongValueType(field) && options.forceLong === LongOption.LONG) {
+  if (isLongValueType(options, field) && options.forceLong === LongOption.LONG) {
     const unsigned = isUnsignedLong(field) ? ", true" : "";
     return code`${capitalize(valueType.toCodeString([]))}.fromValue(${ctx.utils.int64FromJson}(${from})${unsigned})`;
-  } else if (isLongValueType(field) && options.forceLong === LongOption.BIGINT) {
+  } else if (isLongValueType(options, field) && options.forceLong === LongOption.BIGINT) {
     return code`BigInt(${ctx.utils.int64FromJson}(${from}))`;
-  } else if (isLongValueType(field) && options.forceLong === LongOption.STRING) {
+  } else if (isLongValueType(options, field) && options.forceLong === LongOption.STRING) {
     return code`${ctx.utils.globalThis}.String(${ctx.utils.int64FromJson}(${from}))`;
-  } else if (isBytesValueType(field)) {
+  } else if (isBytesValueType(options, field)) {
     // BytesValue is a base64 string in JSON, like a plain `bytes` field.
     if (options.env === EnvOption.NODE) {
       return code`Buffer.from(${ctx.utils.bytesFromBase64}(${from}))`;
@@ -2687,7 +2687,10 @@ function dropInheritedProperties(ctx: Context, messageDesc: DescriptorProto): Co
 
 /** Whether `field` is a 64-bit wrapper type unwrapped to a `Long` or `bigint`, which JSON writes as a string. */
 function isLongValueTypeAsObject(options: Options, field: FieldDescriptorProto): boolean {
-  return isLongValueType(field) && (options.forceLong === LongOption.LONG || options.forceLong === LongOption.BIGINT);
+  return (
+    isLongValueType(options, field) &&
+    (options.forceLong === LongOption.LONG || options.forceLong === LongOption.BIGINT)
+  );
 }
 
 /**
@@ -2914,9 +2917,9 @@ function generateFromJson(ctx: Context, fullName: string, fullTypeName: string, 
               options.useDate === DateOption.TIMESTAMP)
           ) {
             return code`${utils.fromJsonTimestamp}(${from})`;
-          } else if (isBytesValueType(valueField)) {
+          } else if (isBytesValueType(options, valueField)) {
             return code`${utils.isSet}(${from}) ? ${valueTypeFromJson(ctx, valueField, from)} : ${nullOrUndefined(options)}`;
-          } else if (isLongValueType(valueField)) {
+          } else if (isLongValueType(options, valueField)) {
             return valueTypeFromJson(ctx, valueField, from);
           } else if (isFieldMaskType(valueField)) {
             const unwrap = getMessageMethod(ctx, valueField.typeName, "unwrap");
@@ -3389,12 +3392,12 @@ function generateToJson(
           return code`${from}.toString()`;
         } else if (isWholeNumber(valueType) && !(isLong(valueType) && options.forceLong === LongOption.STRING)) {
           return code`Math.round(${from})`;
-        } else if (isFloatingPoint(valueType)) {
+        } else if (isFloatingPoint(options, valueType)) {
           return code`${utils.floatToJson}(${from})`;
         } else if (isLongValueTypeAsObject(options, valueType)) {
           // Map values of wrapper types are declared `| undefined`.
           return code`${from}?.toString()`;
-        } else if (isBytesValueType(valueType)) {
+        } else if (isBytesValueType(options, valueType)) {
           return code`${from} !== undefined && ${from} !== null ? ${utils.base64FromBytes}(${from}) : ${nullOrUndefined(options)}`;
         } else if (isFieldMaskType(valueType)) {
           const toJson = getMessageMethod(ctx, valueType.typeName, "toJSON");
@@ -3415,7 +3418,7 @@ function generateToJson(
         return code`${toJson}(${wrap}(${from}))`;
       } else if (isMessage(field) && !isValueType(ctx, field) && !isMapType(ctx, messageDesc, field)) {
         return code`${getMessageMethod(ctx, field.typeName, "toJSON")}(${from})`;
-      } else if (isBytes(field) || isBytesValueType(field)) {
+      } else if (isBytes(field) || isBytesValueType(options, field)) {
         return code`${utils.base64FromBytes}(${from})`;
       } else if (isLongValueTypeAsObject(options, field)) {
         return code`${from}.toString()`;
@@ -3435,7 +3438,7 @@ function generateToJson(
         return code`${from}.toString()`;
       } else if (isWholeNumber(field) && !(isLong(field) && options.forceLong === LongOption.STRING)) {
         return code`Math.round(${from})`;
-      } else if (isFloatingPoint(field)) {
+      } else if (isFloatingPoint(options, field)) {
         return code`${utils.floatToJson}(${from})`;
       } else {
         return code`${from}`;
@@ -3494,7 +3497,9 @@ function generateToJson(
       );
       const oneOfValue = getPropertyAccessor(oneofNameWithMessage, oneofValueName(fieldName, options));
       const nonNull =
-        isFieldMaskType(field) || isBytesValueType(field) || isLongValueTypeAsObject(options, field) ? "!" : "";
+        isFieldMaskType(field) || isBytesValueType(options, field) || isLongValueTypeAsObject(options, field)
+          ? "!"
+          : "";
       chunks.push(code`
         ${
           currentIfTarget === oneofNameWithMessage ? "else " : ""
@@ -3580,13 +3585,13 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
 
     const readSnippet = (from: string): Code => {
       if (
-        (isLong(field) || isLongValueType(field)) &&
+        (isLong(field) || isLongValueType(options, field)) &&
         options.forceLong === LongOption.LONG &&
         !isJsTypeFieldOption(options, field)
       ) {
         return code`Long.fromValue(${from}${isUnsignedLong(field) ? ", true" : ""})`;
       } else if (
-        (isLong(field) || isLongValueType(field)) &&
+        (isLong(field) || isLongValueType(options, field)) &&
         options.forceLong === LongOption.BIGINT &&
         !isJsTypeFieldOption(options, field)
       ) {
@@ -3631,9 +3636,9 @@ function generateFromPartial(ctx: Context, fullName: string, messageDesc: Descri
               options.useDate === DateOption.TEMPORAL)
           ) {
             return code`${from}`;
-          } else if (isLongValueType(valueField) && options.forceLong === LongOption.LONG) {
+          } else if (isLongValueType(options, valueField) && options.forceLong === LongOption.LONG) {
             return code`Long.fromValue(${from}${isUnsignedLong(valueField) ? ", true" : ""})`;
-          } else if (isLongValueType(valueField) && options.forceLong === LongOption.BIGINT) {
+          } else if (isLongValueType(options, valueField) && options.forceLong === LongOption.BIGINT) {
             return code`BigInt(${from})`;
           } else if (isValueType(ctx, valueField)) {
             return code`${from}`;

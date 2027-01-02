@@ -599,6 +599,8 @@ With `--ts_proto_opt=protoJsonFormat=false`, strict proto3 compliance is disable
 
 - With `--ts_proto_opt=useUnknownForValue=true`, `google.protobuf.Value` fields are typed as `unknown` instead of `any`, and so are the items of `google.protobuf.ListValue` and the values of `google.protobuf.Struct`. This makes TypeScript ask you to narrow the value before using it.
 
+- With `--ts_proto_opt=useWrapperTypes=true`, fields of the types in `google/protobuf/wrappers.proto` keep their message type, e.g. `StringValue | undefined` instead of `string | undefined`. See [Wrapper Types](#wrapper-types).
+
 - With `--ts_proto_opt=useReadonlyTypes=true`, the generated types will be declared as immutable using typescript's `readonly` modifier.
 
 - With `--ts_proto_opt=useSnakeTypeName=false` will remove snake casing from types.
@@ -1055,6 +1057,16 @@ When calling toJSON, the value is not converted, because wrapper types are idiom
 
 ```typescript
 ExampleMessage.toJSON({ name: "foo" }); // => { name: 'foo' }
+```
+
+With `--ts_proto_opt=useWrapperTypes=true`, the field is a `StringValue` message instead. Its JSON stays the same:
+
+```typescript
+interface ExampleMessage {
+  name: StringValue | undefined;
+}
+
+ExampleMessage.toJSON({ name: { value: "foo" } }); // => { name: 'foo' }
 ```
 
 ## JSON Types (Struct Types)

@@ -5,7 +5,7 @@ import { defaultValue, getMessageMethod, wrapperTypeName } from "./types";
 import { DateOption } from "./options";
 
 export function generateEncoder(ctx: Context, typeName: string): Code {
-  const name = wrapperTypeName(typeName);
+  const name = wrapperTypeName(ctx.options, typeName);
   const encode = getMessageMethod(ctx, typeName, "encode");
   if (!name) {
     return code`${encode}(value).finish()`;
@@ -61,7 +61,7 @@ export function zeroValue(ctx: Context, typeName: string): Code {
 
 export function generateDecoder(ctx: Context, typeName: string): Code {
   const { options } = ctx;
-  let name = wrapperTypeName(typeName);
+  let name = wrapperTypeName(ctx.options, typeName);
   const decoder = code`${getMessageMethod(ctx, typeName, "decode")}(value)`;
   if (!name) {
     return decoder;

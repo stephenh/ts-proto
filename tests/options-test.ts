@@ -93,6 +93,7 @@ describe("options", () => {
         "useReadonlyTypes": false,
         "useSnakeTypeName": true,
         "useUnknownForValue": false,
+        "useWrapperTypes": false,
       }
     `);
   });
