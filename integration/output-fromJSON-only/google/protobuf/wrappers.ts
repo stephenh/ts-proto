@@ -2,6 +2,7 @@
 // source: google/protobuf/wrappers.proto
 
 /* eslint-disable */
+import { bytesFromBase64, isObject, isSet, type MessageFns } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -177,28 +178,3 @@ export const BytesValue: MessageFns<BytesValue> = {
     return { value: isSet(object.value) ? bytesFromBase64(object.value) : new Uint8Array(0) };
   },
 };
-
-function bytesFromBase64(b64: string): Uint8Array {
-  if ((globalThis as any).Buffer) {
-    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
-  } else {
-    const bin = globalThis.atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; ++i) {
-      arr[i] = bin.charCodeAt(i);
-    }
-    return arr;
-  }
-}
-
-function isObject(value: any): boolean {
-  return typeof value === "object" && value !== null;
-}
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
-}
-
-export interface MessageFns<T> {
-  fromJSON(object: any): T;
-}

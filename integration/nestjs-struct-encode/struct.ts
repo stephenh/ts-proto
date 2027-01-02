@@ -5,6 +5,7 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { wrappers } from "protobufjs";
 import { ListValue, Struct, Value } from "./google/protobuf/struct";
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -87,8 +88,3 @@ export const StructMessage: MessageFns<StructMessage> = {
 };
 
 wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrapDeep, toObject: Struct.unwrapDeep } as any;
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

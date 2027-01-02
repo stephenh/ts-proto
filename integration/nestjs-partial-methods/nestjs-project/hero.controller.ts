@@ -1,7 +1,6 @@
 import { Controller } from "@nestjs/common";
 import { Observable, Subject } from "rxjs";
 import {
-  DeepPartial,
   Hero,
   HeroById,
   HeroServiceController,
@@ -9,6 +8,7 @@ import {
   Villain,
   VillainById,
 } from "../hero";
+import { DeepPartial } from "../ts-proto-fns";
 
 @Controller("hero")
 @HeroServiceControllerMethods()

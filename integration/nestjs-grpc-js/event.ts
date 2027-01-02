@@ -16,6 +16,7 @@ import { Observable } from "rxjs";
 import { Struct } from "./google/protobuf/struct";
 import { Timestamp } from "./google/protobuf/timestamp";
 import { Int32Value, StringValue } from "./google/protobuf/wrappers";
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "event";
 
@@ -267,9 +268,4 @@ function fromTimestamp(t: Timestamp): Date {
   let millis = (t.seconds || 0) * 1_000;
   millis += (t.nanos || 0) / 1_000_000;
   return new globalThis.Date(millis);
-}
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
 }

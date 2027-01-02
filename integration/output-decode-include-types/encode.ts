@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import { BinaryReader } from "@bufbuild/protobuf/wire";
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -54,7 +55,3 @@ export const EncodeWithDecodeMethod: MessageFns<EncodeWithDecodeMethod> = {
     }
   },
 };
-
-export interface MessageFns<T> {
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

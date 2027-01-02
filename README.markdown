@@ -370,7 +370,7 @@ The keys and values are the same as the `--ts_proto_opt` options below, and opti
 
   (See [this issue](https://github.com/stephenh/ts-proto/issues/120#issuecomment-678375833) and [this issue](https://github.com/stephenh/ts-proto/issues/397#issuecomment-977259118) for discussions on `useOptional`.)
 
-- With `--ts_proto_opt=exportCommonSymbols=false`, utility types like `DeepPartial` and `protobufPackage` won't be `export`d.
+- With `--ts_proto_opt=exportCommonSymbols=false`, `protobufPackage` and other symbols that have the same name in several files won't be `export`d.
 
   Each generated file also exports `protobufFileName`, the path of the `.proto` file it was generated from (for example `export const protobufFileName = "company/foo.proto";`), next to `protobufPackage`; neither is exported with `exportCommonSymbols=false`.
 
@@ -703,6 +703,16 @@ This option allows the library to act in a compatible way with the [Wire impleme
 - With `--ts_proto_opt=anyType=@type` (the default), `google.protobuf.Any` uses its canonical JSON form in `toJSON`/`fromJSON`: the JSON of the packed message with an added `"@type"` key, or `{"@type": ..., "value": ...}` when the packed message is a well-known type with its own JSON form, such as `google.protobuf.Duration`. The packed message type is looked up by name in the type registry, so this needs `outputTypeRegistry=true` (and the default `outputEncodeMethods=true`), and the type must be registered; otherwise `toJSON`/`fromJSON` throw. Without the type registry, `Any` keeps the `{"typeUrl": ..., "value": ...}` form, with `value` base64 encoded.
 
   `--ts_proto_opt=anyType=typeUrl` keeps the `{"typeUrl": ..., "value": ...}` form even with the type registry. It is deprecated and may be removed in a future release.
+
+### Shared helpers
+
+The helper functions and types that the generated files have in common, like `DeepPartial`, `Exact` or `GrpcWebError`, are in a single `ts-proto-fns.ts` file at the root of the output directory. To use one in your own code, import it from there:
+
+```ts
+import { type DeepPartial } from "./generated/ts-proto-fns";
+```
+
+The contents only depend on the options, not on the `.proto` files, so you can run `protoc` several times with the same output directory, as [buf](#buf) does for each directory without `strategy: all`. If you use different options for some of your `.proto` files, give them their own output directory.
 
 ### NestJS Support
 

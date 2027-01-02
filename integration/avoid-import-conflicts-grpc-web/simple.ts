@@ -5,6 +5,7 @@
 import { grpc } from "@improbable-eng/grpc-web";
 import { BrowserHeaders } from "browser-headers";
 import { FooClientImpl as FooClientImpl2, FooDesc as FooDesc1, FooFindDesc as FooFindDesc3 } from "./simple2";
+import { type DeepPartial, GrpcWebError } from "./ts-proto-fns";
 
 export const protobufPackage = "simple";
 
@@ -147,19 +148,5 @@ export class GrpcWebImpl {
         },
       });
     });
-  }
-}
-
-type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
-
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
-
-export class GrpcWebError extends globalThis.Error {
-  constructor(message: string, public code: grpc.Code, public metadata: grpc.Metadata) {
-    super(message);
   }
 }

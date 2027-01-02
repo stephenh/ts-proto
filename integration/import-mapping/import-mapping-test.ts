@@ -14,6 +14,7 @@ describe("import-mapping", () => {
       "@google/protobuf/empty",
       "wkt/google/protobuf/struct",
       "./google/protobuf/timestamp",
+      "./ts-proto-fns",
       "@bufbuild/protobuf/wire",
       "@myorg/proto-npm-package",
     ];

@@ -4,6 +4,7 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { wrappers } from "protobufjs";
+import { type MessageFns, setMapEntry } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -489,19 +490,6 @@ export const ListValue: MessageFns<ListValue> & ListValueWrapperFns = {
 };
 
 wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrapDeep, toObject: Struct.unwrapDeep } as any;
-
-function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
-  if (key === "__proto__") {
-    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
-  } else {
-    map[key] = value;
-  }
-}
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}
 
 export interface StructWrapperFns {
   wrap(object: { [key: string]: any } | undefined): Struct;

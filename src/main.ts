@@ -1,4 +1,4 @@
-import { code, Code, conditionalOutput, def, imp, joinCode } from "ts-poet";
+import { code, Code, conditionalOutput, def, imp, Import, joinCode } from "ts-poet";
 import { ConditionalOutput } from "ts-poet/build/ConditionalOutput";
 import {
   DescriptorProto,
@@ -527,41 +527,78 @@ export function generateFile(ctx: Context, fileDesc: FileDescriptorProto): [stri
   return [moduleName, joinCode(chunks, { on: "\n\n" })];
 }
 
-export type Utils = ReturnType<typeof makeDeepPartial> &
-  ReturnType<typeof makeObjectIdMethods> &
-  ReturnType<typeof makeTimestampMethods> &
-  ReturnType<typeof makeByteUtils> &
-  ReturnType<typeof makeLongUtils> &
-  ReturnType<typeof makeComparisonUtils> &
-  ReturnType<typeof makeMapUtils> &
-  ReturnType<typeof makeNiceGrpcServerStreamingMethodResult> &
-  ReturnType<typeof makeGrpcWebErrorClass> &
-  ReturnType<typeof makeExtensionClass> &
-  ReturnType<typeof makeAssertionUtils> &
-  ReturnType<typeof makeMessageFns> &
-  ReturnType<typeof makeAnyJsonUtils>;
+/** The module, at the root of the output, with the helpers that the generated files share. */
+export const sharedUtilsModule = "ts-proto-fns";
 
-/** These are runtime utility methods used by the generated code. */
-export function makeUtils(options: Options): Utils {
+type SharedUtils = ReturnType<typeof makeSharedUtils>;
+
+export type Utils = {
+  [K in keyof SharedUtils]: Exclude<SharedUtils[K], ConditionalOutput> | Import;
+} & ReturnType<typeof makeObjectIdMethods> &
+  ReturnType<typeof makeTimestampMethods> &
+  ReturnType<typeof makeWrapperFns>;
+
+/** The helpers that don't depend on any generated message, so that every file can import them from one module. */
+function makeSharedUtils(options: Options) {
   const bytes = makeByteUtils(options);
   const longs = makeLongUtils(options, bytes);
   const deepPartial = makeDeepPartial(options, longs);
-  const extension = makeExtensionClass(options);
+  const extension = makeExtensionClass();
   return {
     ...bytes,
     ...deepPartial,
-    ...makeObjectIdMethods(),
-    ...makeTimestampMethods(options, longs, bytes),
+    ...makeTimestampJsonUtils(bytes),
     ...longs,
     ...makeComparisonUtils(),
     ...makeMapUtils(bytes),
-    ...makeNiceGrpcServerStreamingMethodResult(options),
+    ...makeNiceGrpcServerStreamingMethodResult(),
     ...makeGrpcWebErrorClass(bytes),
     ...extension,
     ...makeAssertionUtils(bytes),
     ...makeMessageFns(options, deepPartial, extension),
     ...makeAnyJsonUtils(),
   };
+}
+
+/** These are runtime utility methods used by the generated code. */
+export function makeUtils(options: Options): Utils {
+  const shared = Object.fromEntries(
+    Object.entries(makeSharedUtils(options)).map(([key, util]) => [
+      key,
+      util instanceof ConditionalOutput ? impSharedUtil(options, util) : util,
+    ]),
+  ) as Pick<Utils, keyof SharedUtils>;
+  return {
+    ...shared,
+    ...makeObjectIdMethods(),
+    ...makeTimestampMethods(options, shared, shared),
+    ...makeWrapperFns(options),
+  };
+}
+
+function impSharedUtil(options: Options, util: ConditionalOutput): Import {
+  return impFile(options, `${util.isType ? "t:" : ""}${util.usageSiteName}@./${sharedUtilsModule}`);
+}
+
+/**
+ * Generates the module with the shared helpers.
+ *
+ * It has every helper that the options allow, used or not. Tools like buf can run the plugin once per directory with
+ * the same output path, so the contents can't depend on the files of a single run.
+ */
+export function generateSharedUtils(options: Options): Code {
+  const utils = makeSharedUtils(options);
+  const unavailable: unknown[] = [
+    options.forceLong !== LongOption.LONG && utils.numberToLong,
+    options.outputClientImpl !== "grpc-web" && utils.GrpcWebError,
+    !options.outputServices.includes(ServiceOption.NICE_GRPC) && utils.NiceGrpcServerStreamingMethodResult,
+    ...(options.outputExtensions ? [] : [utils.Extension, utils.ExtensionFns, utils.ExtensionHolder]),
+  ];
+  const chunks = Object.values(utils)
+    .filter((util) => util instanceof ConditionalOutput)
+    .filter((util) => !unavailable.includes(util))
+    .map((util) => util.declarationSiteCode);
+  return joinCode(chunks, { on: "\n\n" });
 }
 
 /**
@@ -663,7 +700,7 @@ function makeLongUtils(options: Options, bytes: ReturnType<typeof makeByteUtils>
   const numberToLong = conditionalOutput(
     "numberToLong",
     code`
-      function numberToLong(number: number) {
+      export function numberToLong(number: number) {
         return ${Long}.fromNumber(number);
       }
     `,
@@ -672,7 +709,7 @@ function makeLongUtils(options: Options, bytes: ReturnType<typeof makeByteUtils>
   const longToNumber = conditionalOutput(
     "longToNumber",
     code`
-      function longToNumber(int64: { toString(): string }): number {
+      export function longToNumber(int64: { toString(): string }): number {
         const num = ${bytes.globalThis}.Number(int64.toString());
         if (num > ${bytes.globalThis}.Number.MAX_SAFE_INTEGER) {
           throw new ${bytes.globalThis}.Error("Value is larger than Number.MAX_SAFE_INTEGER")
@@ -688,7 +725,7 @@ function makeLongUtils(options: Options, bytes: ReturnType<typeof makeByteUtils>
   const int64FromJson = conditionalOutput(
     "int64FromJson",
     code`
-      function int64FromJson<T>(value: T): T | string {
+      export function int64FromJson<T>(value: T): T | string {
         if (typeof value !== "string") {
           return value;
         }
@@ -727,7 +764,7 @@ function makeByteUtils(options: Options) {
     options.env === EnvOption.NODE
       ? code`
           declare const global: any | undefined;
-          const gt: any = (() => {
+          export const gt: any = (() => {
             if (typeof globalThis !== "undefined") return globalThis;
             if (typeof global !== "undefined") return global;
             throw "Unable to locate global object";
@@ -737,7 +774,7 @@ function makeByteUtils(options: Options) {
           declare const self: any | undefined;
           declare const window: any | undefined;
           declare const global: any | undefined;
-          const gt: any = (() => {
+          export const gt: any = (() => {
             if (typeof globalThis !== "undefined") return globalThis;
             if (typeof self !== "undefined") return self;
             if (typeof window !== "undefined") return window;
@@ -746,7 +783,7 @@ function makeByteUtils(options: Options) {
           })();
         `,
   );
-  const globalThis = options.globalThisPolyfill ? globalThisPolyfill : conditionalOutput("globalThis", code``);
+  const globalThis = options.globalThisPolyfill ? globalThisPolyfill : code`globalThis`;
 
   function getBytesFromBase64Snippet() {
     const bytesFromBase64NodeSnippet = code`
@@ -754,7 +791,7 @@ function makeByteUtils(options: Options) {
     `;
 
     const bytesFromBase64BrowserSnippet = code`
-      const bin = ${globalThis}.atob(b64.replace(/-/g, '+').replace(/_/g, '/'));
+      const bin = (${globalThis} as any).atob(b64.replace(/-/g, '+').replace(/_/g, '/'));
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; ++i) {
           arr[i] = bin.charCodeAt(i);
@@ -781,7 +818,7 @@ function makeByteUtils(options: Options) {
   const bytesFromBase64 = conditionalOutput(
     "bytesFromBase64",
     code`
-      function bytesFromBase64(b64: string): Uint8Array {
+      export function bytesFromBase64(b64: string): Uint8Array {
         ${getBytesFromBase64Snippet()}
       }
     `,
@@ -797,7 +834,7 @@ function makeByteUtils(options: Options) {
       arr.forEach((byte) => {
         bin.push(${globalThis}.String.fromCharCode(byte));
       });
-      return ${globalThis}.btoa(bin.join(''));
+      return (${globalThis} as any).btoa(bin.join(''));
     `;
 
     switch (options.env) {
@@ -819,7 +856,7 @@ function makeByteUtils(options: Options) {
   const base64FromBytes = conditionalOutput(
     "base64FromBytes",
     code`
-      function base64FromBytes(arr: Uint8Array): string {
+      export function base64FromBytes(arr: Uint8Array): string {
         ${getBase64FromBytesSnippet()}
       }
     `,
@@ -830,7 +867,7 @@ function makeByteUtils(options: Options) {
   const floatToJson = conditionalOutput(
     "floatToJson",
     code`
-      function floatToJson(value: number | null | undefined): number | string | null | undefined {
+      export function floatToJson(value: number | null | undefined): number | string | null | undefined {
         return typeof value === "number" && !${globalThis}.Number.isFinite(value) ? ${globalThis}.String(value) : value;
       }
     `,
@@ -852,7 +889,6 @@ function makeDeepPartial(options: Options, longs: ReturnType<typeof makeLongUtil
     `;
   }
 
-  const maybeExport = options.exportCommonSymbols ? "export" : "";
   // Allow passing longs as numbers or strings, nad we'll convert them
   const maybeLong =
     options.forceLong === LongOption.LONG ? code` : T extends ${longs.Long} ? string | number | Long ` : "";
@@ -878,9 +914,10 @@ function makeDeepPartial(options: Options, longs: ReturnType<typeof makeLongUtil
 
   const Builtin = conditionalOutput(
     "Builtin",
-    code`type Builtin = Date | Function | Uint8Array | string | number | boolean ${
+    code`export type Builtin = Date | Function | Uint8Array | string | number | boolean ${
       optionalBuiltins.length ? `| ${optionalBuiltins.join(" | ")} ` : ""
     }| undefined;`,
+    true,
   );
 
   // Based on https://github.com/sindresorhus/type-fest/pull/259
@@ -889,11 +926,12 @@ function makeDeepPartial(options: Options, longs: ReturnType<typeof makeLongUtil
     "Exact",
     code`
       type KeysOfUnion<T> = T extends T ? keyof T : never;
-      ${maybeExport} type Exact<P, I> = ${maybeUnknownP}P extends ${Builtin}
+      export type Exact<P, I> = ${maybeUnknownP}P extends ${Builtin}
         ? P
         : P &
         { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> } & { [K in Exclude<keyof I, KeysOfUnion<P> ${maybeExcludeType}>]: never };
     `,
+    true,
   );
 
   // Based on the type from ts-essentials
@@ -901,7 +939,7 @@ function makeDeepPartial(options: Options, longs: ReturnType<typeof makeLongUtil
   const DeepPartial = conditionalOutput(
     "DeepPartial",
     code`
-      ${maybeExport} type DeepPartial<T> = ${maybeUnknownT}${maybeBigInt} T extends ${Builtin}
+      export type DeepPartial<T> = ${maybeUnknownT}${maybeBigInt} T extends ${Builtin}
         ? T
         ${maybeLong}
         : T extends globalThis.Array<infer U>
@@ -912,6 +950,7 @@ function makeDeepPartial(options: Options, longs: ReturnType<typeof makeLongUtil
         ? { [K in ${keys}]?: DeepPartial<T[K]> }
         : Partial<T>;
     `,
+    true,
   );
 
   return { Builtin, DeepPartial, Exact };
@@ -989,12 +1028,11 @@ function makeMessageFns(
       commonStaticMembers.push(code`create<I extends ${Exact}<${DeepPartial}<T>, I>>(base?: I): T;`);
       commonStaticMembers.push(code`fromPartial<I extends ${Exact}<${DeepPartial}<T>, I>>(object: I): T;`);
     } else {
-      commonStaticMembers.push(code`create(base?: DeepPartial<T>): T;`);
-      commonStaticMembers.push(code`fromPartial(object: DeepPartial<T>): T;`);
+      commonStaticMembers.push(code`create(base?: ${DeepPartial}<T>): T;`);
+      commonStaticMembers.push(code`fromPartial(object: ${DeepPartial}<T>): T;`);
     }
   }
 
-  const maybeExport = options.exportCommonSymbols ? "export" : "";
   // Without any common members, e.g. with only the NestJS wrappers, the interface
   // would be empty and its type parameter unused, so it is not generated at all.
   const MessageFns =
@@ -1002,31 +1040,39 @@ function makeMessageFns(
       ? conditionalOutput(
           "MessageFns",
           code`
-            ${maybeExport} interface MessageFns<T${hasTypeMember ? ", V extends string" : ""}> {
+            export interface MessageFns<T${hasTypeMember ? ", V extends string" : ""}> {
               ${joinCode(commonStaticMembers, { on: "\n" })}
             }
           `,
+          true,
         )
       : undefined;
 
   const ExtensionFns = conditionalOutput(
     "ExtensionFns",
     code`
-      ${maybeExport} interface ExtensionFns<T> {
+      export interface ExtensionFns<T> {
         ${joinCode(extensionStaticMembers, { on: "\n" })}
       }
     `,
+    true,
   );
 
   const ExtensionHolder = conditionalOutput(
     "ExtensionHolder",
     code`
-      ${maybeExport} type ExtensionHolder<T extends string, V> = {
-        [key in T]: Extension<V>;
+      export type ExtensionHolder<T extends string, V> = {
+        [key in T]: ${Extension}<V>;
       }
     `,
+    true,
   );
 
+  return { MessageFns, ExtensionFns, ExtensionHolder };
+}
+
+function makeWrapperFns(options: Options) {
+  const maybeExport = options.exportCommonSymbols ? "export" : "";
   const doc =
     "/** Only for protobufjs' `wrappers` registration: the result has protobufjs' shape, not the message's, so don't pass it to `encode`. */\n";
   const deepMembers = (members: string) => (hasShallowAndDeepWrappers(options) ? members : "");
@@ -1083,9 +1129,6 @@ function makeMessageFns(
   );
 
   return {
-    MessageFns,
-    ExtensionFns,
-    ExtensionHolder,
     StructWrapperFns,
     AnyValueWrapperFns,
     ListValueWrapperFns,
@@ -1149,11 +1192,7 @@ function dateToTimestamp(seconds: string | Code = dateSeconds, maybeTypeField = 
   `;
 }
 
-function makeTimestampMethods(
-  options: Options,
-  longs: ReturnType<typeof makeLongUtils>,
-  bytes: ReturnType<typeof makeByteUtils>,
-) {
+function makeTimestampMethods(options: Options, longs: { numberToLong: Import }, bytes: { globalThis: Code | Import }) {
   const Timestamp = impProto(
     options,
     "google/protobuf/timestamp",
@@ -1333,17 +1372,21 @@ function makeTimestampMethods(
       `,
   );
 
-  // Declared once per file, so the regex isn't compiled on each timestampFromJson call
+  return { toTimestamp, fromTimestamp, timestampFractionRegex, fromJsonTimestamp };
+}
+
+function makeTimestampJsonUtils(bytes: ReturnType<typeof makeByteUtils>) {
+  // Declared once, so the regex isn't compiled on each timestampFromJson call
   const timestampJsonRegex = conditionalOutput(
     "timestampJsonRegex",
-    code`const timestampJsonRegex = /^.+T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;`,
+    code`export const timestampJsonRegex = /^.+T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;`,
   );
 
   // Parses the canonical JSON of a Timestamp, an RFC 3339 string
   const timestampFromJson = conditionalOutput(
     "timestampFromJson",
     code`
-      function timestampFromJson(value: string): { seconds: number; nanos: number } {
+      export function timestampFromJson(value: string): { seconds: number; nanos: number } {
         const match = ${timestampJsonRegex}.exec(value);
         // Date only keeps milliseconds, so it parses the string without the fractional seconds
         const fraction = match?.[1];
@@ -1363,7 +1406,7 @@ function makeTimestampMethods(
   const timestampToJson = conditionalOutput(
     "timestampToJson",
     code`
-      function timestampToJson(seconds: number, nanos: number): string {
+      export function timestampToJson(seconds: number, nanos: number): string {
         const date = new ${bytes.globalThis}.Date(seconds * 1_000).toISOString().slice(0, 19);
         if (nanos === 0) return \`\${date}Z\`;
         const padded = nanos.toString().padStart(9, "0");
@@ -1373,15 +1416,7 @@ function makeTimestampMethods(
     `,
   );
 
-  return {
-    toTimestamp,
-    fromTimestamp,
-    timestampFractionRegex,
-    fromJsonTimestamp,
-    timestampJsonRegex,
-    timestampFromJson,
-    timestampToJson,
-  };
+  return { timestampJsonRegex, timestampFromJson, timestampToJson };
 }
 
 function makeAnyJsonUtils() {
@@ -1390,7 +1425,7 @@ function makeAnyJsonUtils() {
   const anyJsonValueTypes = conditionalOutput(
     "anyJsonValueTypes",
     code`
-      const anyJsonValueTypes: readonly string[] = [
+      export const anyJsonValueTypes: readonly string[] = [
         "google.protobuf.Any",
         "google.protobuf.BoolValue",
         "google.protobuf.BytesValue",
@@ -1417,7 +1452,7 @@ function makeComparisonUtils() {
   const isObject = conditionalOutput(
     "isObject",
     code`
-    function isObject(value: any): boolean {
+    export function isObject(value: any): boolean {
       return typeof value === 'object' && value !== null;
     }`,
   );
@@ -1425,7 +1460,7 @@ function makeComparisonUtils() {
   const isSet = conditionalOutput(
     "isSet",
     code`
-    function isSet(value: any): boolean {
+    export function isSet(value: any): boolean {
       return value !== null && value !== undefined;
     }`,
   );
@@ -1438,7 +1473,7 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
   const setMapEntry = conditionalOutput(
     "setMapEntry",
     code`
-      function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
+      export function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
         if (key === "__proto__") {
           ${bytes.globalThis}.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
         } else {
@@ -1451,31 +1486,27 @@ function makeMapUtils(bytes: ReturnType<typeof makeByteUtils>) {
   return { setMapEntry };
 }
 
-function makeNiceGrpcServerStreamingMethodResult(options: Options) {
+function makeNiceGrpcServerStreamingMethodResult() {
   const NiceGrpcServerStreamingMethodResult = conditionalOutput(
     "ServerStreamingMethodResult",
-    options.outputIndex
-      ? code`
-        type ServerStreamingMethodResult<Response> = {
-          [Symbol.asyncIterator](): AsyncIterator<Response, void>;
-        };
-      `
-      : code`
-        export type ServerStreamingMethodResult<Response> = {
-          [Symbol.asyncIterator](): AsyncIterator<Response, void>;
-        };
-      `,
+    code`
+      export type ServerStreamingMethodResult<Response> = {
+        [Symbol.asyncIterator](): AsyncIterator<Response, void>;
+      };
+    `,
+    true,
   );
 
   return { NiceGrpcServerStreamingMethodResult };
 }
 
 function makeGrpcWebErrorClass(bytes: ReturnType<typeof makeByteUtils>) {
+  const grpc = imp("grpc@@improbable-eng/grpc-web");
   const GrpcWebError = conditionalOutput(
     "GrpcWebError",
     code`
       export class GrpcWebError extends ${bytes.globalThis}.Error {
-        constructor(message: string, public code: grpc.Code, public metadata: grpc.Metadata) {
+        constructor(message: string, public code: ${grpc}.Code, public metadata: ${grpc}.Metadata) {
           super(message);
         }
       }
@@ -1485,7 +1516,7 @@ function makeGrpcWebErrorClass(bytes: ReturnType<typeof makeByteUtils>) {
   return { GrpcWebError };
 }
 
-function makeExtensionClass(options: Options) {
+function makeExtensionClass() {
   const Extension = conditionalOutput(
     "Extension",
     code`
@@ -1500,6 +1531,7 @@ function makeExtensionClass(options: Options) {
         packed: boolean;
       }
     `,
+    true,
   );
 
   return { Extension };
@@ -1509,7 +1541,7 @@ function makeAssertionUtils(bytes: ReturnType<typeof makeByteUtils>) {
   const fail = conditionalOutput(
     "fail",
     code`
-      function fail(message?: string): never {
+      export function fail(message?: string): never {
         throw new ${bytes.globalThis}.Error(message ?? "Failed");
       }
     `,

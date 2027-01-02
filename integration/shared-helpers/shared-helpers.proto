@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package shared_helpers;
+
+import "nested/dir/nested.proto";
+
+// Has the same name as a helper
+message MessageFns {
+  string name = 1;
+  nested.dir.Nested nested = 2;
+}
+
+message Other {
+  int64 id = 1;
+  MessageFns fns = 2;
+}

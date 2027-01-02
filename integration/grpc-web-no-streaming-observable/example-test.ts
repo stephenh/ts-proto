@@ -1,5 +1,6 @@
 import { grpc } from "@improbable-eng/grpc-web";
-import { DashStateClientImpl, DashUserSettingsState, GrpcWebError, GrpcWebImpl } from "./example";
+import { DashStateClientImpl, DashUserSettingsState, GrpcWebImpl } from "./example";
+import { GrpcWebError } from "./ts-proto-fns";
 
 type UnaryProps = Parameters<typeof grpc.unary>[1];
 

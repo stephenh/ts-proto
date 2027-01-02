@@ -18,6 +18,7 @@ import {
   UInt32Value,
   UInt64Value,
 } from "./google/protobuf/wrappers";
+import { type DeepPartial, isSet, type MessageFns, type ServerStreamingMethodResult } from "./ts-proto-fns";
 
 export const protobufPackage = "simple";
 
@@ -386,14 +387,6 @@ export interface TestClient<CallOptionsExt = {}> {
   ): AsyncIterable<StringValue>;
 }
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
-
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
-
 function toTimestamp(date: Date): Timestamp {
   const seconds = Math.floor(date.getTime() / 1_000);
   const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
@@ -414,19 +407,4 @@ function fromJsonTimestamp(o: any): Date {
   } else {
     return fromTimestamp(Timestamp.fromJSON(o));
   }
-}
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
-}
-
-export type ServerStreamingMethodResult<Response> = { [Symbol.asyncIterator](): AsyncIterator<Response, void> };
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-  fromJSON(object: any): T;
-  toJSON(message: T): unknown;
-  create(base?: DeepPartial<T>): T;
-  fromPartial(object: DeepPartial<T>): T;
 }

@@ -5,6 +5,7 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import type { FileDescriptorProto as FileDescriptorProto1 } from "ts-proto-descriptors";
 import { protoMetadata as protoMetadata1 } from "../google/protobuf/descriptor";
+import type { MessageFns } from "../ts-proto-fns";
 
 export const protobufPackage = "something";
 
@@ -178,8 +179,3 @@ export const protoMetadata: ProtoMetadata = {
   references: { ".something.Something": Something },
   dependencies: [protoMetadata1],
 };
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

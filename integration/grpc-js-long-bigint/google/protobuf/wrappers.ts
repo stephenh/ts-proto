@@ -3,6 +3,17 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import {
+  base64FromBytes,
+  bytesFromBase64,
+  type DeepPartial,
+  type Exact,
+  floatToJson,
+  int64FromJson,
+  isObject,
+  isSet,
+  type MessageFns,
+} from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -697,75 +708,3 @@ export const BytesValue: MessageFns<BytesValue> = {
     return message;
   },
 };
-
-function bytesFromBase64(b64: string): Uint8Array {
-  return Uint8Array.from(globalThis.Buffer.from(b64, "base64"));
-}
-
-function base64FromBytes(arr: Uint8Array): string {
-  return globalThis.Buffer.from(arr).toString("base64");
-}
-
-function floatToJson(value: number | null | undefined): number | string | null | undefined {
-  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
-}
-
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | undefined;
-
-export type DeepPartial<T> = T extends bigint ? string | number | bigint
-  : T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
-
-type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I> = P extends Builtin ? P
-  :
-    & P
-    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
-    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function int64FromJson<T>(value: T): T | string {
-  if (typeof value !== "string") {
-    return value;
-  }
-  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
-  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
-  if (!match || (match[3] === undefined && match[4] === undefined)) {
-    return value;
-  }
-  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
-  const digits = whole + fraction;
-  const pointAt = whole.length + globalThis.Number(exponent);
-  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
-  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
-  if (/[1-9]/.test(fractionDigits)) {
-    return value;
-  }
-  const significant = integerDigits.replace(/^0+/, "");
-  if (significant === "") {
-    return "0";
-  }
-  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
-  if (significant.length + trailingZeros > 20) {
-    return value;
-  }
-  return sign + significant + "0".repeat(trailingZeros);
-}
-
-function isObject(value: any): boolean {
-  return typeof value === "object" && value !== null;
-}
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
-}
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-  fromJSON(object: any): T;
-  toJSON(message: T): unknown;
-  create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
-}

@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package nested.dir;
+
+message Nested {
+  int64 id = 1;
+  bytes data = 2;
+}

@@ -6,6 +6,15 @@ import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { FieldMask } from "./google/protobuf/field_mask";
 import { ListValue, Struct } from "./google/protobuf/struct";
 import { BytesValue, Int64Value, StringValue, UInt64Value } from "./google/protobuf/wrappers";
+import {
+  base64FromBytes,
+  bytesFromBase64,
+  type DeepPartial,
+  type Exact,
+  int64FromJson,
+  isSet,
+  type MessageFns,
+} from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -228,85 +237,3 @@ export const Update: MessageFns<Update> = {
     return message;
   },
 };
-
-function bytesFromBase64(b64: string): Uint8Array {
-  if ((globalThis as any).Buffer) {
-    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
-  } else {
-    const bin = globalThis.atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
-    const arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; ++i) {
-      arr[i] = bin.charCodeAt(i);
-    }
-    return arr;
-  }
-}
-
-function base64FromBytes(arr: Uint8Array): string {
-  if ((globalThis as any).Buffer) {
-    return (globalThis as any).Buffer.from(arr).toString("base64");
-  } else {
-    const bin: string[] = [];
-    arr.forEach((byte) => {
-      bin.push(globalThis.String.fromCharCode(byte));
-    });
-    return globalThis.btoa(bin.join(""));
-  }
-}
-
-type Builtin = Date | Function | Uint8Array | string | number | boolean | bigint | null | undefined;
-
-export type DeepPartial<T> = T extends bigint ? string | number | bigint
-  : T extends Builtin ? T : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends { $case: string } ? { [K in keyof Omit<T, "$case">]?: DeepPartial<T[K]> } & { $case: T["$case"] }
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
-
-type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I> = P extends Builtin ? P
-  :
-    & P
-    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
-    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
-function int64FromJson<T>(value: T): T | string {
-  if (typeof value !== "string") {
-    return value;
-  }
-  // Proto3 JSON allows 64-bit integers in exponent notation or with a zero fraction, such as "1e3" or "1.0".
-  const match = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(value);
-  if (!match || (match[3] === undefined && match[4] === undefined)) {
-    return value;
-  }
-  const [, sign = "", whole = "", fraction = "", exponent = "0"] = match;
-  const digits = whole + fraction;
-  const pointAt = whole.length + globalThis.Number(exponent);
-  const integerDigits = pointAt > 0 ? digits.slice(0, pointAt) : "";
-  const fractionDigits = pointAt > 0 ? digits.slice(pointAt) : digits;
-  if (/[1-9]/.test(fractionDigits)) {
-    return value;
-  }
-  const significant = integerDigits.replace(/^0+/, "");
-  if (significant === "") {
-    return "0";
-  }
-  const trailingZeros = pointAt > digits.length ? pointAt - digits.length : 0;
-  if (significant.length + trailingZeros > 20) {
-    return value;
-  }
-  return sign + significant + "0".repeat(trailingZeros);
-}
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
-}
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-  fromJSON(object: any): T;
-  toJSON(message: T): unknown;
-  create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
-}

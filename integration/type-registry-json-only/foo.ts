@@ -4,6 +4,7 @@
 /* eslint-disable */
 import { BinaryWriter } from "@bufbuild/protobuf/wire";
 import { Timestamp } from "./google/protobuf/timestamp";
+import type { DeepPartial, Exact, MessageFns } from "./ts-proto-fns";
 import { messageTypeRegistry } from "./typeRegistry";
 
 export const protobufPackage = "foo";
@@ -57,31 +58,8 @@ export const Foo: MessageFns<Foo, "foo.Foo"> = {
 
 messageTypeRegistry.set(Foo.$type, Foo);
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
-
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in Exclude<keyof T, "$type">]?: DeepPartial<T[K]> }
-  : Partial<T>;
-
-type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I> = P extends Builtin ? P
-  :
-    & P
-    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
-    & { [K in Exclude<keyof I, KeysOfUnion<P> | "$type">]: never };
-
 function toTimestamp(date: Date): Timestamp {
   const seconds = Math.floor(date.getTime() / 1_000);
   const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
   return { $type: "google.protobuf.Timestamp", seconds, nanos };
-}
-
-export interface MessageFns<T, V extends string> {
-  readonly $type: V;
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  toJSON(message: T): unknown;
-  create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
 }

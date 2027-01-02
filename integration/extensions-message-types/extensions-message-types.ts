@@ -5,6 +5,16 @@
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import { FieldMask } from "./google/protobuf/field_mask";
 import { Timestamp } from "./google/protobuf/timestamp";
+import {
+  type DeepPartial,
+  type Exact,
+  type Extension,
+  type ExtensionFns,
+  type ExtensionHolder,
+  fail,
+  isSet,
+  type MessageFns,
+} from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -404,21 +414,6 @@ export const fieldMask: Extension<string[] | undefined> = {
   },
 };
 
-type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
-
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
-
-type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I> = P extends Builtin ? P
-  :
-    & P
-    & { [K in keyof P as Extract<K, keyof I>]: Exact<P[K], I[K & keyof I]> }
-    & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
-
 function toTimestamp(date: Date): Timestamp {
   const seconds = Math.floor(date.getTime() / 1_000);
   const nanos = (((date.getTime() % 1_000) + 1_000) % 1_000) * 1_000_000;
@@ -430,38 +425,3 @@ function fromTimestamp(t: Timestamp): Date {
   millis += (t.nanos || 0) / 1_000_000;
   return new globalThis.Date(millis);
 }
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
-}
-
-export interface Extension<T> {
-  number: number;
-  tag: number;
-  singularTag?: number;
-  packedTag?: number;
-  encode?: (message: T) => Uint8Array[];
-  decode?: (tag: number, input: Uint8Array[]) => T;
-  repeated: boolean;
-  packed: boolean;
-}
-
-function fail(message?: string): never {
-  throw new globalThis.Error(message ?? "Failed");
-}
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-  fromJSON(object: any): T;
-  toJSON(message: T): unknown;
-  create<I extends Exact<DeepPartial<T>, I>>(base?: I): T;
-  fromPartial<I extends Exact<DeepPartial<T>, I>>(object: I): T;
-}
-
-export interface ExtensionFns<T> {
-  setExtension<E>(message: T, extension: Extension<E>, value: E): void;
-  getExtension<E>(message: T, extension: Extension<E>): E | undefined;
-}
-
-export type ExtensionHolder<T extends string, V> = { [key in T]: Extension<V> };

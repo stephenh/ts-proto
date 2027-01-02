@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import protobufjs from "protobufjs";
+import { setMapEntry } from "../../ts-proto-fns.js";
 
 export const protobufPackage = "google.protobuf";
 
@@ -123,14 +124,6 @@ export const ListValue: ListValueWrapperFns = {
 };
 
 protobufjs.wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
-
-function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
-  if (key === "__proto__") {
-    globalThis.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
-  } else {
-    map[key] = value;
-  }
-}
 
 export interface StructWrapperFns {
   wrap(object: { [key: string]: any } | undefined): Struct;

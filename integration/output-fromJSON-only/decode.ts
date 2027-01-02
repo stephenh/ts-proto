@@ -2,6 +2,7 @@
 // source: decode.proto
 
 /* eslint-disable */
+import { isSet, type MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -16,11 +17,3 @@ export const Encode: MessageFns<Encode> = {
     return { encode: isSet(object.encode) ? globalThis.String(object.encode) : "" };
   },
 };
-
-function isSet(value: any): boolean {
-  return value !== null && value !== undefined;
-}
-
-export interface MessageFns<T> {
-  fromJSON(object: any): T;
-}
