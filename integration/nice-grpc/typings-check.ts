@@ -24,10 +24,9 @@ import {
   TestDefinition,
   TestClient,
   TestServiceImplementation,
-  ServerStreamingMethodResult,
   TestMessage,
-  DeepPartial,
 } from './simple';
+import { DeepPartial, ServerStreamingMethodResult } from './ts-proto-fns';
 
 type ClientOptionsExt = {ext: number};
 const clientMiddleware: ClientMiddleware<ClientOptionsExt> = (call, options) => call.next(call.request, options);

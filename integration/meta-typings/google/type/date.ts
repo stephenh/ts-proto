@@ -4,6 +4,7 @@
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
 import type { FileDescriptorProto } from "ts-proto-descriptors";
+import type { MessageFns } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.type";
 
@@ -251,8 +252,3 @@ export const protoMetadata: ProtoMetadata = {
   references: { ".google.type.DateMessage": DateMessage },
   dependencies: [],
 };
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

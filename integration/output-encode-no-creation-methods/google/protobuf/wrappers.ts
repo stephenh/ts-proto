@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import { BinaryWriter } from "@bufbuild/protobuf/wire";
+import type { MessageFns } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -178,7 +179,3 @@ export const BytesValue: MessageFns<BytesValue> = {
     return writer;
   },
 };
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-}

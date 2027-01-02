@@ -2,6 +2,7 @@
 // source: encode.proto
 
 /* eslint-disable */
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -20,7 +21,3 @@ export const Encode: MessageFns<Encode> = {
     return obj;
   },
 };
-
-export interface MessageFns<T> {
-  toJSON(message: T): unknown;
-}

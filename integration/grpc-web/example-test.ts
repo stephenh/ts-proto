@@ -1,4 +1,5 @@
-import { DashStateClientImpl, GrpcWebError, GrpcWebImpl } from './example';
+import { DashStateClientImpl, GrpcWebImpl } from './example';
+import { GrpcWebError } from './ts-proto-fns';
 import { EMPTY } from 'rxjs';
 import { NodeHttpTransport } from '@improbable-eng/grpc-web-node-http-transport';
 

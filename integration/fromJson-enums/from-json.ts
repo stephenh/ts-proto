@@ -2,6 +2,7 @@
 // source: from-json.proto
 
 /* eslint-disable */
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "";
 
@@ -40,7 +41,3 @@ export const Test: MessageFns<Test> = {
     return obj;
   },
 };
-
-export interface MessageFns<T> {
-  toJSON(message: T): unknown;
-}

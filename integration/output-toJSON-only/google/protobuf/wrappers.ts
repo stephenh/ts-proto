@@ -2,6 +2,7 @@
 // source: google/protobuf/wrappers.proto
 
 /* eslint-disable */
+import { base64FromBytes, floatToJson, type MessageFns } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -150,23 +151,3 @@ export const BytesValue: MessageFns<BytesValue> = {
     return base64FromBytes(message.value);
   },
 };
-
-function base64FromBytes(arr: Uint8Array): string {
-  if ((globalThis as any).Buffer) {
-    return (globalThis as any).Buffer.from(arr).toString("base64");
-  } else {
-    const bin: string[] = [];
-    arr.forEach((byte) => {
-      bin.push(globalThis.String.fromCharCode(byte));
-    });
-    return globalThis.btoa(bin.join(""));
-  }
-}
-
-function floatToJson(value: number | null | undefined): number | string | null | undefined {
-  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
-}
-
-export interface MessageFns<T> {
-  toJSON(message: T): unknown;
-}

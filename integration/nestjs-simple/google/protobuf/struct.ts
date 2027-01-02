@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import { wrappers } from "protobufjs";
+import { gt, setMapEntry } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -171,33 +172,6 @@ export const ListValue: ListValueWrapperFns = {
 };
 
 wrappers[".google.protobuf.Struct"] = { fromObject: Struct.wrap, toObject: Struct.unwrap } as any;
-
-declare const self: any | undefined;
-declare const window: any | undefined;
-declare const global: any | undefined;
-const gt: any = (() => {
-  if (typeof globalThis !== "undefined") {
-    return globalThis;
-  }
-  if (typeof self !== "undefined") {
-    return self;
-  }
-  if (typeof window !== "undefined") {
-    return window;
-  }
-  if (typeof global !== "undefined") {
-    return global;
-  }
-  throw "Unable to locate global object";
-})();
-
-function setMapEntry<T>(map: { [key: string]: T }, key: string, value: T): void {
-  if (key === "__proto__") {
-    gt.Object.defineProperty(map, key, { value, enumerable: true, configurable: true, writable: true });
-  } else {
-    map[key] = value;
-  }
-}
 
 export interface StructWrapperFns {
   wrap(object: { [key: string]: any } | undefined): Struct;

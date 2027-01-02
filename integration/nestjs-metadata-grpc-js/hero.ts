@@ -13,6 +13,7 @@ import type {
 } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "hero";
 
@@ -329,8 +330,3 @@ export interface HeroServiceServer extends UntypedServiceImplementation {
 }
 
 export const HERO_PACKAGE_DEFINITION = { "hero.HeroService": HeroServiceService };
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

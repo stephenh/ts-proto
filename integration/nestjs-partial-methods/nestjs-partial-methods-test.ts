@@ -4,7 +4,8 @@ import { ClientGrpc } from "@nestjs/microservices";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { Subject } from "rxjs";
-import { DeepPartial, HERO_PACKAGE_NAME, HERO_SERVICE_NAME, HeroServiceClient, Villain, VillainById } from "./hero";
+import { HERO_PACKAGE_NAME, HERO_SERVICE_NAME, HeroServiceClient, Villain, VillainById } from "./hero";
+import { DeepPartial } from "./ts-proto-fns";
 import { createApp } from "./nestjs-project/main";
 
 describe("nestjs-partial-methods-test", () => {

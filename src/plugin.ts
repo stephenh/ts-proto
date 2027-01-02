@@ -7,7 +7,7 @@ import {
 } from "ts-proto-descriptors";
 import { promisify } from "util";
 import { generateIndexFiles, getVersions, protoFilesToGenerate, readToBuffer } from "./utils";
-import { generateFile, makeUtils } from "./main";
+import { generateFile, generateSharedUtils, makeUtils, sharedUtilsModule } from "./main";
 import { createTypeMap } from "./types";
 import { BaseContext, createFileContext } from "./context";
 import { getTsPoetOpts, optionsFromParameter } from "./options";
@@ -24,8 +24,6 @@ async function main() {
 
   const options = optionsFromParameter(request.parameter);
   const typeMap = createTypeMap(request, options);
-  const utils = makeUtils(options);
-  const ctx: BaseContext = { typeMap, options, utils };
 
   let filesToGenerate: FileDescriptorProto[];
 
@@ -51,6 +49,8 @@ async function main() {
 
   const files = await Promise.all(
     filesToGenerate.map(async (file) => {
+      // ts-poet renames the imports that conflict with a file's own names, so the files can't share their utils
+      const ctx: BaseContext = { typeMap, options, utils: makeUtils(options) };
       const [path, code] = generateFile({ ...ctx, currentFile: createFileContext(file) }, file);
       const content = code.toString({ ...getTsPoetOpts(options, tsProtoVersion, protocVersion, file.name), path });
       return { name: path, content };
@@ -64,6 +64,13 @@ async function main() {
     const path = "typeRegistry.ts";
     const code = generateTypeRegistry(ctx);
 
+    const content = code.toString({ ...getTsPoetOpts(options, tsProtoVersion, protocVersion), path });
+    files.push({ name: path, content });
+  }
+
+  if (files.some((file) => file.content.includes(`/${sharedUtilsModule}${options.importSuffix}"`))) {
+    const path = `${sharedUtilsModule}.ts`;
+    const code = generateSharedUtils(options);
     const content = code.toString({ ...getTsPoetOpts(options, tsProtoVersion, protocVersion), path });
     files.push({ name: path, content });
   }

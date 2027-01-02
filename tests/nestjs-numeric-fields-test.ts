@@ -1,5 +1,4 @@
 import * as protobuf from "protobufjs";
-import * as ts from "typescript";
 import {
   CodeGeneratorRequest,
   FieldDescriptorProto,
@@ -11,6 +10,7 @@ import { createFileContext } from "../src/context";
 import { generateFile, makeUtils } from "../src/main";
 import { getTsPoetOpts, optionsFromParameter } from "../src/options";
 import { createTypeMap } from "../src/types";
+import { compileErrors } from "./compile-errors";
 
 function stripUnsetOneofIndex(proto: FileDescriptorProto, oneofFieldNames: Set<string>): FileDescriptorProto {
   for (const msg of proto.messageType) {
@@ -83,27 +83,6 @@ function generate(parameter?: string): string {
   return code.toString({ ...getTsPoetOpts(options, "", "", file.name), path });
 }
 
-function compileErrors(source: string): string[] {
-  const fileName = "test.ts";
-  const compilerOptions: ts.CompilerOptions = {
-    strict: true,
-    noEmit: true,
-    skipLibCheck: true,
-    target: ts.ScriptTarget.ES2020,
-    module: ts.ModuleKind.CommonJS,
-    moduleResolution: ts.ModuleResolutionKind.Node10,
-  };
-  const host = ts.createCompilerHost(compilerOptions);
-  const { getSourceFile, fileExists, readFile } = host;
-  host.getSourceFile = (name, languageVersion) =>
-    name === fileName ? ts.createSourceFile(name, source, languageVersion) : getSourceFile(name, languageVersion);
-  host.fileExists = (name) => name === fileName || fileExists(name);
-  host.readFile = (name) => (name === fileName ? source : readFile(name));
-
-  const program = ts.createProgram([fileName], compilerOptions, host);
-  return ts.getPreEmitDiagnostics(program).map((d) => ts.flattenDiagnosticMessageText(d.messageText, "\n"));
-}
-
 describe("nestJs numeric segment field names", () => {
   it("preserves underscores before numeric segments in generated fields for nestJs=true", () => {
     const source = generate("nestJs=true");
@@ -148,7 +127,7 @@ describe("nestJs numeric segment field names", () => {
     expect(source).toContain("messageTest_30_100: string;");
     expect(source).toContain("message.messageTest_30_100");
     expect(source).not.toContain("messageTest30100");
-    expect(compileErrors(source)).toEqual([]);
+    expect(compileErrors(source, "nestJs=true,outputEncodeMethods=true")).toEqual([]);
   });
 
   it("leaves non-nestJs field names unchanged", () => {

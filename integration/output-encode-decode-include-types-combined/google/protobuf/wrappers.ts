@@ -3,6 +3,7 @@
 
 /* eslint-disable */
 import { type BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import type { MessageFns } from "../../ts-proto-fns";
 
 export const protobufPackage = "google.protobuf";
 
@@ -187,8 +188,3 @@ export const BytesValue: MessageFns<BytesValue> = {
     throw new Error("decode not generated for BytesValue");
   },
 };
-
-export interface MessageFns<T> {
-  encode(message: T, writer?: BinaryWriter): BinaryWriter;
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

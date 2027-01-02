@@ -4,7 +4,7 @@ import { String } from "./global-this-node";
 
 describe("global-this-node", () => {
   it("only looks for the node globals", () => {
-    const source = readFileSync(join(__dirname, "global-this-node.ts"), "utf8");
+    const source = readFileSync(join(__dirname, "ts-proto-fns.ts"), "utf8");
     expect(source).toContain("const gt: any");
     expect(source).not.toContain("window");
     expect(source).not.toContain("self");

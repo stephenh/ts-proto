@@ -4,6 +4,7 @@
 /* eslint-disable */
 import Long = require("long");
 import { BinaryReader } from "@bufbuild/protobuf/wire";
+import type { MessageFns } from "./ts-proto-fns";
 
 export const protobufPackage = "simple";
 
@@ -114,7 +115,3 @@ export const SimpleWithMap_LongLookupEntry: MessageFns<SimpleWithMap_LongLookupE
     }
   },
 };
-
-export interface MessageFns<T> {
-  decode(input: BinaryReader | Uint8Array, length?: number): T;
-}

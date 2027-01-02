@@ -1,4 +1,5 @@
-import { Extendable, Extension, fieldMask, Group, group, Rule, rule, timestamp } from "./extensions-message-types";
+import { Extendable, fieldMask, Group, group, Rule, rule, timestamp } from "./extensions-message-types";
+import { Extension } from "./ts-proto-fns";
 
 function roundTrip<T>(extension: Extension<T>, value: T): T | undefined {
   const message = Extendable.create();
